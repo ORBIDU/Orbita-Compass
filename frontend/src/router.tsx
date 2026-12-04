@@ -7,7 +7,7 @@ import PublicLayout from "@/layouts/PublicLayout";
 import PageLoader from "@/components/ui/PageLoader";
 // Tidak lazy: halaman error harus tetap bisa tampil walau file halaman lain gagal dimuat.
 import ErrorPage from "@/app/ErrorPage";
-import { DaftarRedirect, GuestOnly, RequireAuth, RequireBk, RequireWali } from "@/routes/guards";
+import { DaftarRedirect, GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireWali } from "@/routes/guards";
 
 const LandingPage = lazy(() => import("@/app/LandingPage"));
 const UntukSekolahPage = lazy(() => import("@/app/UntukSekolahPage"));
@@ -43,6 +43,12 @@ const BkLayout = lazy(() => import("@/layouts/BkLayout"));
 const BkDashboardPage = lazy(() => import("@/app/bk/BkDashboardPage"));
 const BkStudentListPage = lazy(() => import("@/app/bk/BkStudentListPage"));
 const BkStudentDetailPage = lazy(() => import("@/app/bk/BkStudentDetailPage"));
+
+// Portal Admin
+const AdminLayout = lazy(() => import("@/layouts/AdminLayout"));
+const AdminDashboardPage = lazy(() => import("@/app/admin/AdminDashboardPage"));
+const AdminUsersPage = lazy(() => import("@/app/admin/AdminUsersPage"));
+const AdminNewStudentPage = lazy(() => import("@/app/admin/AdminNewStudentPage"));
 
 /** Halaman tanpa layout (pengerjaan soal) butuh Suspense sendiri. */
 const withSuspense = (node: ReactNode) => <Suspense fallback={<PageLoader fullscreen />}>{node}</Suspense>;
@@ -169,6 +175,27 @@ export const router = createBrowserRouter([
                   { index: true, element: <BkDashboardPage /> },
                   { path: "siswa", element: <BkStudentListPage /> },
                   { path: "siswa/:id", element: <BkStudentDetailPage /> },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+
+      // ── Portal Admin (wajib login sebagai ADMIN) ────────────────────────────
+      {
+        element: <RequireAdmin />,
+        children: [
+          {
+            path: "/admin",
+            element: <AdminLayout />,
+            children: [
+              {
+                errorElement: <ErrorPage inLayout />,
+                children: [
+                  { index: true, element: <AdminDashboardPage /> },
+                  { path: "pengguna", element: <AdminUsersPage /> },
+                  { path: "pengguna/baru", element: <AdminNewStudentPage /> },
                 ],
               },
             ],

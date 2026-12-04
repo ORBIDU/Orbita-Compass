@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { BRAND } from "@/config/brand";
+import type { Role } from "@/types/backend";
 
 /** Semua URL aplikasi di satu tempat (sesuai peta halaman docs/SPEK_SISWA.md). */
 export const ROUTES = {
@@ -50,7 +51,18 @@ export const ROUTES = {
   bk: "/bk",
   bkSiswa: "/bk/siswa",
   bkDetailSiswa: (id: number | string) => `/bk/siswa/${id}`,
+  // ── Portal Admin ───────────────────────────────────────────────────────────
+  admin: "/admin",
+  adminPengguna: "/admin/pengguna",
+  adminTambahSiswa: "/admin/pengguna/baru",
 } as const;
+
+/** Portal guru/admin per peran. Siswa memakai portal siswa (/portal). */
+export const STAFF_HOME: Partial<Record<Role, string>> = {
+  WALI_KELAS: ROUTES.walikelas,
+  BK_TEACHER: ROUTES.bk,
+  ADMIN: ROUTES.admin,
+};
 
 export type UjianKey = "tka" | "snbt" | "skd";
 export const UJIAN_KEYS: UjianKey[] = ["tka", "snbt", "skd"];

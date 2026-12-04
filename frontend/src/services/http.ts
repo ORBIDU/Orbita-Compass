@@ -73,6 +73,11 @@ const MESSAGE_ID: Record<string, string> = {
   "Email and password are required": "Email dan password wajib diisi.",
   "Profile not found": "Profil siswa belum ada.",
   "Student profile not found": "Profil siswa belum ada.",
+  // Portal Admin (API_CONTRACT bagian 16)
+  "User with this email already exists": "Email ini sudah dipakai akun lain.",
+  "Email and name are required": "Nama dan email wajib diisi.",
+  "Invalid role": "Peran tidak dikenal.",
+  "Array of students is required": "Daftar siswa masih kosong.",
 };
 
 function fallbackMessage(status: number): string {

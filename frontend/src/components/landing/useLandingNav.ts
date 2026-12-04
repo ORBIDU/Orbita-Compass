@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { ROUTES } from "@/config/navigation";
+import { ROUTES, STAFF_HOME } from "@/config/navigation";
 import { whatsappLink } from "@/config/brand";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
@@ -16,12 +16,7 @@ export type LandingSection = "masalah" | "tenang" | "perjalanan" | "faq";
 export function useLandingNav() {
   const { status, user } = useAuth();
   const loggedIn = status === "authenticated";
-  const portalTo =
-    user?.role === "WALI_KELAS"
-      ? ROUTES.walikelas
-      : user?.role === "BK_TEACHER"
-      ? ROUTES.bk
-      : ROUTES.portal;
+  const portalTo = (user && STAFF_HOME[user.role]) || ROUTES.portal;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const reduced = useReducedMotion();

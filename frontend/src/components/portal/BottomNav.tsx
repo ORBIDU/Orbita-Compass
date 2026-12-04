@@ -3,15 +3,11 @@ import { NavLink, useLocation } from "react-router-dom";
 import { MOBILE_NAV, PERSIAPAN_ICON, PERSIAPAN_LABEL, ROUTES } from "@/config/navigation";
 import BottomSheet from "@/components/ui/BottomSheet";
 import PersiapanList from "./PersiapanList";
+import { BOTTOM_NAV_CLASS, bottomItemClass, bottomPillClass } from "./navStyles";
 import { UI } from "@/content/common";
 
-const itemClass = (active: boolean) =>
-  `flex min-w-0 flex-col items-center justify-center gap-1 text-[11px] ${
-    active ? "font-semibold text-orbit-1" : "font-medium text-prose"
-  }`;
-
-const pillClass = (active: boolean) =>
-  `flex h-7 w-11 items-center justify-center rounded-full transition-colors ${active ? "bg-tint-blue-bg" : ""}`;
+const itemClass = bottomItemClass;
+const pillClass = bottomPillClass;
 
 /**
  * Menu bawah portal untuk HP dan tablet (<1024px), sesuai
@@ -35,7 +31,7 @@ export default function BottomNav() {
       <nav
         aria-label={UI.portalMenu}
         data-bottom-nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-rim-soft bg-white pb-[env(safe-area-inset-bottom)] shadow-nav-up lg:hidden"
+        className={BOTTOM_NAV_CLASS}
       >
         <div className="grid h-[68px] grid-cols-5">
           {MOBILE_NAV.map((item) => {

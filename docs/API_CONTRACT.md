@@ -887,3 +887,28 @@ POST /contact-messages           (publik, tanpa login)
 - **Alasan:** pesan sekolah dan calon partner bisa dicatat dan ditindaklanjuti tim, tidak hanya bergantung pada WhatsApp.
 - Karena publik, perlu batas jumlah kiriman per IP dan batas panjang pesan (mis. 2.000 karakter) di backend.
 - Saat endpoint siap, form tetap menampilkan tautan WhatsApp sebagai alternatif.
+
+## 18. Portal Admin (`/admin`)
+
+Halaman: Beranda (`/admin`), Kelola Pengguna (`/admin/pengguna`), Tambah Akun Siswa (`/admin/pengguna/baru`, satu per satu atau impor CSV). Service: `frontend/src/services/adminService.ts`, tipe: `frontend/src/types/admin.ts`. Di mode dummy datanya dari `frontend/src/mocks/adminMock.ts` (akun demo `admin@orbidu.id`).
+
+### 18.1 Endpoint yang sudah dipakai 🟢
+Semua sudah ada di `backend-api` dengan `authenticateToken` + `requireRole("ADMIN")`:
+```
+GET   /admin/stats                → AdminStats  (jumlah siswa, guru BK, admin, akun belum aktivasi, booking BK, dll.)
+GET   /admin/users                → AdminUser[] (termasuk profile.targetPtn / targetMajor)
+PATCH /admin/users/:id/role       ← { role: "STUDENT" | "BK_TEACHER" | "ADMIN" } → { message, user }
+POST  /admin/students             ← { name, email, schoolName?, grade?, city?, initialPassword? } → 201 { user, initialPassword }
+POST  /admin/students/bulk        ← { students: NewStudentInput[] } → { created, skipped, accounts[{row,email,initialPassword}], errors[{row,message}] }
+```
+- Impor CSV dibaca di frontend (`lib/studentImport.ts`, maks. 500 baris), dicek dulu, lalu hanya baris yang valid dikirim sebagai JSON ke `/admin/students/bulk`. Nomor `row` dari server (mulai 1) dipetakan kembali ke nomor baris file.
+- Password awal hanya ditampilkan sekali setelah akun dibuat; siswa wajib menggantinya saat pertama masuk (`mustChangePassword`).
+
+### 18.2 Kebutuhan yang belum ada 🔴
+- **Reset password akun:** `POST /admin/users/:id/reset-password → { initialPassword }` (set `mustChangePassword = true`). Alasan: siswa lupa password awal sebelum aktivasi.
+- **Nonaktifkan / aktifkan akun:** `PATCH /admin/users/:id/status ← { active: boolean }`. Alasan: siswa pindah sekolah atau lulus, tanpa menghapus data.
+- **Ubah data akun:** `PATCH /admin/users/:id ← { name?, email?, schoolName?, grade?, city? }`. Alasan: salah ketik saat impor.
+- **Buat akun guru:** `POST /admin/staff ← { name, email, role: "BK_TEACHER" | "WALI_KELAS", nip?, kelas? } → 201 { user, initialPassword }`. Sekarang admin hanya bisa membuat siswa lalu mengubah perannya.
+- **Peran `WALI_KELAS`** (lihat 15.1): `PATCH /admin/users/:id/role` perlu menerima `WALI_KELAS` beserta kelas yang dipegang. Di dialog Ubah Peran pilihan ini belum ditampilkan.
+- **Pengaman peran:** backend sebaiknya menolak admin menurunkan perannya sendiri dan menolak perubahan yang membuat tidak ada admin tersisa (frontend sudah menyembunyikan tombol untuk akun sendiri, tetapi itu bukan pengaman).
+- **Paginasi daftar pengguna:** `GET /admin/users?search=&role=&page=&limit=` saat jumlah siswa sudah ratusan; sekarang pencarian dan filter dilakukan di frontend.

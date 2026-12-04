@@ -5,6 +5,7 @@ import { toDisplayUser } from "@/lib/user";
 import { ROUTES } from "@/config/navigation";
 import PortalHeader from "@/components/portal/PortalHeader";
 import BottomNav from "@/components/portal/BottomNav";
+import { BOTTOM_NAV_SPACE } from "@/components/portal/navStyles";
 import PageLoader from "@/components/ui/PageLoader";
 
 // Panel Mode Demo hanya ada di mode dummy. Dimuat terpisah di cabang USE_MOCK
@@ -34,7 +35,7 @@ export default function PortalLayout() {
         <PortalHeader user={toDisplayUser(user)} onLogout={handleLogout} />
       </header>
       {/* Ruang bawah di HP supaya isi halaman tidak tertutup menu bawah. */}
-      <main className="flex min-h-0 flex-1 flex-col overflow-hidden pb-[calc(68px+env(safe-area-inset-bottom))] lg:pb-0">
+      <main className={`flex min-h-0 flex-1 flex-col overflow-hidden ${BOTTOM_NAV_SPACE}`}>
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>

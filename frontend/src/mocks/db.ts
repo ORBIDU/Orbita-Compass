@@ -122,7 +122,8 @@ const STORAGE_KEY = "orbidu_mock_db";
 // v13: akun dibuat admin (tanpa daftar mandiri), akun demo login pertama, dua persetujuan.
 // v14: tambah akun wali kelas walkel@orbidu.id (role WALI_KELAS).
 // v15: tambah akun guru BK gurubk@orbidu.id (role BK_TEACHER).
-const DB_VERSION = 15;
+// v16: tambah akun admin admin@orbidu.id (role ADMIN); admin bisa membuat akun siswa.
+const DB_VERSION = 16;
 
 const SEED_DATE = "2026-07-01T08:00:00.000Z";
 
@@ -179,6 +180,54 @@ function profileOf(
   data: Pick<StudentProfile, "schoolName" | "grade" | "majorTrack" | "city" | "targetPtnId" | "targetMajorId" | "nickname">,
 ): StudentProfile {
   return { id: `profile-${userId}`, userId, createdAt: SEED_DATE, updatedAt: SEED_DATE, ...data };
+}
+
+/** Field aktivitas belajar yang masih kosong (akun guru, admin, atau siswa baru). */
+function blankActivity(): Omit<MockAccount, "id" | "email" | "password" | "name" | "role" | "avatarUrl" | "createdAt" | "updatedAt" | "profile" | "status"> {
+  return {
+    academicRecords: [],
+    achievements: [],
+    reflection: null,
+    assessment: null,
+    compassAnalysis: null,
+    actionPlan: null,
+    actionPlanStash: null,
+    practiceLog: structuredClone(EMPTY_PRACTICE_LOG),
+    practiceSessions: {},
+    tryoutAttempts: {},
+    practiceStash: null,
+    assessmentDraft: null,
+    assessmentAnswers: null,
+    assessmentGrade: null,
+    assessmentHistory: [],
+    compassTarget: null,
+    inputsUpdatedAt: null,
+    savedScholarships: [],
+    snbp: null,
+    schoolProfile: structuredClone(EMPTY_SCHOOL_PROFILE),
+    mustChangePassword: false,
+    parentConsentAt: null,
+    termsAcceptedAt: null,
+  };
+}
+
+/** Akun guru/admin demo: sudah aktivasi, tanpa profil siswa. */
+function staffAccount(id: string, email: string, name: string, role: Role): MockAccount {
+  return {
+    id,
+    email,
+    password: "password123",
+    name,
+    role,
+    avatarUrl: null,
+    createdAt: SEED_DATE,
+    updatedAt: SEED_DATE,
+    profile: null,
+    status: "aktif",
+    ...blankActivity(),
+    parentConsentAt: "2026-07-20T08:00:00.000Z",
+    termsAcceptedAt: "2026-07-20T08:00:00.000Z",
+  };
 }
 
 function seed(): MockDb {
@@ -355,77 +404,10 @@ function seed(): MockDb {
     termsAcceptedAt: null,
   };
 
-  const walkel: MockAccount = {
-    id: "user-walkel",
-    email: "walkel@orbidu.id",
-    password: "password123",
-    name: "Dewi Sartika, S.Pd.",
-    role: "WALI_KELAS",
-    avatarUrl: null,
-    createdAt: SEED_DATE,
-    updatedAt: SEED_DATE,
-    profile: null,
-    status: "aktif",
-    academicRecords: [],
-    achievements: [],
-    reflection: null,
-    assessment: null,
-    compassAnalysis: null,
-    actionPlan: null,
-    actionPlanStash: null,
-    practiceLog: structuredClone(EMPTY_PRACTICE_LOG),
-    practiceSessions: {},
-    tryoutAttempts: {},
-    practiceStash: null,
-    assessmentDraft: null,
-    assessmentAnswers: null,
-    assessmentGrade: null,
-    assessmentHistory: [],
-    compassTarget: null,
-    inputsUpdatedAt: null,
-    savedScholarships: [],
-    snbp: null,
-    schoolProfile: structuredClone(EMPTY_SCHOOL_PROFILE),
-    mustChangePassword: false,
-    parentConsentAt: "2026-07-20T08:00:00.000Z",
-    termsAcceptedAt: "2026-07-20T08:00:00.000Z",
-  };
+  const walkel = staffAccount("user-walkel", "walkel@orbidu.id", "Dewi Sartika, S.Pd.", "WALI_KELAS");
 
-  const gurubk: MockAccount = {
-    id: "user-gurubk",
-    email: "gurubk@orbidu.id",
-    password: "password123",
-    name: "Hendra Raharjo, S.Psi.",
-    role: "BK_TEACHER",
-    avatarUrl: null,
-    createdAt: SEED_DATE,
-    updatedAt: SEED_DATE,
-    profile: null,
-    status: "aktif",
-    academicRecords: [],
-    achievements: [],
-    reflection: null,
-    assessment: null,
-    compassAnalysis: null,
-    actionPlan: null,
-    actionPlanStash: null,
-    practiceLog: structuredClone(EMPTY_PRACTICE_LOG),
-    practiceSessions: {},
-    tryoutAttempts: {},
-    practiceStash: null,
-    assessmentDraft: null,
-    assessmentAnswers: null,
-    assessmentGrade: null,
-    assessmentHistory: [],
-    compassTarget: null,
-    inputsUpdatedAt: null,
-    savedScholarships: [],
-    snbp: null,
-    schoolProfile: structuredClone(EMPTY_SCHOOL_PROFILE),
-    mustChangePassword: false,
-    parentConsentAt: "2026-07-20T08:00:00.000Z",
-    termsAcceptedAt: "2026-07-20T08:00:00.000Z",
-  };
+  const gurubk = staffAccount("user-gurubk", "gurubk@orbidu.id", "Hendra Raharjo, S.Psi.", "BK_TEACHER");
+  const admin = staffAccount("user-admin", "admin@orbidu.id", "Admin ORBIDU", "ADMIN");
 
   // Akun demo yang sudah asesmen dianggap sudah pernah membuka Compass,
   // supaya label kecocokan di kartu jurusan bisa langsung dicoba.
@@ -440,7 +422,7 @@ function seed(): MockDb {
     }
   }
 
-  return { version: DB_VERSION, accounts: [siswa, budi, dimas, walkel, gurubk] };
+  return { version: DB_VERSION, accounts: [siswa, budi, dimas, walkel, gurubk, admin] };
 }
 
 let cache: MockDb | null = null;
@@ -478,6 +460,58 @@ export function findAccountById(id: string): MockAccount | undefined {
 export function findAccountByEmail(email: string): MockAccount | undefined {
   const target = email.trim().toLowerCase();
   return load().accounts.find((a) => a.email.toLowerCase() === target);
+}
+
+/** Semua akun (dipakai portal Admin). */
+export function listAccounts(): MockAccount[] {
+  return load().accounts;
+}
+
+/**
+ * Akun siswa baru buatan admin: wajib ganti password awal dan mengisi dua
+ * persetujuan saat pertama masuk (API_CONTRACT 14.1–14.2). Profil hanya berisi
+ * data dari admin, tanpa nilai bawaan palsu.
+ */
+export function addStudentAccount(data: {
+  name: string;
+  email: string;
+  password: string;
+  schoolName: string | null;
+  grade: number | null;
+  city: string | null;
+}): MockAccount {
+  const now = new Date().toISOString();
+  const id = `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const account: MockAccount = {
+    id,
+    email: data.email,
+    password: data.password,
+    name: data.name,
+    role: "STUDENT",
+    avatarUrl: null,
+    createdAt: now,
+    updatedAt: now,
+    // Bentuk profil dummy belum menerima null; field kosong disimpan sebagai string kosong / kelas 0.
+    profile: {
+      id: `profile-${id}`,
+      userId: id,
+      schoolName: data.schoolName ?? "",
+      grade: data.grade ?? 0,
+      majorTrack: "",
+      city: data.city ?? "",
+      targetPtnId: null,
+      targetMajorId: null,
+      nickname: null,
+      createdAt: now,
+      updatedAt: now,
+    },
+    status: "baru",
+    ...blankActivity(),
+    mustChangePassword: true,
+  };
+  load().accounts.push(account);
+  save();
+  return account;
 }
 
 /** Ubah akun lalu simpan. */
