@@ -11,6 +11,7 @@ export const BK_HEADER = {
   role: "Guru BK",
   defaultJabatan: "Konselor",
   menuLabel: "Menu Guru BK",
+  homeLabel: "ke beranda Guru BK",
   menu: { beranda: "Beranda", siswa: "Data Siswa" },
   notificationsEmptyBody: "Pengajuan konseling dan pengingat siswa prioritas akan muncul di sini.",
 };

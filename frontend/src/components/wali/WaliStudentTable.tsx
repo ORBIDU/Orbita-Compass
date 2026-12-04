@@ -62,7 +62,7 @@ export default function WaliStudentTable({ students }: WaliStudentTableProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-card border border-rim-soft bg-white shadow-card">
+    <div className="overflow-hidden rounded-card border border-rim-soft bg-white">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="border-b border-rim-soft bg-surface-soft text-[11px] font-bold uppercase tracking-wider text-prose-dim">

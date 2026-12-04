@@ -20,14 +20,14 @@ export default function WaliBkNotificationCard({ notifications }: WaliBkNotifica
   };
 
   return (
-    <div className="rounded-card border border-rim-soft bg-white p-5 shadow-card sm:p-6">
+    <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
       <div className="flex items-center justify-between border-b border-rim-soft pb-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-tint-blue-bg text-tint-blue-fg">
             <MessageSquareText size={18} aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-space-2 sm:text-lg">
+            <h2 className="text-[17px] font-bold text-space-2 lg:text-lg">
               Notifikasi Guru BK
             </h2>
             <p className="text-xs text-prose-dim">

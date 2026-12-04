@@ -15,9 +15,9 @@ interface WaliTrenPerkembanganProps {
 
 export default function WaliTrenPerkembangan({ data }: WaliTrenPerkembanganProps) {
   return (
-    <div className="flex flex-col justify-between rounded-card border border-rim-soft bg-white p-5 shadow-card sm:p-6">
+    <div className="flex flex-col justify-between rounded-card border border-rim-soft bg-white p-5 lg:p-6">
       <div className="mb-4">
-        <h2 className="text-base font-bold text-space-2 sm:text-lg">
+        <h2 className="text-[17px] font-bold text-space-2 lg:text-lg">
           Tren Nilai Rata-rata Kelas
         </h2>
         <p className="text-xs text-prose-dim">

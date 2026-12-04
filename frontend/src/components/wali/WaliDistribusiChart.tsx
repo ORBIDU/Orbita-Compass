@@ -23,9 +23,9 @@ export default function WaliDistribusiChart({ data }: WaliDistribusiChartProps) 
   }));
 
   return (
-    <div className="rounded-card border border-rim-soft bg-white p-5 shadow-card sm:p-6">
+    <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
       <div className="mb-4">
-        <h2 className="text-base font-bold text-space-2 sm:text-lg">
+        <h2 className="text-[17px] font-bold text-space-2 lg:text-lg">
           Distribusi Nilai Siswa
         </h2>
         <p className="text-xs text-prose-dim">

@@ -18,6 +18,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useAsync } from "@/lib/useAsync";
+import { usePageTitle } from "@/lib/usePageTitle";
+import { WALI_TITLES } from "@/content/wali";
 import { getWaliStudentDetail } from "@/services/waliService";
 import PageLoader from "@/components/ui/PageLoader";
 import { PanelError } from "@/components/ui/PanelState";
@@ -31,13 +33,14 @@ export default function WaliStudentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const studentId = Number(id) || 1;
   const { data: student, loading, error, reload } = useAsync(() => getWaliStudentDetail(studentId), [studentId]);
+  usePageTitle(student ? `${student.nama} · ${WALI_TITLES.detail}` : WALI_TITLES.detail);
 
   const [activeTab, setActiveTab] = useState<TabKey>("profil");
   const [selectedSemester, setSelectedSemester] = useState<number>(5);
 
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-[1240px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-4 sm:px-6 lg:px-10 lg:pt-8">
         <PanelError onRetry={reload} />
       </div>
     );
@@ -73,7 +76,7 @@ export default function WaliStudentDetailPage() {
 
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-8">
         {/* Tombol Kembali */}
         <div>
           <Link
@@ -86,13 +89,13 @@ export default function WaliStudentDetailPage() {
         </div>
 
         {/* Header Profil Siswa */}
-        <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
+        <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <Avatar
                 src={null}
                 initials={student.nama.slice(0, 2).toUpperCase()}
-                className={`h-16 w-16 text-lg font-bold text-white shadow-card ${
+                className={`h-16 w-16 text-lg font-bold text-white ${
                   student.jk === "L" ? "bg-orbit-1" : "bg-sun-1"
                 }`}
               />
@@ -161,9 +164,9 @@ export default function WaliStudentDetailPage() {
         {activeTab === "profil" && (
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Data Diri & Keluarga */}
-            <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card space-y-5">
+            <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6 space-y-5">
               <div>
-                <h3 className="text-base font-bold text-space-2">Informasi Pribadi & Kontak</h3>
+                <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">Informasi Pribadi & Kontak</h3>
                 <p className="text-xs text-prose-dim">Biodata siswa dan data wali murid</p>
               </div>
 
@@ -178,7 +181,7 @@ export default function WaliStudentDetailPage() {
                 </div>
                 <div>
                   <span className="text-prose-dim block">Email Siswa</span>
-                  <span className="font-semibold text-space-2 mt-0.5 block">{student.email}</span>
+                  <span className="mt-0.5 block break-all font-semibold text-space-2">{student.email}</span>
                 </div>
                 <div>
                   <span className="text-prose-dim block">No. HP Orang Tua</span>
@@ -210,10 +213,10 @@ export default function WaliStudentDetailPage() {
             {/* Minat Belajar & Rekap Absensi */}
             <div className="space-y-6">
               {/* Absensi */}
-              <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
+              <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-base font-bold text-space-2">Rekapitulasi Kehadiran</h3>
+                    <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">Rekapitulasi Kehadiran</h3>
                     <p className="text-xs text-prose-dim">Persentase presensi semester berjalan</p>
                   </div>
                   <span className="text-lg font-bold text-success">{attendancePct}%</span>
@@ -240,8 +243,8 @@ export default function WaliStudentDetailPage() {
               </div>
 
               {/* Gaya Belajar & Minat */}
-              <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
-                <h3 className="text-base font-bold text-space-2 mb-1">Gaya Belajar & Minat Karier</h3>
+              <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
+                <h3 className="text-[17px] font-bold text-space-2 lg:text-lg mb-1">Gaya Belajar & Minat Karier</h3>
                 <p className="text-xs text-prose-dim mb-4">Hasil pemetaan asesmen awal</p>
 
                 <div className="space-y-3 text-xs">
@@ -271,10 +274,10 @@ export default function WaliStudentDetailPage() {
             {/* Toolbar Semester & Grafik Tren */}
             <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
               {/* Tabel Nilai Mapel */}
-              <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
+              <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-rim-soft pb-4 mb-4">
                   <div>
-                    <h3 className="text-base font-bold text-space-2">
+                    <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">
                       Rekap Nilai Mata Pelajaran
                     </h3>
                     <p className="text-xs text-prose-dim">
@@ -355,9 +358,9 @@ export default function WaliStudentDetailPage() {
               </div>
 
               {/* Grafik Tren Siswa */}
-              <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card flex flex-col justify-between">
+              <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-space-2">Tren Rerata Semester</h3>
+                  <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">Tren Rerata Semester</h3>
                   <p className="text-xs text-prose-dim">Perjalanan nilai siswa (Sem 1 s/d 6)</p>
                 </div>
 
@@ -408,8 +411,8 @@ export default function WaliStudentDetailPage() {
 
         {/* Tab 3: Prestasi Siswa */}
         {activeTab === "prestasi" && (
-          <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
-            <h3 className="text-base font-bold text-space-2 mb-1">
+          <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
+            <h3 className="text-[17px] font-bold text-space-2 lg:text-lg mb-1">
               Daftar Prestasi & Piagam Siswa
             </h3>
             <p className="text-xs text-prose-dim mb-6">
@@ -457,10 +460,10 @@ export default function WaliStudentDetailPage() {
 
         {/* Tab 4: Bimbingan BK */}
         {activeTab === "bk" && (
-          <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card space-y-6">
+          <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6 space-y-6">
             <div className="flex items-center justify-between border-b border-rim-soft pb-4">
               <div>
-                <h3 className="text-base font-bold text-space-2">
+                <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">
                   Riwayat Bimbingan Konseling (Guru BK)
                 </h3>
                 <p className="text-xs text-prose-dim">

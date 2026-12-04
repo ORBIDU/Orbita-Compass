@@ -1,4 +1,6 @@
 import { useAsync } from "@/lib/useAsync";
+import { usePageTitle } from "@/lib/usePageTitle";
+import { WALI_TITLES } from "@/content/wali";
 import { useAuth } from "@/context/AuthContext";
 import { getWaliDashboard } from "@/services/waliService";
 import PageLoader from "@/components/ui/PageLoader";
@@ -12,12 +14,13 @@ import WaliTrenPerkembangan from "@/components/wali/WaliTrenPerkembangan";
 import WaliBkNotificationCard from "@/components/wali/WaliBkNotificationCard";
 
 export default function WaliDashboardPage() {
+  usePageTitle(WALI_TITLES.dashboard);
   const { user } = useAuth();
   const { data, loading, error, reload } = useAsync(() => getWaliDashboard(), []);
 
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-[1240px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-4 sm:px-6 lg:px-10 lg:pt-8">
         <PanelError onRetry={reload} />
       </div>
     );
@@ -28,7 +31,7 @@ export default function WaliDashboardPage() {
 
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-5 px-4 pb-12 pt-6 sm:px-6 lg:gap-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-8">
         {/* Hero Banner */}
         <WaliHero wali={wali} totalStudents={data.kpi.totalCount} />
 
@@ -39,13 +42,13 @@ export default function WaliDashboardPage() {
         <WaliAiInsightCard insight={data.aiInsight} />
 
         {/* Grafik Distribusi & Tren Nilai */}
-        <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
+        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
           <WaliDistribusiChart data={data.distribusi} />
           <WaliTrenPerkembangan data={data.trenSemester} />
         </div>
 
         {/* Kelengkapan Profil & Notifikasi Guru BK */}
-        <div className="grid gap-5 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-6">
+        <div className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-6">
           <WaliKelengkapanProfil kelengkapan={data.kelengkapan} />
           <WaliBkNotificationCard notifications={data.notifikasiBk} />
         </div>
