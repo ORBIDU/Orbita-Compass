@@ -41,9 +41,9 @@ function getInitials(name: string): string {
 
 export default function BkStudentTable({ students, totalCount }: BkStudentTableProps) {
   return (
-    <div className="overflow-hidden rounded-card border border-rim-soft bg-white shadow-card">
+    <div className="overflow-hidden rounded-card border border-rim-soft bg-white">
       <div className="border-b border-rim-soft px-5 py-4">
-        <h2 className="text-base font-bold text-space-2">Daftar Siswa</h2>
+        <h2 className="text-[17px] font-bold text-space-2 lg:text-lg">Daftar Siswa</h2>
       </div>
 
       <div className="overflow-x-auto">

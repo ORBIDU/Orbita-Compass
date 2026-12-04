@@ -26,6 +26,8 @@ import { BRAND } from "@/config/brand";
 import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useAsync } from "@/lib/useAsync";
+import { usePageTitle } from "@/lib/usePageTitle";
+import { BK_TITLES } from "@/content/bk";
 import { getBkStudentDetail } from "@/services/bkService";
 import Avatar from "@/components/ui/Avatar";
 import EmptyState from "@/components/ui/EmptyState";
@@ -62,6 +64,7 @@ export default function BkStudentDetailPage() {
     () => getBkStudentDetail(studentId),
     [studentId],
   );
+  usePageTitle(student ? `${student.nama} · ${BK_TITLES.detail}` : BK_TITLES.detail);
 
   const tabParam = searchParams.get("tab") ?? "";
   const [activeTab, setActiveTab] = useState<TabKey>(
@@ -88,7 +91,7 @@ export default function BkStudentDetailPage() {
 
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-[1240px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-4 sm:px-6 lg:px-10 lg:pt-8">
         <PanelError onRetry={reload} />
       </div>
     );
@@ -127,7 +130,7 @@ export default function BkStudentDetailPage() {
 
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-8">
         {/* Tombol Kembali */}
         <div>
           <Link
@@ -140,13 +143,13 @@ export default function BkStudentDetailPage() {
         </div>
 
         {/* Kartu Header & Quick Stats Siswa */}
-        <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
+        <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-4">
               <Avatar
                 src={null}
                 initials={initials}
-                className={`h-16 w-16 text-lg font-bold text-white shadow-card ${
+                className={`h-16 w-16 text-lg font-bold text-white ${
                   student.jk === "L" ? "bg-gradient-orbit" : "bg-gradient-sun"
                 }`}
               />
@@ -251,9 +254,9 @@ export default function BkStudentDetailPage() {
         {activeTab === "profil" && (
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Informasi Pribadi & Orang Tua */}
-            <div className="space-y-5 rounded-card border border-rim-soft bg-white p-6 shadow-card">
+            <div className="space-y-5 rounded-card border border-rim-soft bg-white p-5 lg:p-6">
               <div>
-                <h2 className="text-base font-bold text-space-2">Informasi Pribadi & Kontak</h2>
+                <h2 className="text-[17px] font-bold text-space-2 lg:text-lg">Informasi Pribadi & Kontak</h2>
                 <p className="text-xs text-prose-dim">Biodata siswa dan kontak wali murid</p>
               </div>
 
@@ -311,10 +314,10 @@ export default function BkStudentDetailPage() {
 
             {/* Absensi & Gaya Belajar */}
             <div className="space-y-6">
-              <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
+              <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-bold text-space-2">Rekapitulasi Kehadiran</h2>
+                    <h2 className="text-[17px] font-bold text-space-2 lg:text-lg">Rekapitulasi Kehadiran</h2>
                     <p className="text-xs text-prose-dim">Persentase presensi semester berjalan</p>
                   </div>
                   <span
@@ -356,8 +359,8 @@ export default function BkStudentDetailPage() {
                 )}
               </div>
 
-              <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
-                <h2 className="mb-1 text-base font-bold text-space-2">Gaya Belajar & Minat Karier</h2>
+              <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
+                <h2 className="mb-1 text-[17px] font-bold text-space-2 lg:text-lg">Gaya Belajar & Minat Karier</h2>
                 <p className="mb-4 text-xs text-prose-dim">Ringkasan pemetaan asesmen siswa</p>
                 <div className="space-y-3 text-xs">
                   <div className="flex items-start gap-2.5">
@@ -384,7 +387,7 @@ export default function BkStudentDetailPage() {
         {activeTab === "akademik" && (
           <div className="space-y-6">
             {/* Ringkasan AI Akademik */}
-            <section className="rounded-card border border-orbit-1/25 bg-gradient-to-br from-surface-blue via-white to-surface-soft p-5 shadow-card sm:p-6">
+            <section className="rounded-card border border-orbit-1/25 bg-gradient-to-br from-surface-blue via-white to-surface-soft p-5 lg:p-6">
               <div className="flex items-center gap-2 text-sm font-bold text-space-2">
                 <Sparkles size={18} className="text-orbit-1" aria-hidden="true" />
                 <span>{BRAND.name} AI — Ringkasan Akademik</span>
@@ -437,10 +440,10 @@ export default function BkStudentDetailPage() {
 
             {/* Rapor & Grafik Tren Semester */}
             <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-              <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
+              <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
                 <div className="mb-4 flex flex-col gap-3 border-b border-rim-soft pb-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-space-2">Rekap Nilai Mata Pelajaran</h3>
+                    <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">Rekap Nilai Mata Pelajaran</h3>
                     <p className="text-xs text-prose-dim">
                       Kurikulum Merdeka · Semester {selectedSemester}
                     </p>
@@ -512,9 +515,9 @@ export default function BkStudentDetailPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between rounded-card border border-rim-soft bg-white p-6 shadow-card">
+              <div className="flex flex-col justify-between rounded-card border border-rim-soft bg-white p-5 lg:p-6">
                 <div>
-                  <h3 className="text-base font-bold text-space-2">Tren Rerata Rapor</h3>
+                  <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">Tren Rerata Rapor</h3>
                   <p className="text-xs text-prose-dim">Perjalanan nilai siswa (Sem 1 s/d 6)</p>
                 </div>
 
@@ -575,8 +578,8 @@ export default function BkStudentDetailPage() {
 
         {/* ═══════════════════════════ TAB 3: PRESTASI ═══════════════════════════ */}
         {activeTab === "prestasi" && (
-          <div className="rounded-card border border-rim-soft bg-white p-6 shadow-card">
-            <h2 className="mb-1 text-base font-bold text-space-2">Daftar Prestasi & Piagam Siswa</h2>
+          <div className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
+            <h2 className="mb-1 text-[17px] font-bold text-space-2 lg:text-lg">Daftar Prestasi & Piagam Siswa</h2>
             <p className="mb-6 text-xs text-prose-dim">
               Sertifikat kejuaraan akademik dan non-akademik yang terdata
             </p>
@@ -622,7 +625,7 @@ export default function BkStudentDetailPage() {
         {activeTab === "bk" && (
           <div className="space-y-5">
             {/* Ringkasan Konseling AI */}
-            <section className="relative rounded-card border border-orbit-1/25 bg-gradient-to-br from-surface-blue via-white to-surface-soft p-5 shadow-card sm:p-6">
+            <section className="relative rounded-card border border-orbit-1/25 bg-gradient-to-br from-surface-blue via-white to-surface-soft p-5 lg:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-bold text-space-2">
                   <Sparkles size={18} className="text-orbit-1" aria-hidden="true" />
@@ -646,10 +649,10 @@ export default function BkStudentDetailPage() {
             </section>
 
             {/* Timeline Riwayat Konseling + Tombol Tambah Catatan */}
-            <section className="rounded-card border border-rim-soft bg-white p-5 shadow-card sm:p-6">
+            <section className="rounded-card border border-rim-soft bg-white p-5 lg:p-6">
               <div className="flex flex-col gap-3 border-b border-rim-soft pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-base font-bold text-space-2">Riwayat Konseling</h2>
+                  <h2 className="text-[17px] font-bold text-space-2 lg:text-lg">Riwayat Konseling</h2>
                   <p className="text-xs italic text-sun-1">Diurutkan dari catatan terbaru</p>
                 </div>
                 <button

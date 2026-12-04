@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ClipboardList, RotateCcw, Search, Users } from "lucide-react";
 import { useAsync } from "@/lib/useAsync";
+import { usePageTitle } from "@/lib/usePageTitle";
+import { BK_TITLES } from "@/content/bk";
 import { getBkStudents } from "@/services/bkService";
 import PageLoader from "@/components/ui/PageLoader";
 import { PanelError } from "@/components/ui/PanelState";
@@ -12,6 +14,7 @@ import type { BkPendampinganLevel } from "@/types/bk";
 const VALID_PRIORITAS = new Set<string>(["pendampingan", "dipantau", "normal"]);
 
 export default function BkStudentListPage() {
+  usePageTitle(BK_TITLES.siswa);
   const { data: students, loading, error, reload } = useAsync(() => getBkStudents(), []);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -76,7 +79,7 @@ export default function BkStudentListPage() {
 
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-[1240px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-4 sm:px-6 lg:px-10 lg:pt-8">
         <PanelError onRetry={reload} />
       </div>
     );
@@ -85,7 +88,7 @@ export default function BkStudentListPage() {
 
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-8">
         {/* Header Title & Pill Total Siswa */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -104,7 +107,7 @@ export default function BkStudentListPage() {
         </div>
 
         {/* Toolbar Filter Lintas Kelas (Tanpa impor/unduh rapor) */}
-        <div className="flex flex-col gap-3 rounded-card border border-rim-soft bg-white p-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 rounded-card border border-rim-soft bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Search Input */}
           <div className="relative flex-1">
             <Search
@@ -180,7 +183,7 @@ export default function BkStudentListPage() {
         {filtered.length > 0 ? (
           <BkStudentTable students={filtered} totalCount={students.length} />
         ) : (
-          <div className="rounded-card border border-rim-soft bg-white p-8 shadow-card">
+          <div className="rounded-card border border-rim-soft bg-white p-8">
             <EmptyState
               icon={Users}
               title="Tidak ada siswa yang cocok"

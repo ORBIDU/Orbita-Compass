@@ -17,7 +17,7 @@ export default function BkAiMonitoringCard({ aiMonitoring }: BkAiMonitoringCardP
   return (
     <section
       aria-labelledby="bk-ai-monitoring-title"
-      className="relative overflow-hidden rounded-card border border-orbit-1/25 bg-gradient-to-br from-surface-blue via-white to-surface-soft p-5 shadow-card sm:p-6"
+      className="relative overflow-hidden rounded-card border border-orbit-1/25 bg-gradient-to-br from-surface-blue via-white to-surface-soft p-5 lg:p-6"
     >
       <div className="flex flex-col items-start gap-4 sm:flex-row">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-orbit text-white shadow-cta">
@@ -26,7 +26,7 @@ export default function BkAiMonitoringCard({ aiMonitoring }: BkAiMonitoringCardP
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 id="bk-ai-monitoring-title" className="text-base font-bold text-space-2 sm:text-lg">
+            <h2 id="bk-ai-monitoring-title" className="text-[17px] font-bold text-space-2 lg:text-lg">
               {aiMonitoring.title}
             </h2>
             <span className="rounded-full bg-orbit-1/10 px-2.5 py-0.5 text-[11px] font-semibold text-orbit-1">

@@ -3,7 +3,12 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Bell, ChevronDown, LayoutDashboard, LogOut, Users } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import Avatar from "@/components/ui/Avatar";
+import EmptyState from "@/components/ui/EmptyState";
+import { navItemClasses } from "@/components/portal/navStyles";
 import { ROUTES } from "@/config/navigation";
+import { BRAND } from "@/config/brand";
+import { HEADER_MENU } from "@/content/common";
+import { BK_HEADER } from "@/content/bk";
 import { useDismiss } from "@/lib/useDismiss";
 import type { BkTeacherProfile } from "@/types/bk";
 
@@ -11,6 +16,10 @@ interface BkHeaderProps {
   guru: BkTeacherProfile;
   onLogout?: () => void;
 }
+
+/** Sama dengan tombol ikon di header portal siswa. */
+const iconButton =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-rim-soft bg-white text-space-1 transition-colors hover:bg-surface-soft";
 
 function useDropdown() {
   const [open, setOpen] = useState(false);
@@ -24,175 +33,108 @@ function useDropdown() {
   return { open, setOpen, ref, buttonRef, panelId };
 }
 
-const HEADER_ALERTS = [
-  { id: "alert-1", studentId: 11, nama: "Dewi Kusuma", pesan: "Pengajuan konseling baru menunggu jadwal", waktu: "13:30" },
-  { id: "alert-2", studentId: 3, nama: "Candra Wijaya", pesan: "Perlu evaluasi kehadiran minggu ini", waktu: "10:15" },
-  { id: "alert-3", studentId: 5, nama: "Eka Pratama", pesan: "Belum mengisi Tes Minat Bakat", waktu: "Kemarin" },
+const NAV = [
+  { to: ROUTES.bk, end: true, icon: LayoutDashboard, label: BK_HEADER.menu.beranda },
+  { to: ROUTES.bkSiswa, end: false, icon: Users, label: BK_HEADER.menu.siswa },
 ];
 
+/**
+ * Header portal Guru BK, mengikuti header portal siswa
+ * (docs/design/portal/PortalHeader.dc.html): logo, menu bergaris bawah,
+ * notifikasi, akun. Menu BK hanya dua, jadi di HP tetap di header (ikon saja).
+ */
 export default function BkHeader({ guru, onLogout }: BkHeaderProps) {
-  const {
-    open: notifOpen,
-    setOpen: setNotifOpen,
-    ref: notifRef,
-    buttonRef: notifBtnRef,
-    panelId: notifId,
-  } = useDropdown();
-
-  const {
-    open: accOpen,
-    setOpen: setAccOpen,
-    ref: accRef,
-    buttonRef: accBtnRef,
-    panelId: accId,
-  } = useDropdown();
+  const notif = useDropdown();
+  const acc = useDropdown();
+  const jabatan = guru.jabatan || BK_HEADER.defaultJabatan;
 
   return (
-    <header className="z-40 h-[72px] shrink-0 border-b border-rim-soft bg-white">
-      <div className="mx-auto flex h-full w-full max-w-[1240px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Kiri: Logo ORBIDU & Tag Guru BK */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          <Link to={ROUTES.bk} className="flex items-center gap-2 shrink-0">
-            <Logo size="sm" />
-          </Link>
-          <div className="hidden h-5 w-px bg-rim-soft sm:block" aria-hidden="true" />
-          <div className="hidden items-center gap-2 sm:flex">
-            <span className="whitespace-nowrap text-xs font-bold text-space-2 sm:text-sm">
-              Guru BK
-            </span>
-            <span className="whitespace-nowrap rounded-full bg-tint-purple-bg px-2.5 py-0.5 text-[11px] font-semibold text-tint-purple-fg">
-              {guru.jabatan || "Konselor"}
-            </span>
-          </div>
-        </div>
+    <header className="z-40 shrink-0 border-b border-rim-soft bg-white">
+      <div className="flex h-[60px] items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:h-[72px] xl:gap-9 xl:px-10">
+        <Link to={ROUTES.bk} aria-label={`${BRAND.name}, ke beranda Guru BK`} className="shrink-0 rounded-lg">
+          <Logo size="sm" />
+        </Link>
 
-        {/* Tengah: Navigasi Utama */}
-        <nav aria-label="Menu Guru BK" className="flex h-full items-stretch gap-1 sm:gap-2">
-          <NavLink
-            to={ROUTES.bk}
-            end
-            className={({ isActive }) =>
-              [
-                "flex h-full items-center gap-2 border-b-2 px-2.5 text-sm transition-colors sm:px-3",
-                isActive
-                  ? "border-orbit-1 font-semibold text-orbit-1"
-                  : "border-transparent font-medium text-prose hover:text-space-2",
-              ].join(" ")
-            }
-          >
-            <LayoutDashboard size={18} aria-hidden="true" />
-            <span className="sr-only lg:not-sr-only">Beranda</span>
-          </NavLink>
-          <NavLink
-            to={ROUTES.bkSiswa}
-            className={({ isActive }) =>
-              [
-                "flex h-full items-center gap-2 border-b-2 px-2.5 text-sm transition-colors sm:px-3",
-                isActive
-                  ? "border-orbit-1 font-semibold text-orbit-1"
-                  : "border-transparent font-medium text-prose hover:text-space-2",
-              ].join(" ")
-            }
-          >
-            <Users size={18} aria-hidden="true" />
-            <span className="sr-only lg:not-sr-only">Data Siswa</span>
-          </NavLink>
+        <nav aria-label={BK_HEADER.menuLabel} className="flex h-full items-stretch gap-1">
+          {NAV.map(({ to, end, icon: Icon, label }) => (
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => navItemClasses(isActive)}>
+              <Icon size={18} aria-hidden="true" className="shrink-0" />
+              <span className="sr-only sm:not-sr-only">{label}</span>
+            </NavLink>
+          ))}
         </nav>
 
-        {/* Kanan: Notifikasi & Profil Akun (Tanpa dropdown ganti role) */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Bell Notifikasi */}
-          <div ref={notifRef} className="relative">
+        <div className="ml-auto flex items-center gap-2 xl:gap-3">
+          {/* Belum ada endpoint notifikasi Guru BK, jadi tampil kosong apa adanya. */}
+          <div ref={notif.ref} className="relative">
             <button
-              ref={notifBtnRef}
+              ref={notif.buttonRef}
               type="button"
-              onClick={() => setNotifOpen((v) => !v)}
-              aria-expanded={notifOpen}
-              aria-controls={notifId}
-              aria-label="Notifikasi"
-              className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rim-soft bg-white text-space-1 transition-colors hover:bg-surface-soft sm:h-11 sm:w-11"
+              onClick={() => notif.setOpen((v) => !v)}
+              aria-expanded={notif.open}
+              aria-controls={notif.panelId}
+              aria-label={HEADER_MENU.notifications}
+              className={iconButton}
             >
-              <Bell size={19} aria-hidden="true" />
-              <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-sun-1 ring-2 ring-white" aria-hidden="true" />
+              <Bell size={20} aria-hidden="true" />
             </button>
-            {notifOpen && (
+            {notif.open && (
               <div
-                id={notifId}
-                className="absolute right-0 top-full z-50 mt-2 w-[min(340px,calc(100vw-2rem))] rounded-2xl bg-white shadow-card-hover ring-1 ring-rim-soft"
+                id={notif.panelId}
+                className="absolute right-0 top-full z-50 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-2xl bg-white shadow-card-hover ring-1 ring-rim-soft"
               >
-                <div className="flex items-center justify-between border-b border-rim-soft px-4 py-3">
-                  <p className="text-sm font-semibold text-space-2">Notifikasi Konseling</p>
-                  <span className="rounded-full bg-tint-purple-bg px-2 py-0.5 text-[11px] font-semibold text-tint-purple-fg">
-                    {HEADER_ALERTS.length} Baru
-                  </span>
-                </div>
-                <div className="max-h-[300px] space-y-2 overflow-y-auto p-3 text-xs">
-                  {HEADER_ALERTS.map((item) => (
-                    <Link
-                      key={item.id}
-                      to={`${ROUTES.bkDetailSiswa(item.studentId)}?tab=bk`}
-                      onClick={() => setNotifOpen(false)}
-                      className="block rounded-xl bg-surface-soft p-2.5 transition hover:bg-surface-blue"
-                    >
-                      <p className="font-semibold text-space-2">{item.nama}</p>
-                      <p className="text-prose-dim">{item.pesan}</p>
-                      <span className="mt-1 block text-[10px] text-prose-faint">{item.waktu}</span>
-                    </Link>
-                  ))}
-                </div>
+                <p className="border-b border-rim-soft px-4 py-3 text-sm font-semibold text-space-2">{HEADER_MENU.notifications}</p>
+                <EmptyState
+                  icon={Bell}
+                  title={HEADER_MENU.notificationsEmpty}
+                  description={BK_HEADER.notificationsEmptyBody}
+                  className="py-8"
+                />
               </div>
             )}
           </div>
 
-          {/* Akun Konselor */}
-          <div ref={accRef} className="relative">
+          <div ref={acc.ref} className="relative">
             <button
-              ref={accBtnRef}
+              ref={acc.buttonRef}
               type="button"
-              onClick={() => setAccOpen((v) => !v)}
-              aria-expanded={accOpen}
-              aria-controls={accId}
-              aria-label={`Menu akun ${guru.name}`}
-              className="flex items-center gap-2.5 rounded-full transition-colors hover:bg-surface-soft sm:h-11 sm:rounded-[14px] sm:border sm:border-rim-soft sm:bg-white sm:pl-1.5 sm:pr-2.5"
+              onClick={() => acc.setOpen((v) => !v)}
+              aria-expanded={acc.open}
+              aria-controls={acc.panelId}
+              aria-label={HEADER_MENU.account(guru.name)}
+              className="flex items-center gap-2.5 rounded-full transition-colors hover:bg-surface-soft lg:h-12 lg:rounded-[14px] lg:border lg:border-rim-soft lg:bg-white lg:pl-1.5 lg:pr-2.5"
             >
-              <Avatar
-                src={guru.avatarUrl ?? null}
-                initials={guru.initials}
-                className="h-10 w-10 bg-gradient-orbit text-[13px] font-bold text-white sm:h-8 sm:w-8"
-              />
-              <span className="hidden text-left leading-tight sm:block">
-                <span className="block max-w-[150px] truncate text-sm font-semibold text-space-2">
-                  {guru.name}
-                </span>
-                <span className="block text-[11px] text-prose">
-                  {guru.jabatan || "Guru BK"}
+              <Avatar src={guru.avatarUrl ?? null} initials={guru.initials} className="h-11 w-11 text-[13px] lg:h-9 lg:w-9" />
+              <span className="hidden text-left leading-tight lg:block">
+                <span className="block max-w-[160px] truncate text-sm font-semibold text-space-2">{guru.name}</span>
+                <span className="block text-xs text-prose">
+                  {BK_HEADER.role} · {jabatan}
                 </span>
               </span>
-              <ChevronDown size={15} aria-hidden="true" className="hidden text-prose sm:block" />
+              <ChevronDown size={16} aria-hidden="true" className="hidden text-prose lg:block" />
             </button>
-            {accOpen && (
+            {acc.open && (
               <div
-                id={accId}
+                id={acc.panelId}
                 className="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl bg-white p-2 shadow-card-hover ring-1 ring-rim-soft"
               >
                 <div className="border-b border-rim-soft px-3 pb-3 pt-2">
                   <p className="truncate text-sm font-semibold text-space-2">{guru.name}</p>
                   {guru.nip && <p className="text-xs text-prose">NIP. {guru.nip}</p>}
-                  <p className="mt-1 text-xs font-medium text-orbit-1">
-                    Guru BK · {guru.jabatan || "Konselor"}
+                  <p className="text-xs text-prose-dim">
+                    {BK_HEADER.role} · {jabatan}
                   </p>
                 </div>
-                <div className="pt-2">
+                <div className="mt-1 flex flex-col">
                   <button
                     type="button"
                     onClick={() => {
-                      setAccOpen(false);
-                      if (onLogout) onLogout();
+                      acc.setOpen(false);
+                      onLogout?.();
                     }}
-                    className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-danger transition-colors hover:bg-alert-bg"
+                    className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-alert-fg transition-colors hover:bg-surface-soft"
                   >
-                    <LogOut size={16} aria-hidden="true" />
-                    Keluar
+                    <LogOut size={18} aria-hidden="true" /> {HEADER_MENU.logout}
                   </button>
                 </div>
               </div>

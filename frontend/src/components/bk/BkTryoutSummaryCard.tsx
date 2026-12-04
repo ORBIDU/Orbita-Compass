@@ -44,11 +44,11 @@ export default function BkTryoutSummaryCard({ tryout }: BkTryoutSummaryCardProps
   const d = tryout[tab];
 
   return (
-    <section className="flex flex-col gap-6 rounded-card border border-rim-soft bg-white p-5 shadow-card sm:p-6">
+    <section className="flex flex-col gap-6 rounded-card border border-rim-soft bg-white p-5 lg:p-6">
       {/* Header + Segmented Switch */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-base font-bold text-space-2 sm:text-lg">Ringkasan Tryout</h3>
+          <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">Ringkasan Tryout</h3>
           <p className="mt-0.5 text-xs text-prose-dim">
             Perkembangan performa siswa berdasarkan hasil simulasi {tab}
           </p>

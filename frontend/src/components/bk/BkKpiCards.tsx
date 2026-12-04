@@ -16,7 +16,6 @@ export default function BkKpiCards({ kpi }: BkKpiCardsProps) {
       to: ROUTES.bkSiswa,
       icon: Users,
       colorClass: "text-orbit-1",
-      borderClass: "border-t-orbit-1",
       iconWrapClass: "bg-tint-blue-bg text-tint-blue-fg",
     },
     {
@@ -26,7 +25,6 @@ export default function BkKpiCards({ kpi }: BkKpiCardsProps) {
       to: `${ROUTES.bkSiswa}?prioritas=pendampingan`,
       icon: AlertTriangle,
       colorClass: "text-danger",
-      borderClass: "border-t-danger",
       iconWrapClass: "bg-alert-bg text-danger",
     },
     {
@@ -36,27 +34,26 @@ export default function BkKpiCards({ kpi }: BkKpiCardsProps) {
       to: `${ROUTES.bkSiswa}?tesMinat=belum`,
       icon: ClipboardList,
       colorClass: "text-warning",
-      borderClass: "border-t-warning",
       iconWrapClass: "bg-tint-amber-bg text-tint-amber-fg",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-6">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <Link
             key={card.label}
             to={card.to}
-            className={`group flex flex-col rounded-card border border-rim-soft border-t-4 ${card.borderClass} bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-card-hover`}
+            className="group flex flex-col rounded-card border border-rim-soft bg-white p-5 transition-colors hover:border-orbit-1/40 lg:p-6"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${card.iconWrapClass}`}>
                   <Icon size={18} aria-hidden="true" />
                 </span>
-                <span className="text-xs font-bold uppercase tracking-wider text-prose-dim">
+                <span className="text-sm font-semibold text-space-2">
                   {card.label}
                 </span>
               </div>
