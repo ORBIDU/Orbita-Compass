@@ -11,5 +11,6 @@ export const AUTH_DEMO_HINT = {
     { email: "dimas@orbidu.id", note: "login pertama" },
     { email: "walkel@orbidu.id", note: "wali kelas" },
     { email: "gurubk@orbidu.id", note: "guru BK" },
+    { email: "admin@orbidu.id", note: "admin" },
   ],
 };

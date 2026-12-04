@@ -2,6 +2,7 @@ import { Suspense, useCallback, useMemo } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import BkHeader from "@/components/bk/BkHeader";
 import PageLoader from "@/components/ui/PageLoader";
+import { BOTTOM_NAV_SPACE } from "@/components/portal/navStyles";
 import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { toDisplayUser } from "@/lib/user";
@@ -46,7 +47,7 @@ export default function BkLayout() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-page">
       <BkHeader guru={bkProfile} onLogout={handleLogout} />
-      <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <main className={`flex min-h-0 flex-1 flex-col overflow-hidden ${BOTTOM_NAV_SPACE}`}>
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>

@@ -11,3 +11,20 @@ export function navItemClasses(active: boolean): string {
 
 /** Ikon menu desktop disembunyikan di 1024–1399px supaya semua menu muat satu baris. */
 export const NAV_ICON_CLASS = "hidden shrink-0 nav:block";
+
+/** Satu item menu bawah HP/tablet (docs/design/portal/Portal-Dashboard-HP.dc.html). */
+export const bottomItemClass = (active: boolean) =>
+  `flex min-w-0 flex-col items-center justify-center gap-1 text-[11px] ${
+    active ? "font-semibold text-orbit-1" : "font-medium text-prose"
+  }`;
+
+/** Latar ikon item menu bawah; biru muda saat aktif. */
+export const bottomPillClass = (active: boolean) =>
+  `flex h-7 w-11 items-center justify-center rounded-full transition-colors ${active ? "bg-tint-blue-bg" : ""}`;
+
+/** Kerangka menu bawah: menempel di bawah layar, hanya di bawah 1024px. */
+export const BOTTOM_NAV_CLASS =
+  "fixed inset-x-0 bottom-0 z-40 border-t border-rim-soft bg-white pb-[env(safe-area-inset-bottom)] shadow-nav-up lg:hidden";
+
+/** Ruang bawah isi halaman supaya tidak tertutup menu bawah. */
+export const BOTTOM_NAV_SPACE = "pb-[calc(68px+env(safe-area-inset-bottom))] lg:pb-0";

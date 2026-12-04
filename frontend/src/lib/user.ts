@@ -34,10 +34,15 @@ export interface DisplayUser {
   avatarUrl: string | null;
 }
 
+/** Inisial untuk avatar ("Dimas Saputra" → "DS"). */
+export function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return words.length >= 2 ? `${words[0][0]}${words[1][0]}` : (words[0] ?? "?").slice(0, 2);
+}
+
 export function toDisplayUser(user: MeUser): DisplayUser {
   const words = user.name.trim().split(/\s+/).filter(Boolean);
-  const initials =
-    words.length >= 2 ? `${words[0][0]}${words[1][0]}` : (words[0] ?? "?").slice(0, 2);
+  const initials = initialsOf(user.name);
 
   let kelas: string;
   if (user.profile) {
