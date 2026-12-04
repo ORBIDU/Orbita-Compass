@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { Search, Download, UploadCloud, Users } from "lucide-react";
 import { useAsync } from "@/lib/useAsync";
+import { usePageTitle } from "@/lib/usePageTitle";
+import { WALI_TITLES } from "@/content/wali";
 import { getWaliProfile, getWaliStudents } from "@/services/waliService";
 import PageLoader from "@/components/ui/PageLoader";
 import { PanelError } from "@/components/ui/PanelState";
@@ -9,6 +11,7 @@ import WaliStudentTable from "@/components/wali/WaliStudentTable";
 import WaliImportModal from "@/components/wali/WaliImportModal";
 
 export default function WaliStudentListPage() {
+  usePageTitle(WALI_TITLES.siswa);
   const { data: students, loading, error, reload } = useAsync(() => getWaliStudents(), []);
   const { data: wali } = useAsync(() => getWaliProfile(), []);
   const [search, setSearch] = useState("");
@@ -29,7 +32,7 @@ export default function WaliStudentListPage() {
 
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-[1240px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-4 sm:px-6 lg:px-10 lg:pt-8">
         <PanelError onRetry={reload} />
       </div>
     );
@@ -38,7 +41,7 @@ export default function WaliStudentListPage() {
 
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-8">
         {/* Header Title & Subtitle */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -50,14 +53,14 @@ export default function WaliStudentListPage() {
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-space-2 border border-rim-soft shadow-card self-start sm:self-auto">
+          <div className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-space-2 border border-rim-soft self-start sm:self-auto">
             <Users size={16} className="text-orbit-1" />
             <span>Total: <strong>{students.length} Siswa</strong></span>
           </div>
         </div>
 
         {/* Toolbar: Search, Filter, Unduh Template, Impor Rekap */}
-        <div className="flex flex-col gap-3 rounded-card border border-rim-soft bg-white p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-card border border-rim-soft bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
           {/* Search Input */}
           <div className="relative flex-1 max-w-md">
             <Search

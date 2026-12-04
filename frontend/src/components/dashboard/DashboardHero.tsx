@@ -8,6 +8,7 @@ import { makeStars } from "@/lib/stars";
 import type { StudentStatus } from "@/types/student";
 import type { TodayPlan } from "@/types/actionPlan";
 import MascotFigure from "@/components/mascot/MascotFigure";
+import { HeroChip, HeroOrbitMascot } from "@/components/portal/HeroParts";
 
 interface DashboardHeroProps {
   now: Date;
@@ -18,14 +19,6 @@ interface DashboardHeroProps {
   plan: TodayPlan | undefined;
 }
 
-/** Titik oranye di orbit hero desktop (koordinat desain); dua terakhir samar. */
-const ORBIT_DOTS: [number, number, boolean][] = [
-  [17, 90, true],
-  [52, 54, true],
-  [171, 46, true],
-  [246, 70, false],
-  [207, 104, false],
-];
 
 function CtaLink({ to, children }: { to: string; children: string }) {
   return (
@@ -39,13 +32,6 @@ function CtaLink({ to, children }: { to: string; children: string }) {
   );
 }
 
-function Chip({ children }: { children: string }) {
-  return (
-    <span className="flex h-7 items-center rounded-full border border-night-chip/20 bg-white/10 px-2.5 text-xs text-night-chip lg:h-[30px] lg:px-3 lg:text-[13px]">
-      {children}
-    </span>
-  );
-}
 
 /** Kotak sambutan navy di atas Dashboard: tanggal, sapaan, dan langkah berikutnya sesuai status. */
 export default function DashboardHero({ now, nickname, kelas, status, plan }: DashboardHeroProps) {
@@ -97,7 +83,7 @@ export default function DashboardHero({ now, nickname, kelas, status, plan }: Da
         {chips.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1.5 lg:gap-2">
             {chips.map((c) => (
-              <Chip key={c}>{c}</Chip>
+              <HeroChip key={c}>{c}</HeroChip>
             ))}
           </div>
         )}
@@ -110,17 +96,7 @@ export default function DashboardHero({ now, nickname, kelas, status, plan }: Da
       </div>
 
       {/* Orbit + maskot (desktop). */}
-      <svg viewBox="0 0 260 150" aria-hidden="true" className="relative hidden h-[150px] w-[260px] overflow-visible lg:block">
-        <g transform="rotate(-12 130 78)">
-          <ellipse cx="130" cy="78" rx="120" ry="34" fill="none" strokeWidth="1.4" className="stroke-mascot-orbit-soft [stroke-opacity:0.45]" />
-          {ORBIT_DOTS.map(([cx, cy, solid]) => (
-            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="4.5" className={`fill-sun-1 ${solid ? "" : "[fill-opacity:0.35]"}`} />
-          ))}
-        </g>
-        <g transform="translate(130.5 72) scale(0.255) translate(-320 -270)">
-          <MascotFigure ring="solid" lookX={2} animated={false} />
-        </g>
-      </svg>
+      <HeroOrbitMascot />
     </section>
   );
 }

@@ -8,14 +8,17 @@ import BkKpiCards from "@/components/bk/BkKpiCards";
 import BkAiMonitoringCard from "@/components/bk/BkAiMonitoringCard";
 import BkPotensiChart from "@/components/bk/BkPotensiChart";
 import BkAktivitasCard from "@/components/bk/BkAktivitasCard";
+import { usePageTitle } from "@/lib/usePageTitle";
+import { BK_TITLES } from "@/content/bk";
 
 export default function BkDashboardPage() {
+  usePageTitle(BK_TITLES.dashboard);
   const { user } = useAuth();
   const { data, loading, error, reload } = useAsync(() => getBkDashboard(), []);
 
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-[1240px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-4 sm:px-6 lg:px-10 lg:pt-8">
         <PanelError onRetry={reload} />
       </div>
     );
@@ -26,7 +29,7 @@ export default function BkDashboardPage() {
 
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-5 px-4 pb-12 pt-6 sm:px-6 lg:gap-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-8">
         {/* Hero Banner */}
         <BkHero
           guru={guru}
@@ -41,7 +44,7 @@ export default function BkDashboardPage() {
         <BkAiMonitoringCard aiMonitoring={data.aiMonitoring} />
 
         {/* Peta Potensi Siswa & Aktivitas Terkini */}
-        <div className="grid gap-5 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-6">
+        <div className="grid gap-4 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-6">
           <BkPotensiChart data={data.potensi} />
           <BkAktivitasCard aktivitas={data.aktivitas} />
         </div>

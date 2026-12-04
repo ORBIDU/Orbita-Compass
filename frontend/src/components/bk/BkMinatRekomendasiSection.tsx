@@ -19,9 +19,9 @@ export default function BkMinatRekomendasiSection({
   return (
     <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
       {/* Kolom Kiri: Gambaran Minat & Bakat */}
-      <section className="flex flex-col gap-5 rounded-card border border-rim-soft bg-white p-5 shadow-card sm:p-6">
+      <section className="flex flex-col gap-5 rounded-card border border-rim-soft bg-white p-5 lg:p-6">
         <div>
-          <h3 className="text-base font-bold text-space-2 sm:text-lg">Gambaran Minat & Bakat</h3>
+          <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">Gambaran Minat & Bakat</h3>
           <p className="mt-0.5 text-xs text-prose-dim">
             Bidang yang diminati dan potensi unggulan siswa berdasarkan asesmen
           </p>
@@ -65,10 +65,10 @@ export default function BkMinatRekomendasiSection({
       </section>
 
       {/* Kolom Kanan: Target & Rekomendasi Pendidikan */}
-      <section className="flex flex-col gap-4 rounded-card border border-rim-soft bg-white p-5 shadow-card sm:p-6">
+      <section className="flex flex-col gap-4 rounded-card border border-rim-soft bg-white p-5 lg:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h3 className="text-base font-bold text-space-2 sm:text-lg">
+            <h3 className="text-[17px] font-bold text-space-2 lg:text-lg">
               Target & Rekomendasi Pendidikan
             </h3>
             <p className="mt-0.5 text-xs text-prose-dim">

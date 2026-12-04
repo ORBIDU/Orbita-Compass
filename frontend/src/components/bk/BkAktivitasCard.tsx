@@ -37,11 +37,11 @@ export default function BkAktivitasCard({ aktivitas }: BkAktivitasCardProps) {
   return (
     <section
       aria-labelledby="bk-aktivitas-title"
-      className="flex flex-col rounded-card border border-rim-soft bg-white shadow-card"
+      className="flex flex-col rounded-card border border-rim-soft bg-white"
     >
       <div className="flex items-center justify-between border-b border-rim-soft px-5 py-4 sm:px-6">
         <div>
-          <h2 id="bk-aktivitas-title" className="text-base font-bold text-space-2 sm:text-lg">
+          <h2 id="bk-aktivitas-title" className="text-[17px] font-bold text-space-2 lg:text-lg">
             Aktivitas Terkini
           </h2>
           <p className="mt-0.5 text-xs text-prose-dim">

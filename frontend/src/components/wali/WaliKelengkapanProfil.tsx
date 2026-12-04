@@ -13,9 +13,9 @@ interface WaliKelengkapanProfilProps {
 
 export default function WaliKelengkapanProfil({ kelengkapan }: WaliKelengkapanProfilProps) {
   return (
-    <div className="flex flex-col justify-between rounded-card border border-rim-soft bg-white p-5 shadow-card sm:p-6">
+    <div className="flex flex-col justify-between rounded-card border border-rim-soft bg-white p-5 lg:p-6">
       <div>
-        <h2 className="text-base font-bold text-space-2 sm:text-lg">
+        <h2 className="text-[17px] font-bold text-space-2 lg:text-lg">
           Kelengkapan Data Profil
         </h2>
         <p className="text-xs text-prose-dim">

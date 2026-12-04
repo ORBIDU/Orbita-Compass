@@ -20,11 +20,11 @@ export default function BkPotensiChart({ data }: BkPotensiChartProps) {
   return (
     <section
       aria-labelledby="bk-potensi-title"
-      className="flex flex-col rounded-card border border-rim-soft bg-white p-5 shadow-card sm:p-6"
+      className="flex flex-col rounded-card border border-rim-soft bg-white p-5 lg:p-6"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 id="bk-potensi-title" className="text-base font-bold text-space-2 sm:text-lg">
+          <h2 id="bk-potensi-title" className="text-[17px] font-bold text-space-2 lg:text-lg">
             Peta Potensi Siswa
           </h2>
           <p className="mt-0.5 text-xs font-medium text-sun-1">
