@@ -4,6 +4,11 @@
 // Tanggal dikirim sebagai string ISO karena lewat JSON.
 
 export type Role = "STUDENT" | "BK_TEACHER" | "ADMIN" | "WALI_KELAS";
+/**
+ * SCHOOL = akun dibuat admin/sekolah; PUBLIC = daftar sendiri di Siap SNBP publik.
+ * BELUM dikirim backend (API_CONTRACT 19.3); kosong dianggap SCHOOL.
+ */
+export type AccountType = "SCHOOL" | "PUBLIC";
 export type AlignmentStatus = "ALIGNED" | "PARTIAL" | "MISALIGNED";
 
 export interface StudentProfile {
@@ -152,6 +157,8 @@ export interface MeUser extends UserBase {
   parentConsentAt?: string | null;
   /** Waktu persetujuan Syarat & Ketentuan dan Kebijakan Privasi; null = belum. */
   termsAcceptedAt?: string | null;
+  /** Jenis akun (API_CONTRACT 19.3). Belum dikirim backend; pakai `isPublicAccount()`. */
+  accountType?: AccountType;
 }
 
 // ─── Respons endpoint ────────────────────────────────────────────────────────

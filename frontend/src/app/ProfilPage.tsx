@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronRight, Landmark } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
-import { PASSWORD_DIALOG, PROFIL_HEADER, SECTIONS } from "@/content/profil";
+import { PASSWORD_DIALOG, PROFIL_HEADER, PROFIL_PUBLIC, SECTIONS } from "@/content/profil";
 import { useAuth } from "@/context/AuthContext";
-import { buildSections } from "@/lib/profil";
+import { buildPublicSections, buildSections } from "@/lib/profil";
+import { isPublicAccount } from "@/lib/account";
 import { formatDate } from "@/lib/datetime";
 import { formatKelas, toDisplayUser } from "@/lib/user";
 import { useAsync } from "@/lib/useAsync";
@@ -29,7 +30,13 @@ export default function ProfilPage() {
   const profil = useAsync(() => (user ? getProfil(user) : Promise.reject(new Error("no user"))), [user?.id, user?.profile?.nickname, user?.avatarUrl], Boolean(user));
   const [pwOpen, setPwOpen] = useState(false);
   const [pwSaved, setPwSaved] = useState(false);
-  const sections = useMemo(() => (profil.data ? buildSections(profil.data) : []), [profil.data]);
+  // Akun publik Siap SNBP: data diisi sendiri saat daftar, tanpa data dari sekolah.
+  const publicAccount = isPublicAccount(user);
+  const city = user?.profile?.city ?? null;
+  const sections = useMemo(
+    () => (profil.data ? (publicAccount ? buildPublicSections(profil.data, city) : buildSections(profil.data)) : []),
+    [profil.data, publicAccount, city],
+  );
 
   if (!user) return <PageLoader />;
   const display = toDisplayUser(user);
@@ -74,13 +81,14 @@ export default function ProfilPage() {
               setPwSaved(false);
               setPwOpen(true);
             }}
+            shortcut={publicAccount ? { to: ROUTES.prestasi, title: PROFIL_PUBLIC.shortcutTitle, body: PROFIL_PUBLIC.shortcutBody } : undefined}
           />
         </aside>
         <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           {sections.map((s) => (
             <InfoSection key={s.id} section={s} />
           ))}
-          <p className="text-[13px] leading-relaxed text-prose-dim">{SECTIONS.footer}</p>
+          <p className="text-[13px] leading-relaxed text-prose-dim">{publicAccount ? PROFIL_PUBLIC.footer : SECTIONS.footer}</p>
         </div>
       </div>
     );
@@ -100,19 +108,23 @@ export default function ProfilPage() {
             </span>
           </nav>
           <h1 className="text-2xl font-bold leading-tight text-space-2 lg:text-[30px] lg:tracking-[-0.5px]">{PROFIL_HEADER.title}</h1>
-          <p className="text-sm leading-relaxed text-prose lg:text-[15px]">{PROFIL_HEADER.description}</p>
+          <p className="text-sm leading-relaxed text-prose lg:text-[15px]">{publicAccount ? PROFIL_PUBLIC.description : PROFIL_HEADER.description}</p>
         </div>
 
         <div className="flex flex-col gap-2 rounded-2xl bg-surface-blue px-4 py-3.5 sm:flex-row sm:items-center sm:gap-3.5 sm:px-[18px]">
           <div className="flex flex-1 gap-3">
             <Landmark size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-orbit-1 sm:mt-0" />
-            <p className="text-sm leading-normal text-space-1">
-              {PROFIL_HEADER.infoBefore}
-              <strong>{PROFIL_HEADER.infoStrong}</strong>
-              {PROFIL_HEADER.infoAfter}
-            </p>
+            {publicAccount ? (
+              <p className="text-sm leading-normal text-space-1">{PROFIL_PUBLIC.info}</p>
+            ) : (
+              <p className="text-sm leading-normal text-space-1">
+                {PROFIL_HEADER.infoBefore}
+                <strong>{PROFIL_HEADER.infoStrong}</strong>
+                {PROFIL_HEADER.infoAfter}
+              </p>
+            )}
           </div>
-          {v?.school.updatedAt && <span className="shrink-0 pl-8 text-xs text-prose sm:pl-0">{PROFIL_HEADER.updated(formatDate(v.school.updatedAt))}</span>}
+          {!publicAccount && v?.school.updatedAt && <span className="shrink-0 pl-8 text-xs text-prose sm:pl-0">{PROFIL_HEADER.updated(formatDate(v.school.updatedAt))}</span>}
         </div>
 
         {body}

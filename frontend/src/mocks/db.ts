@@ -1,5 +1,6 @@
 import type {
   AcademicRecord,
+  AccountType,
   Achievement,
   Assessment,
   CompassAnalysis,
@@ -89,6 +90,8 @@ export interface MockAccount {
   parentConsentAt?: string | null;
   /** Waktu siswa menyetujui Syarat & Ketentuan dan Kebijakan Privasi (API_CONTRACT 2.4). */
   termsAcceptedAt?: string | null;
+  /** Jenis akun (API_CONTRACT 19.3). Kosong = SCHOOL. */
+  accountType?: AccountType;
 }
 
 /**
@@ -123,7 +126,8 @@ const STORAGE_KEY = "orbidu_mock_db";
 // v14: tambah akun wali kelas walkel@orbidu.id (role WALI_KELAS).
 // v15: tambah akun guru BK gurubk@orbidu.id (role BK_TEACHER).
 // v16: tambah akun admin admin@orbidu.id (role ADMIN); admin bisa membuat akun siswa.
-const DB_VERSION = 16;
+// v17 (Fase 11E): akun publik Siap SNBP publik@orbidu.id (daftar sendiri, rapor diisi sendiri).
+const DB_VERSION = 17;
 
 const SEED_DATE = "2026-07-01T08:00:00.000Z";
 
@@ -404,6 +408,30 @@ function seed(): MockDb {
     termsAcceptedAt: null,
   };
 
+  // Akun publik Siap SNBP (daftar sendiri, API_CONTRACT 19): tidak punya data
+  // dari sekolah, jadi rapor dan prestasi diisi sendiri. Sudah selesai aktivasi.
+  const publikProfile = profileOf("user-publik", {
+    schoolName: "SMA Negeri 3 Palembang",
+    grade: 12,
+    majorTrack: "IPA",
+    city: "Palembang",
+    targetPtnId: null,
+    targetMajorId: null,
+    nickname: null,
+  });
+  const publik: MockAccount = {
+    ...structuredClone(dimas),
+    id: "user-publik",
+    email: "publik@orbidu.id",
+    name: "Rani Oktaviani",
+    profile: publikProfile,
+    schoolProfile: structuredClone(EMPTY_SCHOOL_PROFILE),
+    mustChangePassword: false,
+    parentConsentAt: SEED_DATE,
+    termsAcceptedAt: SEED_DATE,
+    accountType: "PUBLIC",
+  };
+
   const walkel = staffAccount("user-walkel", "walkel@orbidu.id", "Dewi Sartika, S.Pd.", "WALI_KELAS");
 
   const gurubk = staffAccount("user-gurubk", "gurubk@orbidu.id", "Hendra Raharjo, S.Psi.", "BK_TEACHER");
@@ -422,7 +450,7 @@ function seed(): MockDb {
     }
   }
 
-  return { version: DB_VERSION, accounts: [siswa, budi, dimas, walkel, gurubk, admin] };
+  return { version: DB_VERSION, accounts: [siswa, budi, dimas, publik, walkel, gurubk, admin] };
 }
 
 let cache: MockDb | null = null;

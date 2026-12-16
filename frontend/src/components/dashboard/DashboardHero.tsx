@@ -17,6 +17,11 @@ interface DashboardHeroProps {
   status: StudentStatus;
   /** undefined = masih dimuat atau gagal dimuat. */
   plan: TodayPlan | undefined;
+  /**
+   * Langkah berikutnya yang sudah ditentukan halaman (Dashboard akun publik).
+   * Kalau ada, status dan rencana tidak dipakai.
+   */
+  next?: { body: string; cta: { to: string; label: string } | null; chips?: string[] };
 }
 
 
@@ -34,7 +39,7 @@ function CtaLink({ to, children }: { to: string; children: string }) {
 
 
 /** Kotak sambutan navy di atas Dashboard: tanggal, sapaan, dan langkah berikutnya sesuai status. */
-export default function DashboardHero({ now, nickname, kelas, status, plan }: DashboardHeroProps) {
+export default function DashboardHero({ now, nickname, kelas, status, plan, next }: DashboardHeroProps) {
   const stars = useMemo(() => makeStars(28, 11), []);
 
   let body: string | null = null;
@@ -42,7 +47,11 @@ export default function DashboardHero({ now, nickname, kelas, status, plan }: Da
   let note: string | null = null;
   let chips: string[] = [];
 
-  if (status === "baru") {
+  if (next) {
+    body = next.body;
+    cta = next.cta;
+    chips = (next.chips ?? []).filter(Boolean);
+  } else if (status === "baru") {
     body = HERO.baru.body;
     cta = { to: ROUTES.analisisPotensi, label: HERO.baru.cta };
     note = HERO.baru.note;

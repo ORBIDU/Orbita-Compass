@@ -10,10 +10,18 @@ interface AccountCardProps {
   /** null = belum tercatat; undefined = belum bisa dibaca. */
   parentConsentAt: string | null | undefined;
   onChangePassword: () => void;
+  /** Pintasan di bawah kartu; bawaan ke Analisis Potensi (akun sekolah). */
+  shortcut?: { to: string; title: string; body: string };
 }
 
 /** Akun ORBIDU: email akun, ganti password, persetujuan orang tua/wali, dan pintasan ke Analisis Potensi. */
-export default function AccountCard({ email, canChangePassword, parentConsentAt, onChangePassword }: AccountCardProps) {
+export default function AccountCard({
+  email,
+  canChangePassword,
+  parentConsentAt,
+  onChangePassword,
+  shortcut = { to: ROUTES.analisisPotensi, title: AKUN.shortcutTitle, body: AKUN.shortcutBody },
+}: AccountCardProps) {
   const consent =
     parentConsentAt === undefined
       ? { ok: false, title: AKUN.consentUnknown, body: AKUN.consentUnknownBody }
@@ -68,15 +76,15 @@ export default function AccountCard({ email, canChangePassword, parentConsentAt,
       </section>
 
       <Link
-        to={ROUTES.analisisPotensi}
+        to={shortcut.to}
         className="flex items-center gap-3.5 rounded-[18px] border border-rim-soft bg-white px-[18px] py-4 text-space-2 hover:bg-surface-soft"
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint-orange-bg text-tint-orange-fg">
           <Trophy size={20} strokeWidth={1.9} aria-hidden="true" />
         </span>
         <span className="flex flex-1 flex-col">
-          <span className="text-sm font-semibold">{AKUN.shortcutTitle}</span>
-          <span className="text-xs text-prose">{AKUN.shortcutBody}</span>
+          <span className="text-sm font-semibold">{shortcut.title}</span>
+          <span className="text-xs text-prose">{shortcut.body}</span>
         </span>
         <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" className="text-orbit-1" />
       </Link>

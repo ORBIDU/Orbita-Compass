@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, Check, Flag, Info, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Flag, Info, Loader2, Sparkles } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
-import { SNBP_CHECK, SNBP_CHOICES, SNBP_RESULT, SNBP_REVIEW } from "@/content/siapSnbp";
-import type { SnbpCategory, SnbpResult } from "@/types/snbp";
+import { SNBP_CHECK, SNBP_RESULT, SNBP_REVIEW } from "@/content/siapSnbp";
+import type { SnbpResult } from "@/types/snbp";
+import ChoiceResultCard from "./ChoiceResultCard";
 
 // ─── Kelengkapan data (samping input) ────────────────────────────────────────
 
@@ -147,12 +148,6 @@ export function ReviewStep({
 
 // ─── Langkah 3: Hasil ────────────────────────────────────────────────────────
 
-const CATEGORY_STYLE: Record<SnbpCategory, { chip: string; dot: string; bars: number; bar: string }> = {
-  aman: { chip: "bg-tint-green-bg text-tint-green-fg", dot: "bg-tint-green-fg", bars: 3, bar: "bg-tint-green-fg" },
-  waspada: { chip: "bg-tint-amber-soft text-tint-amber-fg", dot: "bg-sun-2", bars: 2, bar: "bg-sun-2" },
-  berisiko: { chip: "bg-alert-bg text-alert-fg", dot: "bg-alert-fg", bars: 1, bar: "bg-alert-fg" },
-};
-
 export function ResultStep({
   result,
   targetMajorId,
@@ -174,68 +169,28 @@ export function ResultStep({
     <div className="flex flex-col gap-4 lg:gap-5">
       <div className="grid gap-4 md:grid-cols-2 lg:gap-5">
         {result.choices.map((c, i) => {
-          const style = CATEGORY_STYLE[c.category];
           const isTarget = c.majorId === targetMajorId;
           return (
-            <article key={c.majorId} className="flex flex-col gap-4 rounded-card border border-rim-soft bg-white p-4 sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-xs font-semibold text-prose-dim">{SNBP_CHOICES.choice(i + 1)}</span>
-                  <h2 className="text-lg font-bold leading-snug text-space-2 sm:text-[19px]">{c.majorName}</h2>
-                  <span className="text-sm text-prose">{c.universityName}</span>
-                </div>
-                <span className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-bold ${style.chip}`}>
-                  <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${style.dot}`} />
-                  {SNBP_RESULT.category[c.category]}
-                </span>
-              </div>
-              <div aria-hidden="true" className="flex flex-col gap-1">
-                <div className="grid grid-cols-3 gap-1">
-                  {[0, 1, 2].map((b) => (
-                    <span key={b} className={`h-2 rounded-full ${b < style.bars ? style.bar : "bg-surface-track"}`} />
-                  ))}
-                </div>
-                <div className="flex justify-between text-[11px] text-prose-dim">
-                  {SNBP_RESULT.scale.map((s) => (
-                    <span key={s}>{s}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="flex flex-col gap-2">
-                <h3 className="text-[13px] font-bold text-space-1">{SNBP_RESULT.factorsTitle}</h3>
-                <ul className="flex flex-col gap-2">
-                  {c.factors.map((f) => (
-                    <li key={f.text} className="flex items-start gap-2.5 text-sm leading-normal text-space-1">
-                      <span
-                        className={`mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                          f.direction === "up" ? "bg-tint-green-bg text-tint-green-fg" : "bg-tint-orange-bg text-tint-orange-fg"
-                        }`}
-                      >
-                        {f.direction === "up" ? (
-                          <ArrowUp size={11} strokeWidth={3.4} aria-label={SNBP_RESULT.up} />
-                        ) : (
-                          <ArrowDown size={11} strokeWidth={3.4} aria-label={SNBP_RESULT.down} />
-                        )}
-                      </span>
-                      {f.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <button
-                type="button"
-                aria-pressed={isTarget}
-                disabled={savingMajorId !== null}
-                aria-busy={savingMajorId === c.majorId}
-                onClick={() => !isTarget && onSetTarget({ universityId: c.universityId, majorId: c.majorId })}
-                className={`mt-auto flex h-[42px] items-center gap-2 self-start rounded-xl border-[1.5px] px-4 text-[13px] font-semibold disabled:cursor-wait disabled:opacity-70 ${
-                  isTarget ? "border-orbit-1 bg-orbit-1 text-white" : "border-rim bg-white text-orbit-1 hover:bg-surface-sky"
-                }`}
-              >
-                <Flag size={16} aria-hidden="true" />
-                {isTarget ? SNBP_RESULT.isTarget : SNBP_RESULT.target}
-              </button>
-            </article>
+            <ChoiceResultCard
+              key={c.majorId}
+              choice={c}
+              index={i}
+              action={
+                <button
+                  type="button"
+                  aria-pressed={isTarget}
+                  disabled={savingMajorId !== null}
+                  aria-busy={savingMajorId === c.majorId}
+                  onClick={() => !isTarget && onSetTarget({ universityId: c.universityId, majorId: c.majorId })}
+                  className={`mt-auto flex h-[42px] items-center gap-2 self-start rounded-xl border-[1.5px] px-4 text-[13px] font-semibold disabled:cursor-wait disabled:opacity-70 ${
+                    isTarget ? "border-orbit-1 bg-orbit-1 text-white" : "border-rim bg-white text-orbit-1 hover:bg-surface-sky"
+                  }`}
+                >
+                  <Flag size={16} aria-hidden="true" />
+                  {isTarget ? SNBP_RESULT.isTarget : SNBP_RESULT.target}
+                </button>
+              }
+            />
           );
         })}
       </div>

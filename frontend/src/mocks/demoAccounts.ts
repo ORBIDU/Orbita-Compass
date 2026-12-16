@@ -9,6 +9,7 @@ export const AUTH_DEMO_HINT = {
   accounts: [
     { email: "siswa@orbidu.id", note: "siswa aktif" },
     { email: "dimas@orbidu.id", note: "login pertama" },
+    { email: "publik@orbidu.id", note: "akun publik Siap SNBP" },
     { email: "walkel@orbidu.id", note: "wali kelas" },
     { email: "gurubk@orbidu.id", note: "guru BK" },
     { email: "admin@orbidu.id", note: "admin" },

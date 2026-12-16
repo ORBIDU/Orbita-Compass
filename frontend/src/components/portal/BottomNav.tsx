@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { MOBILE_NAV, PERSIAPAN_ICON, PERSIAPAN_LABEL, ROUTES } from "@/config/navigation";
+import { MOBILE_NAV, PERSIAPAN_ICON, PERSIAPAN_LABEL, PUBLIC_NAV, ROUTES, type NavItem } from "@/config/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { isPublicAccount } from "@/lib/account";
 import BottomSheet from "@/components/ui/BottomSheet";
 import PersiapanList from "./PersiapanList";
 import { BOTTOM_NAV_CLASS, bottomItemClass, bottomPillClass } from "./navStyles";
@@ -15,7 +17,11 @@ const pillClass = bottomPillClass;
  * bottom sheet berisi pilihan ujian.
  */
 export default function BottomNav() {
+  const { user } = useAuth();
   const { pathname } = useLocation();
+  // Akun publik Siap SNBP: empat menu, tanpa tombol Persiapan.
+  const publicAccount = isPublicAccount(user);
+  const items: NavItem[] = publicAccount ? PUBLIC_NAV : MOBILE_NAV;
   const [sheetOpen, setSheetOpen] = useState(false);
   const persiapanActive = pathname.startsWith(ROUTES.persiapan);
   const PersiapanIcon = PERSIAPAN_ICON;
@@ -33,8 +39,8 @@ export default function BottomNav() {
         data-bottom-nav
         className={BOTTOM_NAV_CLASS}
       >
-        <div className="grid h-[68px] grid-cols-5">
-          {MOBILE_NAV.map((item) => {
+        <div className={`grid h-[68px] ${publicAccount ? "grid-cols-4" : "grid-cols-5"}`}>
+          {items.map((item) => {
             const Icon = item.icon;
             const inSection = item.activeFor?.some((p) => pathname.startsWith(p)) ?? false;
             return (
@@ -50,19 +56,21 @@ export default function BottomNav() {
               </NavLink>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            aria-haspopup="dialog"
-            aria-expanded={sheetOpen}
-            aria-current={persiapanActive ? "page" : undefined}
-            className={itemClass(persiapanActive)}
-          >
-            <span className={pillClass(persiapanActive)}>
-              <PersiapanIcon size={20} aria-hidden="true" />
-            </span>
-            <span className="max-w-full truncate px-0.5">{PERSIAPAN_LABEL}</span>
-          </button>
+          {!publicAccount && (
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={sheetOpen}
+              aria-current={persiapanActive ? "page" : undefined}
+              className={itemClass(persiapanActive)}
+            >
+              <span className={pillClass(persiapanActive)}>
+                <PersiapanIcon size={20} aria-hidden="true" />
+              </span>
+              <span className="max-w-full truncate px-0.5">{PERSIAPAN_LABEL}</span>
+            </button>
+          )}
         </div>
       </nav>
       {sheetOpen && <PersiapanSheet onClose={closeSheet} />}

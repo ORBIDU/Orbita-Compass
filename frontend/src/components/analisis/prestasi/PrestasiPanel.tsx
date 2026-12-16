@@ -66,10 +66,12 @@ function AchievementCard({ item, onEdit, onDelete }: { item: AchievementItem; on
 
 interface PrestasiPanelProps {
   state: AsyncState<AchievementItem[]>;
+  /** Catatan di atas daftar; bawaan menyebut Compass dan SNBP (akun sekolah). */
+  info?: string;
 }
 
 /** Tab Prestasi: daftar per jenis, tambah, ubah (mode dummy), dan hapus dengan konfirmasi. */
-export default function PrestasiPanel({ state }: PrestasiPanelProps) {
+export default function PrestasiPanel({ state, info = PRESTASI.info }: PrestasiPanelProps) {
   const [kind, setKind] = useState<AchievementKind>("akademik");
   const [dialog, setDialog] = useState<{ editing: AchievementItem | null } | null>(null);
   const [toDelete, setToDelete] = useState<AchievementItem | null>(null);
@@ -136,7 +138,7 @@ export default function PrestasiPanel({ state }: PrestasiPanelProps) {
         </button>
       </div>
 
-      <Notice tone="info">{PRESTASI.info}</Notice>
+      <Notice tone="info">{info}</Notice>
       {!ACHIEVEMENT_FULL_SUPPORT && <Notice tone="warn">{PRESTASI.backendNote}</Notice>}
 
       {list.length === 0 ? (

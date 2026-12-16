@@ -42,6 +42,7 @@ export async function mockMe(token: string | null): Promise<MeResponse> {
       mustChangePassword: account.mustChangePassword ?? false,
       parentConsentAt: account.parentConsentAt ?? null,
       termsAcceptedAt: account.termsAcceptedAt ?? null,
+      accountType: account.accountType ?? "SCHOOL",
     },
   };
 }

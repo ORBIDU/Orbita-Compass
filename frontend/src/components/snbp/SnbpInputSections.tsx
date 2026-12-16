@@ -1,33 +1,69 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, FileWarning } from "lucide-react";
+import { Check, FileWarning, PenLine } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
-import { SNBP_ACHIEVEMENTS, SNBP_CHOICES, SNBP_RAPOR, SNBP_TKA } from "@/content/siapSnbp";
-import { formatScore, semesterRange } from "@/lib/rapor";
+import { SNBP_ACHIEVEMENTS, SNBP_CHOICES, SNBP_RAPOR, SNBP_RAPOR_SELF, SNBP_TKA } from "@/content/siapSnbp";
+import { formatScore, parseScore, semesterRange } from "@/lib/rapor";
 import type { ChoiceSource, RaporSummary } from "@/lib/snbp";
 import { TKA_REQUIRED } from "@/types/actionPlan";
-import type { AchievementItem } from "@/types/analisis";
+import type { AchievementItem, RaporData } from "@/types/analisis";
 import { MAX_SNBP_ACHIEVEMENTS, type SnbpCampus, type SnbpChoice } from "@/types/snbp";
 import { SectionCard } from "./SnbpShared";
+import RaporEditor from "./RaporEditor";
+import { PUBLIC_SNBP_ACHIEVEMENTS, PUBLIC_SNBP_TKA } from "@/content/dashboardPublik";
 
 // ─── A. Nilai rapor ──────────────────────────────────────────────────────────
 
-export function RaporSection({ summary }: { summary: RaporSummary }) {
+/**
+ * Rapor diisi sendiri (akun publik, API_CONTRACT 19.5). Tanpa ini, rapor hanya
+ * dibaca dari sekolah.
+ */
+export interface RaporSelfInput {
+  rapor: RaporData | null;
+  /** Dipanggil setelah satu semester tersimpan, untuk memuat ulang rapor. */
+  onSaved: () => void;
+}
+
+export function RaporSection({ summary, selfInput }: { summary: RaporSummary; selfInput?: RaporSelfInput }) {
   const empty = summary.average === null;
+  const self = Boolean(selfInput);
+  const [editing, setEditing] = useState(false);
+  const copy = self ? SNBP_RAPOR_SELF : SNBP_RAPOR;
   return (
     <SectionCard
       id="sn-a"
       letter="A"
       tone="blue"
       title={SNBP_RAPOR.title}
-      aside={<span className="rounded-full bg-tint-green-bg px-2.5 py-[3px] text-xs font-semibold text-tint-green-fg">{SNBP_RAPOR.auto}</span>}
+      aside={
+        self ? (
+          <span className="rounded-full bg-tint-amber-soft px-2.5 py-[3px] text-xs font-semibold text-tint-amber-fg">{SNBP_RAPOR_SELF.badge}</span>
+        ) : (
+          <span className="rounded-full bg-tint-green-bg px-2.5 py-[3px] text-xs font-semibold text-tint-green-fg">{SNBP_RAPOR.auto}</span>
+        )
+      }
     >
-      {empty ? (
-        <div className="flex items-start gap-3.5 rounded-[14px] bg-alert-bg p-4 sm:p-5">
-          <FileWarning size={22} aria-hidden="true" className="shrink-0 text-alert-fg" />
-          <div className="flex flex-col gap-1">
-            <span className="text-[15px] font-semibold text-space-2">{SNBP_RAPOR.emptyTitle}</span>
-            <span className="text-sm leading-normal text-prose">{SNBP_RAPOR.emptyBody}</span>
+      {selfInput && editing ? (
+        <RaporEditor rapor={selfInput.rapor} onSaved={selfInput.onSaved} onClose={() => setEditing(false)} />
+      ) : empty ? (
+        <div className="flex flex-col gap-3 rounded-[14px] bg-alert-bg p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex items-start gap-3.5">
+            <FileWarning size={22} aria-hidden="true" className="shrink-0 text-alert-fg" />
+            <div className="flex flex-col gap-1">
+              <span className="text-[15px] font-semibold text-space-2">{copy.emptyTitle}</span>
+              <span className="text-sm leading-normal text-prose">{copy.emptyBody}</span>
+            </div>
           </div>
+          {self && (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-orbit-1 px-4 text-sm font-semibold text-white hover:brightness-95"
+            >
+              <PenLine size={16} aria-hidden="true" />
+              {SNBP_RAPOR_SELF.open}
+            </button>
+          )}
         </div>
       ) : (
         <>
@@ -51,11 +87,21 @@ export function RaporSection({ summary }: { summary: RaporSummary }) {
             </div>
           </div>
           <p className="text-[13px] leading-normal text-prose">
-            {SNBP_RAPOR.note(
+            {copy.note(
               semesterRange(summary.available.map((s) => s.semester)),
               summary.missing.length ? semesterRange(summary.missing) : null,
             )}
           </p>
+          {self && (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="flex min-h-10 items-center gap-1.5 self-start rounded-xl border-[1.5px] border-rim bg-white px-3.5 text-[13px] font-semibold text-orbit-1 hover:bg-surface-sky"
+            >
+              <PenLine size={15} aria-hidden="true" />
+              {SNBP_RAPOR_SELF.edit}
+            </button>
+          )}
         </>
       )}
     </SectionCard>
@@ -64,14 +110,6 @@ export function RaporSection({ summary }: { summary: RaporSummary }) {
 
 // ─── B. Nilai TKA ────────────────────────────────────────────────────────────
 
-/** "86,5" / "86.5" → 86.5. null = kosong, NaN = tidak valid. */
-export function parseTka(text: string | undefined): number | null {
-  const t = (text ?? "").trim().replace(",", ".");
-  if (t === "") return null;
-  const n = Number(t);
-  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : NaN;
-}
-
 interface TkaSectionProps {
   enabled: boolean;
   onToggle: () => void;
@@ -79,10 +117,12 @@ interface TkaSectionProps {
   onChange: (subject: string, value: string) => void;
   /** null = belum ada pengaturan Action Plan / belum memilih TKA. */
   electives: string[] | null;
+  /** Akun publik: tidak ada Action Plan, jadi tanpa link ke sana. */
+  publicAccount?: boolean;
 }
 
 function TkaField({ subject, value, onChange }: { subject: string; value: string; onChange: (v: string) => void }) {
-  const invalid = Number.isNaN(parseTka(value));
+  const invalid = Number.isNaN(parseScore(value));
   const id = `tka-${subject.replace(/\s+/g, "-").toLowerCase()}`;
   return (
     <label htmlFor={id} className="flex flex-col gap-1.5 text-[13px] font-semibold text-space-1">
@@ -109,7 +149,7 @@ function TkaField({ subject, value, onChange }: { subject: string; value: string
   );
 }
 
-export function TkaSection({ enabled, onToggle, scores, onChange, electives }: TkaSectionProps) {
+export function TkaSection({ enabled, onToggle, scores, onChange, electives, publicAccount = false }: TkaSectionProps) {
   return (
     <SectionCard
       id="sn-b"
@@ -152,6 +192,8 @@ export function TkaSection({ enabled, onToggle, scores, onChange, electives }: T
                 <TkaField key={s} subject={s} value={scores[s] ?? ""} onChange={(v) => onChange(s, v)} />
               ))}
             </div>
+          ) : publicAccount ? (
+            <p className="text-[13px] leading-normal text-prose">{PUBLIC_SNBP_TKA.noPlan}</p>
           ) : (
             <p className="text-[13px] leading-normal text-prose">
               {SNBP_TKA.noPlan}{" "}
@@ -173,10 +215,13 @@ export function AchievementSection({
   items,
   selected,
   onToggle,
+  publicAccount = false,
 }: {
   items: AchievementItem[];
   selected: string[];
   onToggle: (id: string) => void;
+  /** Akun publik mencatat prestasi di halaman Prestasi, bukan Analisis Potensi. */
+  publicAccount?: boolean;
 }) {
   const full = selected.length >= MAX_SNBP_ACHIEVEMENTS;
   return (
@@ -193,14 +238,14 @@ export function AchievementSection({
     >
       {items.length === 0 ? (
         <p className="text-sm leading-normal text-prose">
-          {SNBP_ACHIEVEMENTS.empty}{" "}
-          <Link to={`${ROUTES.analisisPotensi}?tab=prestasi`} className="font-semibold text-orbit-1 underline">
+          {publicAccount ? PUBLIC_SNBP_ACHIEVEMENTS.empty : SNBP_ACHIEVEMENTS.empty}{" "}
+          <Link to={publicAccount ? ROUTES.prestasi : `${ROUTES.analisisPotensi}?tab=prestasi`} className="font-semibold text-orbit-1 underline">
             {SNBP_ACHIEVEMENTS.emptyCta}
           </Link>
         </p>
       ) : (
         <>
-          <p className="text-[13px] leading-normal text-prose">{SNBP_ACHIEVEMENTS.body}</p>
+          <p className="text-[13px] leading-normal text-prose">{publicAccount ? PUBLIC_SNBP_ACHIEVEMENTS.body : SNBP_ACHIEVEMENTS.body}</p>
           <div role="group" aria-labelledby="sn-c" className="flex flex-col gap-2">
             {items.map((a) => {
               const on = selected.includes(a.id);

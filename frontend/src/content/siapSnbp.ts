@@ -46,6 +46,54 @@ export const SNBP_RAPOR = {
   emptyBody: "Rasionalisasi SNBP butuh nilai rapor. Kalau rapor sudah dibagikan tapi belum muncul, tanyakan ke wali kelasmu.",
 };
 
+/**
+ * Rapor diisi sendiri oleh akun publik Siap SNBP (API_CONTRACT 19.5).
+ * Akun sekolah tetap memakai SNBP_RAPOR (rapor dari sekolah).
+ */
+export const SNBP_RAPOR_SELF = {
+  badge: "Diisi sendiri",
+  note: (used: string, missing: string | null) =>
+    missing
+      ? `SNBP memakai nilai semester 1 sampai 5. Untuk sekarang dihitung dari ${used}. Lengkapi ${missing} supaya hasilnya lebih tepat.`
+      : `SNBP memakai nilai semester 1 sampai 5. Rata-rata dihitung dari ${used}.`,
+  emptyTitle: "Isi nilai rapormu dulu",
+  emptyBody: "Rasionalisasi SNBP butuh nilai rapor semester 1 sampai 5. Siapkan rapormu, lalu isi nilai akhir tiap mapel.",
+  open: "Isi nilai rapor",
+  edit: "Ubah nilai rapor",
+  editor: {
+    title: "Isi nilai rapor",
+    close: "Tutup",
+    honesty: "Isi sesuai rapor aslimu ya. Nilai yang tidak sesuai bikin hasil rasionalisasi meleset.",
+    tabsLabel: "Pilih semester",
+    tab: (n: number) => `Sem ${n}`,
+    filled: "terisi",
+    semesterTitle: (n: number, grade: number, term: string) => `Semester ${n} · Kelas ${["X", "XI", "XII"][grade - 10]} ${term}`,
+    subject: "Mapel",
+    score: "Nilai",
+    subjectLabel: (i: number) => `Nama mapel ke-${i}`,
+    scoreLabel: (subject: string, i: number) => (subject ? `Nilai ${subject}` : `Nilai mapel ke-${i}`),
+    remove: (subject: string) => (subject ? `Hapus ${subject}` : "Hapus baris ini"),
+    add: "Tambah mapel",
+    copyFrom: (n: number) => `Pakai daftar mapel semester ${n}`,
+    resetDefault: "Pakai daftar mapel umum",
+    placeholderScore: "Nilai 0–100",
+    placeholderSubject: "Nama mapel",
+    save: (n: number) => `Simpan semester ${n}`,
+    saving: "Menyimpan...",
+    saved: (n: number) => `Nilai semester ${n} tersimpan.`,
+    unsaved: "Belum disimpan",
+    errors: {
+      scoreEmpty: "Isi nilainya, atau hapus mapel ini.",
+      scoreInvalid: "Nilai harus angka 0 sampai 100.",
+      subjectEmpty: "Isi nama mapelnya.",
+      duplicate: "Mapel ini sudah ada di semester ini.",
+      summary: "Masih ada isian yang perlu dicek.",
+      save: "Nilai belum tersimpan. Coba lagi sebentar lagi.",
+    },
+    emptySemester: "Semester ini belum ada nilainya. Kosongkan saja kalau rapornya belum dibagikan.",
+  },
+};
+
 export const SNBP_TKA = {
   title: "Nilai TKA",
   optional: "(opsional)",

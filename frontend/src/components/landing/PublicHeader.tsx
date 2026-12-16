@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { HEADER, NAV } from "@/content/landing";
 import { ROUTES } from "@/config/navigation";
+import { IS_SNBP_SITE } from "@/config/site";
+import { SNBP_HEADER, SNBP_NAV_ITEMS } from "@/content/siapSnbpPublik";
 import Logo from "@/components/ui/Logo";
 import { useDismiss } from "@/lib/useDismiss";
 import { CONTAINER, pillClasses } from "./primitives";
@@ -13,12 +15,15 @@ const ITEM = "flex items-center whitespace-nowrap rounded-full px-3 py-2 text-sm
 const ITEM_ACTIVE = "bg-white font-semibold text-orbit-1 shadow-card ring-1 ring-rim-soft";
 const ITEM_IDLE = "font-medium text-prose hover:text-space-2";
 
+/** Menu tengah: di siap-snbp.orbidu.com memakai menu Siap SNBP (SPEK bagian 12). */
+const NAV_ITEMS = IS_SNBP_SITE ? SNBP_NAV_ITEMS : NAV.items;
+
 /** Link ke section halaman (mis. `/#perjalanan`) tidak pernah ditandai aktif. */
 const isSectionLink = (to: string) => to.includes("#");
 
 /**
  * Header semua halaman publik (desain docs/design/publik): logo, menu di tengah,
- * Masuk + Berlangganan di kanan. Di bawah lg menu pindah ke panel yang dibuka
+ * Masuk + Berlangganan di kanan (Masuk + Daftar di mode Siap SNBP). Di bawah lg menu pindah ke panel yang dibuka
  * tombol hamburger.
  */
 export default function PublicHeader() {
@@ -64,28 +69,39 @@ export default function PublicHeader() {
         >
           {HEADER.masuk}
         </Link>
-        <a
-          href={subscribeHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={pillClasses("sun", mobile ? "h-12 w-full" : "h-11 px-5 text-[15px]")}
-        >
-          {HEADER.berlangganan}
-        </a>
+        {IS_SNBP_SITE ? (
+          <Link to={ROUTES.daftar} className={pillClasses("sun", mobile ? "h-12 w-full" : "h-11 px-5 text-[15px]")}>
+            {SNBP_HEADER.daftar}
+          </Link>
+        ) : (
+          <a
+            href={subscribeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={pillClasses("sun", mobile ? "h-12 w-full" : "h-11 px-5 text-[15px]")}
+          >
+            {HEADER.berlangganan}
+          </a>
+        )}
       </>
     );
 
   return (
     <div ref={panelRef} className="sticky top-0 z-30 border-b border-rim-soft bg-white/95 backdrop-blur">
       <header className={`${CONTAINER} flex h-16 items-center justify-between gap-4 lg:h-20`}>
-        <Link to={ROUTES.landing} aria-label={HEADER.logoLabel} className="shrink-0">
+        <Link to={ROUTES.landing} aria-label={IS_SNBP_SITE ? SNBP_HEADER.logoLabel : HEADER.logoLabel} className="flex shrink-0 items-center gap-2.5">
           <Logo size="sm" className="lg:hidden" />
           <Logo size="md" className="hidden lg:inline-flex" />
+          {IS_SNBP_SITE && (
+            <span aria-hidden="true" className="rounded-full bg-surface-blue px-2.5 py-1 text-xs font-bold text-orbit-1 lg:text-sm">
+              {SNBP_HEADER.logoBadge}
+            </span>
+          )}
         </Link>
 
         <nav aria-label={NAV.label} className="hidden lg:block">
           <ul className="flex items-center gap-1 rounded-full bg-surface-soft p-1.5 ring-1 ring-rim-soft">
-            {NAV.items.map((item) => (
+            {NAV_ITEMS.map((item) => (
               <li key={item.label}>
                 <NavLink to={item.to} end={item.to === ROUTES.landing} className={navClass(item.to, false)}>
                   {item.label}
@@ -113,7 +129,7 @@ export default function PublicHeader() {
       {open && (
         <div id={panelId} className="border-t border-rim-soft bg-white shadow-card lg:hidden">
           <nav aria-label={NAV.label} className={`${CONTAINER} flex flex-col gap-1 py-3`}>
-            {NAV.items.map((item) => (
+            {NAV_ITEMS.map((item) => (
               <NavLink key={item.label} to={item.to} end={item.to === ROUTES.landing} className={navClass(item.to, true)}>
                 {item.label}
               </NavLink>

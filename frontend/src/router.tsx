@@ -8,8 +8,10 @@ import PageLoader from "@/components/ui/PageLoader";
 // Tidak lazy: halaman error harus tetap bisa tampil walau file halaman lain gagal dimuat.
 import ErrorPage from "@/app/ErrorPage";
 import { DaftarRedirect, GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireWali } from "@/routes/guards";
+import { IS_SNBP_SITE } from "@/config/site";
 
 const LandingPage = lazy(() => import("@/app/LandingPage"));
+const SiapSnbpLandingPage = lazy(() => import("@/app/SiapSnbpLandingPage"));
 const UntukSekolahPage = lazy(() => import("@/app/UntukSekolahPage"));
 const TentangKamiPage = lazy(() => import("@/app/TentangKamiPage"));
 const FaqPage = lazy(() => import("@/app/FaqPage"));
@@ -18,6 +20,7 @@ const ProfilPage = lazy(() => import("@/app/ProfilPage"));
 const AuthPage = lazy(() => import("@/app/AuthPage"));
 const AktivasiPage = lazy(() => import("@/app/AktivasiPage"));
 const DashboardPage = lazy(() => import("@/app/DashboardPage"));
+const PrestasiPage = lazy(() => import("@/app/PrestasiPage"));
 const AnalisisPotensiPage = lazy(() => import("@/app/AnalisisPotensiPage"));
 const CompassPage = lazy(() => import("@/app/CompassPage"));
 const BeasiswaPage = lazy(() => import("@/app/BeasiswaPage"));
@@ -69,7 +72,9 @@ export const router = createBrowserRouter([
           {
             errorElement: <ErrorPage inLayout />,
             children: [
-              { path: "/", element: <LandingPage /> },
+              // Di siap-snbp.orbidu.com beranda berisi landing Siap SNBP (SPEK bagian 12).
+              { path: "/", element: IS_SNBP_SITE ? <SiapSnbpLandingPage /> : <LandingPage /> },
+              { path: "/siap-snbp", element: <SiapSnbpLandingPage /> },
               { path: "/untuk-sekolah", element: <UntukSekolahPage /> },
               { path: "/tentang-kami", element: <TentangKamiPage /> },
               { path: "/faq", element: <FaqPage /> },
@@ -102,6 +107,7 @@ export const router = createBrowserRouter([
         ],
       },
       // Akun dibuat setelah berlangganan; tidak ada pendaftaran mandiri.
+      // Daftar mandiri Siap SNBP menyusul di Fase 11C (SPEK bagian 12).
       { path: "/daftar", element: <DaftarRedirect /> },
 
       // ── Portal (wajib login) ────────────────────────────────────────────────
@@ -129,6 +135,8 @@ export const router = createBrowserRouter([
                   { path: "latihan/:id/hasil", element: <LatihanHasilPage /> },
                   { path: "tryout/:id/laporan", element: <LaporanPage /> },
                   { path: "profil", element: <ProfilPage /> },
+                  // Khusus akun publik Siap SNBP; akun sekolah memakai tab Prestasi di Analisis Potensi.
+                  { path: "prestasi", element: <PrestasiPage /> },
                   { path: "*", element: <NotFoundPage /> },
                 ],
               },

@@ -4,8 +4,9 @@ import { ChevronRight } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { SNBP_CHECK, SNBP_CHOICES, SNBP_HEADER, SNBP_RESULT, SNBP_REVIEW } from "@/content/siapSnbp";
 import { useAuth } from "@/context/AuthContext";
+import { isPublicAccount } from "@/lib/account";
 import { formatDate } from "@/lib/datetime";
-import { formatScore, semesterRange } from "@/lib/rapor";
+import { formatScore, parseScore, semesterRange } from "@/lib/rapor";
 import { defaultFirstChoice, summarizeRapor } from "@/lib/snbp";
 import { useAsync } from "@/lib/useAsync";
 import { listAchievements } from "@/services/achievementService";
@@ -19,7 +20,7 @@ import { MAX_SNBP_ACHIEVEMENTS, type SnbpChoice, type SnbpDraft, type SnbpInput 
 import PageLoader from "@/components/ui/PageLoader";
 import { PanelError, PanelSkeleton } from "@/components/ui/PanelState";
 import { EligibleBar, StepIndicator, type SnbpStep } from "@/components/snbp/SnbpShared";
-import { AchievementSection, ChoiceSection, RaporSection, TkaSection, parseTka } from "@/components/snbp/SnbpInputSections";
+import { AchievementSection, ChoiceSection, RaporSection, TkaSection } from "@/components/snbp/SnbpInputSections";
 import { CompletenessCard, ResultStep, ReviewStep, type CheckRow } from "@/components/snbp/SnbpSteps";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { UI } from "@/content/common";
@@ -36,6 +37,7 @@ export default function SiapSnbpPage() {
   const { user, refreshUser } = useAuth();
   const userId = user?.id ?? "";
   const grade = user?.profile?.grade ?? 12;
+  const publicAccount = isPublicAccount(user);
   const [now] = useState(() => new Date());
 
   const rapor = useAsync(() => getRapor(grade, now), [userId, grade]);
@@ -117,7 +119,7 @@ export default function SiapSnbpPage() {
     const achievementList = achievements.data ?? [];
     const electives = plan.data?.focus.includes("TKA") ? plan.data.tkaElectives : null;
     const tkaSubjects = [...TKA_REQUIRED, ...(electives ?? [])];
-    const tkaParsed = tkaSubjects.map((s) => [s, parseTka(draft.tkaScores[s])] as const);
+    const tkaParsed = tkaSubjects.map((s) => [s, parseScore(draft.tkaScores[s])] as const);
     const tkaInvalid = draft.tkaEnabled && tkaParsed.some(([, v]) => Number.isNaN(v));
     const tkaValues = draft.tkaEnabled ? tkaParsed.filter((e): e is readonly [string, number] => e[1] !== null && !Number.isNaN(e[1])) : [];
     const selectedAchievements = achievementList.filter((a) => draft.achievementIds.includes(a.id));
@@ -202,15 +204,17 @@ export default function SiapSnbpPage() {
       body = (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="flex flex-col gap-4 lg:gap-5">
-            <RaporSection summary={summary} />
+            <RaporSection summary={summary} selfInput={publicAccount ? { rapor: rapor.data ?? null, onSaved: rapor.reload } : undefined} />
             <TkaSection
               enabled={draft.tkaEnabled}
               onToggle={() => update((d) => ({ tkaEnabled: !d.tkaEnabled }))}
               scores={draft.tkaScores}
               onChange={(s, v) => update((d) => ({ tkaScores: { ...d.tkaScores, [s]: v } }))}
               electives={electives}
+              publicAccount={publicAccount}
             />
             <AchievementSection
+              publicAccount={publicAccount}
               items={achievementList}
               selected={draft.achievementIds.filter((id) => achievementList.some((a) => a.id === id))}
               onToggle={(id) =>

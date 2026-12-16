@@ -4,6 +4,7 @@ import { useStudentStatus } from "@/context/StudentStatusContext";
 import { ROUTES, STAFF_HOME } from "@/config/navigation";
 import PageLoader from "@/components/ui/PageLoader";
 import { activationStep, fromState, portalTarget } from "@/lib/activation";
+import { isPublicAccount, isPublicPortalPath, publicTarget } from "@/lib/account";
 import { UI } from "@/content/common";
 import type { Role } from "@/types/backend";
 
@@ -25,6 +26,10 @@ export function RequireAuth() {
   // Akun guru/admin yang membuka portal siswa (/portal/*) dialihkan ke portalnya sendiri.
   const staffHome = user ? STAFF_HOME[user.role] : undefined;
   if (staffHome) return <Navigate to={staffHome} replace />;
+  // Akun publik Siap SNBP hanya membuka Dashboard, Siap SNBP, Prestasi, dan Profil (SPEK bagian 12).
+  if (isPublicAccount(user) && location.pathname.startsWith(ROUTES.portal) && !isPublicPortalPath(location.pathname)) {
+    return <Navigate to={ROUTES.portal} replace />;
+  }
   return <Outlet />;
 }
 
@@ -46,6 +51,8 @@ export function GuestOnly() {
     if (staffHome) {
       return <Navigate to={from && (from === staffHome || from.startsWith(`${staffHome}/`)) ? from : staffHome} replace />;
     }
+    // Akun publik tidak memakai status siswa (tidak ada Analisis Potensi): langsung ke Dashboard.
+    if (isPublicAccount(user)) return <Navigate to={publicTarget(from, ROUTES.portal)} replace />;
     if (user?.role === "STUDENT" && !ready) return <PageLoader fullscreen label={UI.preparingPortal} />;
     return <Navigate to={portalTarget(studentStatus, from)} replace />;
   }

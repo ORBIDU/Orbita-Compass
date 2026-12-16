@@ -68,3 +68,11 @@ export function semesterRange(semesters: number[]): string {
   if (semesters.length === 1) return `semester ${semesters[0]}`;
   return `semester ${semesters[0]} sampai ${semesters[semesters.length - 1]}`;
 }
+
+/** "86,5" / "86.5" → 86.5 (skala 0–100). null = kosong, NaN = tidak valid. */
+export function parseScore(text: string | undefined): number | null {
+  const t = (text ?? "").trim().replace(",", ".");
+  if (t === "") return null;
+  const n = Number(t);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : NaN;
+}

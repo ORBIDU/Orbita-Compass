@@ -34,6 +34,8 @@ diberi catatan lain. Detail tiap baris ada di bagian yang disebut.
 | 15 | Portal Wali Kelas: peran `WALI_KELAS`, profil wali, dashboard kelas, daftar dan detail siswa, impor rapor | 🔴 | Naufal |
 | 16 | Portal Guru BK: profil konselor, dashboard sekolah, daftar & detail siswa lintas kelas, catatan konseling | 🔴 | Naufal |
 | 17 | Pesan "Hubungi Kami" dari halaman FAQ (publik) | 🔴 | Naufal |
+| 18 | Portal Admin: reset password, nonaktifkan akun, ubah data, akun guru | 🔴 | Naufal |
+| 19 | Siap SNBP publik: masuk/daftar Google, jenis akun, rapor diisi sendiri, rasionalisasi data Dwi, CORS dan OAuth | 🔴 🟡 | Naufal; domain belum diputuskan |
 
 ---
 
@@ -68,6 +70,7 @@ Hasil pengecekan kode backend (2026-09-28):
 - **Keputusan tim:** ORBIDU hanya untuk siswa yang sudah berlangganan. **Tidak ada pendaftaran mandiri**; semua akun dibuat admin (bagian 14).
 - **Dibutuhkan:** `POST /auth/register` **ditutup untuk publik**: wajib login sebagai `ADMIN` (`requireRole("ADMIN")`), atau dihapus dan diganti `POST /admin/students` (bagian 14.1). `role` tetap tidak boleh diambil mentah dari body siswa; admin yang menentukan peran lewat endpoint admin. Ini sekaligus menutup celah daftar sebagai `ADMIN`.
 - **Frontend:** halaman Daftar dan `authService.register` sudah dihapus. Frontend tidak memanggil `POST /auth/register` sama sekali.
+- **Pengecualian (16 Desember 2026):** akun publik Siap SNBP boleh daftar sendiri lewat endpoint terpisah (`POST /auth/google`, `POST /auth/signup`, bagian 19). Endpoint itu juga tidak menerima `role`. `POST /auth/register` tetap ditutup.
 
 ### 1.3 Endpoint admin tidak memeriksa role 🔴
 - **Dibutuhkan:** middleware `requireRole("ADMIN")` untuk semua `/admin/*`, dan `requireRole("STUDENT" | "BK_TEACHER")` di endpoint yang sesuai.
@@ -239,6 +242,7 @@ Daftar kebutuhan menurut fase pengerjaan frontend. Bentuk endpoint lengkapnya ad
 | Bank soal lengkap, soal tanpa kunci, paket tryout berurutan, riwayat latihan dan tryout, sesi latihan, timer tryout dari server (lihat bagian 12.4–12.6) | 7 | 🔴 |
 | Profil: data diri dari sekolah, nama panggilan, foto, ganti password (lihat bagian 13) | 8 | 🔴 |
 | Akun berlangganan: register khusus admin, admin membuat akun siswa (satuan/massal), wajib ganti password awal, dua persetujuan (lihat bagian 1.2, 2.4, 14) | 9 | 🔴 |
+| Siap SNBP publik: masuk/daftar Google, jenis akun, data awal dan rapor diisi sendiri, isian SNBP di server, rasionalisasi data Dwi, CORS dan OAuth (lihat bagian 19) | 11 | 🔴 |
 
 ---
 
@@ -623,6 +627,7 @@ POST /snbp/rationalization
 - **Faktor hanya dari data yang benar-benar ada**: rata-rata dan tren rapor, mapel pendukung prodi, prestasi terpilih, nilai TKA, semester yang belum ada.
 - **Data daya tampung dan keketatan per prodi dibutuhkan** untuk rasionalisasi yang lebih akurat (daya tampung SNBP resmi, jumlah peminat, dan keketatan tahun sebelumnya). **Hasil sekarang belum memperhitungkannya**, sehingga dua pilihan bisa berkategori sama; ini juga disebut di catatan "Ini estimasi, bukan jaminan" di halaman. Kolom `capacitySnbp` dan `passingGrade` di tabel `Major` sekarang hasil rumus seed, bukan data resmi, jadi tidak dipakai.
 - Rumus akhir perlu disetujui tim sebelum dipakai siswa.
+- **Update 16 Desember 2026:** menurut Naufal, rumus dengan data Dwi sudah selesai, tetapi belum ada di `origin/main`. Lihat bagian 19.6.
 
 ### 12.3 Kampus peserta SNBP 🟡
 Daftar kampus diambil dari `GET /ptn/universities?type=PTN Akademik|PTN Vokasi|PTKIN` (sudah ada), lengkap dengan prodinya.
@@ -789,7 +794,7 @@ Frontend menyembunyikan dua bagian ini secara default (Tampilkan/Sembunyikan), t
 
 ## 14. Akun berlangganan (Fase 9)
 
-**Keputusan tim:** ORBIDU hanya bisa diakses siswa yang sudah berlangganan. Akun dibuat admin (pihak ORBIDU atau sekolah, belum diputuskan), jadi **tidak ada pendaftaran mandiri**. Dipakai halaman Masuk dan Aktivasi (SPEK bagian 3). Service: `frontend/src/services/authService.ts` (`setFirstPassword`, `saveConsents`); aturan langkah: `frontend/src/lib/activation.ts`; contoh: akun `dimas@orbita.id` di `frontend/src/mocks/db.ts`.
+**Keputusan tim:** ORBIDU hanya bisa diakses siswa yang sudah berlangganan (kecuali akun publik Siap SNBP, bagian 19). Akun dibuat admin (pihak ORBIDU atau sekolah, belum diputuskan), jadi **tidak ada pendaftaran mandiri**. Dipakai halaman Masuk dan Aktivasi (SPEK bagian 3). Service: `frontend/src/services/authService.ts` (`setFirstPassword`, `saveConsents`); aturan langkah: `frontend/src/lib/activation.ts`; contoh: akun `dimas@orbita.id` di `frontend/src/mocks/db.ts`.
 
 ### 14.1 Admin membuat akun siswa 🔴
 Wajib `requireRole("ADMIN")` (atau peran sekolah baru dengan cek peran dan batas sekolahnya sendiri).
@@ -912,3 +917,74 @@ POST  /admin/students/bulk        ← { students: NewStudentInput[] } → { crea
 - **Peran `WALI_KELAS`** (lihat 15.1): `PATCH /admin/users/:id/role` perlu menerima `WALI_KELAS` beserta kelas yang dipegang. Di dialog Ubah Peran pilihan ini belum ditampilkan.
 - **Pengaman peran:** backend sebaiknya menolak admin menurunkan perannya sendiri dan menolak perubahan yang membuat tidak ada admin tersisa (frontend sudah menyembunyikan tombol untuk akun sendiri, tetapi itu bukan pengaman).
 - **Paginasi daftar pengguna:** `GET /admin/users?search=&role=&page=&limit=` saat jumlah siswa sudah ratusan; sekarang pencarian dan filter dilakukan di frontend.
+
+---
+
+## 19. Siap SNBP publik (`siap-snbp.orbidu.com`)
+
+**Keputusan tim (16 Desember 2026):** sambil menunggu kerja sama dengan sekolah/dinas, fitur yang bisa berdiri sendiri dibuka untuk umum. Yang pertama adalah **rasionalisasi SNBP** ditambah dashboard ringan. Siswa **daftar sendiri** (utamanya dengan akun Google) tetapi **tetap wajib login** sebelum memakai fiturnya. Aplikasi, backend, database, dan akunnya **tetap satu dengan ORBIDU**. Subdomain hanya pintu masuk kedua, jadi siswa yang daftar sekarang bisa langsung memakai ORBIDU penuh saat sekolahnya sudah bekerja sama. Jumlah pengguna juga tercatat di satu sistem (dipakai untuk usulan hibah).
+
+Keputusan ini **mengubah** "tidak ada pendaftaran mandiri" di bagian 1.2 dan 14, **khusus untuk akun publik**. Akun dari sekolah tetap dibuat admin seperti bagian 14.
+
+### 19.1 Masuk dan daftar dengan Google 🔴
+Frontend memakai tombol resmi Google Identity Services, yang menghasilkan **ID token** (JWT dari Google). Backend memeriksa token itu, lalu membuat atau mencari akun.
+```
+POST /auth/google   ← { "idToken": "…" }
+                    → 200 { "token": "…", "user": PublicUser, "isNewUser": true }
+                    | 401 { "error": "Invalid Google token", "code": "GOOGLE_TOKEN_INVALID" }
+                    | 403 { "error": "…", "code": "GOOGLE_EMAIL_UNVERIFIED" }
+```
+- Server memverifikasi `idToken` dengan library resmi Google (`google-auth-library`, `verifyIdToken`), dengan `audience` = Client ID ORBIDU. Token tidak boleh hanya di-decode tanpa diverifikasi.
+- Hanya terima kalau `email_verified` bernilai `true`. Simpan `sub` Google di kolom baru, mis. `User.googleId` (unik).
+- **Akun baru:** `role` selalu `STUDENT` (tidak pernah dari body), `accountType: "PUBLIC"` (19.3), `mustChangePassword: false` (tidak ada password awal), `passwordHash` kosong, kedua persetujuan `null` (wajib diisi di 19.4). Nama dan foto diambil dari Google (`name`, `picture`).
+- **Email sudah terdaftar** (mis. akun sekolah): hubungkan `googleId` ke akun itu dan masuk sebagai akun itu. Jangan buat akun kedua, dan jangan ubah `role` atau `accountType`-nya.
+- `PublicUser` sama dengan bagian 1.1 (tanpa `passwordHash`), ditambah `accountType`, `mustChangePassword`, `parentConsentAt`, `termsAcceptedAt`.
+- Endpoint ini dan 19.2 diberi **pembatas jumlah permintaan** (rate limit) per IP.
+
+### 19.2 Daftar dengan email dan password 🟡 (opsional, setelah 19.1)
+Untuk siswa yang tidak mau memakai Google. Boleh menyusul.
+```
+POST /auth/signup   ← { "name": "…", "email": "…", "password": "…" }
+                    → 201 { "token": "…", "user": PublicUser }
+                    | 409 { "error": "User with this email already exists", "code": "EMAIL_TAKEN" }
+```
+- Endpoint terpisah dari `POST /auth/register` (yang tetap khusus admin, bagian 1.2). **Tidak menerima `role`**: field `role`, `accountType`, dan field lain di luar tiga di atas diabaikan.
+- Aturan password sama dengan Profil (min. 8 karakter, huruf dan angka).
+- Sebaiknya ada verifikasi email (link sekali pakai) sebelum akun bisa dipakai, supaya orang tidak bisa mendaftarkan email orang lain.
+
+### 19.3 Jenis akun 🔴
+- Kolom baru `User.accountType`: `"SCHOOL"` (dibuat admin/sekolah) atau `"PUBLIC"` (daftar sendiri). Dikirim di `GET /auth/me` dan di respons login.
+- Frontend memakai nilai ini untuk menampilkan menu yang sesuai. Akun publik hanya melihat Dashboard ringan, Siap SNBP, dan Profil. Saat sekolahnya sudah bekerja sama, admin cukup mengubahnya menjadi `"SCHOOL"` dan mengisi sekolah, tanpa membuat akun baru.
+- Tidak ada pembatasan endpoint tambahan untuk akun publik selama cek kepemilikan data (bagian 1.4) sudah berlaku. Kalau nanti ada fitur berbayar, pembatasannya harus di backend, bukan hanya dengan menyembunyikan menu.
+
+### 19.4 Persetujuan dan data awal akun publik 🔴
+- Akun publik tetap wajib memberi **dua persetujuan** (bagian 2.4) sebelum memakai fitur, karena penggunanya kebanyakan siswa di bawah umur. Endpoint sama: `POST /auth/consent`.
+- Akun publik tidak punya data dari sekolah, jadi saat login pertama siswa mengisi sendiri:
+  ```
+  PUT /profile   ← { "grade": 12, "schoolName": "SMA Negeri 1 Palembang", "city": "Palembang" }
+  ```
+  `PUT /profile` sudah ada. Yang dibutuhkan: `grade` (10–12) dan `schoolName` wajib untuk akun publik, tanpa nilai bawaan palsu (bagian 2.2). `schoolName` teks bebas, karena sekolahnya belum tentu terdaftar.
+- **Sebelum dibuka ke publik:** halaman Syarat & Ketentuan dan Kebijakan Privasi harus sudah ada. Keduanya juga diisi di Google Cloud Console (layar persetujuan OAuth).
+
+### 19.5 Rapor diisi sendiri 🔴
+Rasionalisasi butuh rapor semester 1–5. Untuk akun sekolah rapor datang dari sekolah dan hanya dibaca siswa (bagian 8.2), tetapi akun publik tidak punya sumber itu.
+```
+PUT /rapor/semesters/:semester   ← { "subjects": [ { "subject": "Matematika", "score": 86 } ] }   // semester 1–5
+                                 → { "semester": 1, "source": "SISWA", "updatedAt": "…", "subjects": [ … ] }
+                                 | 403 { "code": "RAPOR_FROM_SCHOOL" }   // akun SCHOOL dengan rapor dari sekolah
+```
+- Hanya untuk `accountType: "PUBLIC"`, atau semester yang belum diisi sekolah. Nilai 0–100.
+- `source: "SISWA"` dikirim di `GET /rapor` (lihat usulan bentuk di 8.2), supaya halaman bisa menandai "Diisi sendiri" dan rasionalisasi tetap jujur sebagai estimasi.
+- Isi semester **diganti seluruhnya** setiap kali disimpan; `subjects: []` menghapus nilai semester itu. Nama mapel teks bebas (unik per semester), nilai 0–100 boleh desimal.
+- **Frontend (Fase 11E):** `raporService.saveRaporSemester()` dan form di kartu A Siap SNBP (`components/snbp/RaporEditor.tsx`). Form hanya tampil untuk `accountType: "PUBLIC"`, jadi di mode backend baru aktif setelah 19.3 ada. Tiruan di mode dummy: `mockSaveRaporSemester` (`frontend/src/mocks/analisisMock.ts`).
+
+### 19.6 Rasionalisasi SNBP dengan data Dwi 🟡
+- Menurut Naufal, rumus rasionalisasi berbasis data Dwi sudah selesai. Per 16 Desember 2026, `GET /ptn/rationalization` di `origin/main` masih memakai rumus lama (`rata-rata × 0,85 + 2,5 per prestasi`, `BACKEND_MAP.md` poin 13), jadi versi barunya kemungkinan masih di branch lain.
+- **Dibutuhkan dari Naufal:** nama branch atau PR-nya, contoh respons, dan daftar data yang dipakai (mis. daya tampung, peminat, keketatan per prodi, tahun datanya).
+- Frontend butuh bentuk respons seperti bagian 12.2 (dua pilihan prodi, kategori tanpa persentase, faktor naik/turun). Kalau bentuknya berbeda, frontend menyesuaikan di `frontend/src/services/snbpService.ts`, dan bagian 12.2 diperbarui.
+- Isian SNBP perlu disimpan di server (`GET/PUT /snbp/draft`, bagian 12.1), karena akun publik bisa membuka dari beberapa perangkat.
+
+### 19.7 Konfigurasi deploy 🔴
+- **CORS backend** menerima `https://siap-snbp.orbidu.com` selain domain utama.
+- **Google Cloud Console:** satu OAuth Client ID (tipe Web), dengan Authorized JavaScript origins: domain utama, `https://siap-snbp.orbidu.com`, dan `http://localhost:5173` untuk pengembangan. Client ID dipakai frontend (`VITE_GOOGLE_CLIENT_ID`) dan backend (`audience` di 19.1).
+- **DNS dan hosting:** subdomain `siap-snbp` diarahkan ke hasil build frontend yang sama. Siapa yang mengatur domain belum diputuskan.

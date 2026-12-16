@@ -9,6 +9,8 @@ import {
   Search,
   Shield,
   Target,
+  Trophy,
+  UserRound,
   UserSearch,
   type LucideIcon,
 } from "lucide-react";
@@ -23,7 +25,11 @@ export const ROUTES = {
   tentangKami: "/tentang-kami",
   faq: "/faq",
   jurusanDetail: (id: string) => `/jurusan/${id}`,
+  /** Landing Siap SNBP publik; di siap-snbp.orbidu.com tampil juga di "/" (SPEK bagian 12). */
+  siapSnbp: "/siap-snbp",
   masuk: "/masuk",
+  /** Daftar mandiri, khusus mode Siap SNBP (Fase 11C). Sementara dialihkan ke /masuk. */
+  daftar: "/daftar",
   /** Login pertama: ganti password awal + persetujuan (SPEK bagian 3). */
   aktivasi: "/aktivasi",
   portal: "/portal",
@@ -43,6 +49,8 @@ export const ROUTES = {
   tryout: (packageId: string) => `/portal/tryout/${packageId}`,
   laporan: (packageId: string) => `/portal/tryout/${packageId}/laporan`,
   profil: "/portal/profil",
+  /** Prestasi untuk akun publik Siap SNBP (akun sekolah memakai tab Prestasi di Analisis Potensi). */
+  prestasi: "/portal/prestasi",
   // ── Portal Wali Kelas ──────────────────────────────────────────────────────
   walikelas: "/walikelas",
   walikelasSiswa: "/walikelas/siswa",
@@ -119,3 +127,17 @@ export const PERSIAPAN_ITEMS: PersiapanItem[] = [
   { label: "Siap SKD", description: "Latihan tes sekolah kedinasan", icon: Shield, to: ROUTES.persiapanUjian("skd") },
   { label: "Siap Mandiri", description: "Ujian mandiri kampus", icon: Rocket, to: null },
 ];
+
+/**
+ * Portal akun publik Siap SNBP (SPEK bagian 12): menu terbatas, sama di desktop
+ * dan menu bawah HP. Halaman portal lain dialihkan ke Dashboard.
+ */
+export const PUBLIC_NAV: NavItem[] = [
+  { label: "Dashboard", to: ROUTES.portal, icon: LayoutGrid, end: true },
+  { label: "Siap SNBP", to: ROUTES.persiapanSnbp, icon: Landmark },
+  { label: "Prestasi", to: ROUTES.prestasi, icon: Trophy },
+  { label: "Profil", to: ROUTES.profil, icon: UserRound },
+];
+
+/** Halaman portal yang boleh dibuka akun publik. */
+export const PUBLIC_PORTAL_PATHS: string[] = PUBLIC_NAV.map((item) => item.to);

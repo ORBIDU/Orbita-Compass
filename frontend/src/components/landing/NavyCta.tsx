@@ -1,23 +1,27 @@
 import type { ReactNode } from "react";
 import { usePauseOffscreen } from "@/lib/usePauseOffscreen";
 import { Meteors, Starfield } from "./motion/Sky";
-import { CONTAINER, PillExternal } from "./primitives";
+import { CONTAINER, PillExternal, PillLink } from "./primitives";
 
 /**
  * Ajakan penutup di latar navy berbintang dengan meteor (Untuk Sekolah,
- * Tentang Kami). Tombolnya membuka link luar (WhatsApp).
+ * Tentang Kami, landing Siap SNBP). Tombolnya membuka link luar (`href`,
+ * mis. WhatsApp) atau halaman di dalam aplikasi (`to`).
  */
 export default function NavyCta({
   title,
   body,
   cta,
   href,
+  to,
   extra,
 }: {
   title: ReactNode;
   body: ReactNode;
   cta: string;
-  href: string;
+  /** Pilih salah satu: link luar (dibuka di tab baru) atau halaman di dalam aplikasi. */
+  href?: string;
+  to?: string;
   /** Tombol/tautan tambahan di samping tombol utama. */
   extra?: ReactNode;
 }) {
@@ -36,9 +40,15 @@ export default function NavyCta({
         <h2 className="text-balance text-[32px] font-bold leading-[1.15] tracking-[-0.8px] text-white lg:text-[56px]">{title}</h2>
         <p className="max-w-[760px] text-base leading-[1.65] text-night-sub lg:text-lg">{body}</p>
         <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row">
-          <PillExternal href={href} variant="sun" icon="none" className="h-[54px] px-8 lg:px-10">
-            {cta}
-          </PillExternal>
+          {to ? (
+            <PillLink to={to} variant="sun" className="h-[54px] px-8 lg:px-10">
+              {cta}
+            </PillLink>
+          ) : (
+            <PillExternal href={href ?? ""} variant="sun" icon="none" className="h-[54px] px-8 lg:px-10">
+              {cta}
+            </PillExternal>
+          )}
           {extra}
         </div>
       </div>

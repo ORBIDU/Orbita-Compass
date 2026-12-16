@@ -15,6 +15,8 @@ import PerformanceCard from "@/components/dashboard/PerformanceCard";
 import CompassCard from "@/components/dashboard/CompassCard";
 import TimelineCard from "@/components/dashboard/TimelineCard";
 import ExploreCard from "@/components/dashboard/ExploreCard";
+import PublicDashboard from "@/components/dashboard/PublicDashboard";
+import { isPublicAccount } from "@/lib/account";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { PAGE_TITLES } from "@/content/common";
 
@@ -36,7 +38,8 @@ export default function DashboardPage() {
   const planLocked = isLocked("actionPlan");
   const performaLocked = isLocked("performa");
   const compassLocked = isLocked("compass");
-  const canLoad = isStudent && ready && status !== null;
+  // Akun publik Siap SNBP memakai Dashboard ringan, jadi data dashboard lengkap tidak dimuat.
+  const canLoad = isStudent && ready && status !== null && !isPublicAccount(user);
 
   // `status` ikut jadi deps supaya data dimuat ulang saat status diganti di Mode Demo.
   // Sumber sama dengan halaman Action Plan.
@@ -47,6 +50,7 @@ export default function DashboardPage() {
   const compass = useAsync(() => getCompassHighlights(3), [status, user?.id], canLoad && !compassLocked);
   const timeline = useAsync(() => getSelectionTimeline(now), []);
 
+  if (user && isPublicAccount(user)) return <PublicDashboard user={user} />;
   if (!user || (isStudent && !ready)) return <PageLoader />;
   const display = toDisplayUser(user);
 

@@ -150,3 +150,38 @@ export async function mockGetRapor(token: string | null): Promise<{ academicReco
   await delay(200);
   return { academicRecords: structuredClone(requireAccount(token).academicRecords) };
 }
+
+/**
+ * Tiruan PUT /rapor/semesters/:semester (API_CONTRACT 19.5): akun publik
+ * mengisi rapor sendiri. Isi semester diganti seluruhnya; daftar kosong
+ * menghapus nilai semester itu.
+ */
+export async function mockSaveRaporSemester(
+  token: string | null,
+  semester: number,
+  subjects: { subject: string; score: number }[],
+): Promise<{ semester: number; source: "SISWA"; updatedAt: string; subjects: { subject: string; score: number }[] }> {
+  await delay(400);
+  const account = requireAccount(token);
+  if (account.accountType !== "PUBLIC") throw new ApiError(403, "Nilai rapor diinput oleh sekolah.");
+  if (semester < 1 || semester > 5) throw new ApiError(400, "Semester harus 1 sampai 5.");
+  if (subjects.some((s) => !s.subject.trim() || s.score < 0 || s.score > 100)) throw new ApiError(400, "Nilai harus 0 sampai 100.");
+  const now = new Date().toISOString();
+  const profileId = account.profile?.id ?? "";
+  updateAccount(account.id, (a) => {
+    a.academicRecords = [
+      ...a.academicRecords.filter((r) => r.semester !== semester),
+      ...subjects.map((s, i) => ({
+        id: `rec-${profileId}-${semester}-${i}-${Date.now()}`,
+        profileId,
+        semester,
+        subject: s.subject.trim(),
+        score: s.score,
+        kkm: 75,
+        createdAt: now,
+      })),
+    ];
+    a.inputsUpdatedAt = now;
+  });
+  return { semester, source: "SISWA", updatedAt: now, subjects };
+}

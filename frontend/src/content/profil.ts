@@ -139,3 +139,16 @@ export const VALUES = {
         ? `Anak ke-${order}`
         : `${count} bersaudara`,
 };
+
+/**
+ * Profil akun publik Siap SNBP (SPEK bagian 12): data diri diisi sendiri saat
+ * daftar, tidak ada data dari sekolah.
+ */
+export const PROFIL_PUBLIC = {
+  description: `Data dirimu dan pengaturan akun ${BRAND.name}.`,
+  info: "Kelas, sekolah, dan kota kamu isi sendiri saat daftar. Kamu bisa mengubah nama panggilan dan foto di sini.",
+  empty: "Belum diisi",
+  footer: `Data sekolah yang lengkap (NISN, alamat, kontak orang tua) baru ada kalau sekolahmu sudah memakai ${BRAND.name}.`,
+  shortcutTitle: "Prestasi",
+  shortcutBody: "Catat prestasimu untuk Siap SNBP",
+};
