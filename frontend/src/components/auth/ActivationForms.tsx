@@ -93,7 +93,7 @@ export function FirstPasswordForm({ onSubmit }: { onSubmit: (next: string) => Pr
   );
 }
 
-function ConsentCheckbox({
+export function ConsentCheckbox({
   checked,
   onChange,
   error,

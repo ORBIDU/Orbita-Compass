@@ -19,6 +19,27 @@ export const AUTH_MASUK = {
   subtitle: "Masuk untuk melanjutkan rencana dan latihanmu.",
   submit: "Masuk",
   submitting: "Memeriksa...",
+  noAccount: "Belum punya akun?",
+  registerCta: "Daftar gratis",
+};
+
+export const AUTH_DAFTAR = {
+  title: "Buat akun siswa",
+  subtitle: "Daftar mandiri untuk mengakses rasionalisasi SNBP dan latihan AI tanpa menunggu sekolah.",
+  submit: "Daftar sekarang",
+  submitting: "Mendaftarkan...",
+  hasAccount: "Sudah punya akun?",
+  loginCta: "Masuk",
+  fields: {
+    name: { label: "Nama lengkap", placeholder: "Contoh: Nadia Putri" },
+    schoolName: { label: "Asal sekolah (opsional)", placeholder: "Contoh: SMAN 1 Jakarta" },
+    grade: { label: "Kelas (opsional)", empty: "Pilih kelas" },
+    repeatPassword: { label: "Ulangi password", placeholder: "Ketik ulang password" },
+  },
+  errors: {
+    nameEmpty: "Nama lengkap wajib diisi.",
+    fallback: "Gagal mendaftar. Coba lagi.",
+  },
 };
 
 export const AUTH_FIELDS = {

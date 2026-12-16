@@ -80,7 +80,7 @@ Acuan desain detail: `docs/design/landing/Jurusan-Detail.dc.html` (desktop).
 
 ## 3. Masuk dan Aktivasi akun (`/masuk`, `/aktivasi`)
 Acuan desain: `docs/design/auth/Auth-Desktop.dc.html` (1440px) dan `Auth-Mobile.dc.html` (390px); bagian Daftar di desain tidak dipakai lagi (lihat README folder itu). `Brief-Animasi.dc.html` hanya untuk tim animasi. Teks disimpan di `frontend/src/content/auth.ts`; teks cara mendapatkan akun di `frontend/src/content/common.ts` (`ACCOUNT_ACCESS`).
-- **Tidak ada pendaftaran mandiri.** ORBIDU hanya untuk siswa yang sudah berlangganan; akun dibuat admin (API_CONTRACT bagian 14). `/daftar` dialihkan ke `/masuk` (halaman asal ikut terbawa).
+- **Tidak ada pendaftaran mandiri.** ORBIDU hanya untuk siswa yang sudah berlangganan; akun dibuat admin (API_CONTRACT bagian 14). *(Diperbarui 16 Desember 2026: sekarang ada `/daftar` dengan email dan password, `POST /auth/signup`, dibuat Naufal. Lihat bagian 12.)*
 - **Kerangka (`AuthLayout`, dipakai Masuk dan Aktivasi)**:
   - Desktop (≥1024px): kiri 65% berisi `AuthVideoSlot` setinggi layar (logo ke beranda di kiri atas, "Hi, Bifriends! / Setiap siswa punya orbitnya sendiri." di kiri bawah), kanan 35% berisi form.
   - HP dan tablet: `AuthVideoSlot` menjadi banner 240px di atas form, dengan tombol kembali ke beranda dan logo. Lebar form dibatasi 440px.
@@ -289,13 +289,13 @@ Sambil menunggu kerja sama dengan sekolah/dinas, rasionalisasi SNBP dibuka untuk
 ### Tahapan
 - [x] 11A — Mode situs: `config/site.ts`, `VITE_SITE`, nama produk di `brand.ts`, route `/siap-snbp`, beranda dan judul tab sesuai mode.
   - Navbar mode SNBP: menu Beranda, Eksplor Jurusan, Tentang ORBIDU; tombol Masuk + Daftar; label "Siap SNBP" di samping logo. Landing masih versi sementara (`app/SiapSnbpLandingPage.tsx`) sampai 11B.
-  - Tombol Daftar mengarah ke `/daftar`, yang masih dialihkan ke `/masuk` sampai 11C.
+  - Tombol Daftar mengarah ke `/daftar` (halaman daftar email dan password dari `main`, digabung 16 Desember 2026).
   - Coba di komputer sendiri: `VITE_SITE=snbp` di `.env`, atau jalankan konfigurasi `frontend-snbp` (port 5176) di `.claude/launch.json`.
 - [x] 11B — Landing Siap SNBP, disusun dari aset situs publik yang sudah ada (keputusan Maulana: tanpa desain baru dari tim UI/UX). Pratinjau: `docs/design/siap-snbp/`.
   - Urutan: hero navy (siswa di roket dari aset Untuk Sekolah + kartu "Contoh hasil"), Kenapa perlu rasionalisasi (ilustrasi siswa bingung dari beranda), Yang kami perhatikan (rapor, mapel pendukung, prestasi, TKA), Caranya (tiga langkah), Contoh hasil (kartu hasil yang sama dengan portal, `components/snbp/ChoiceResultCard.tsx`, berlabel "Contoh tampilan"), FAQ singkat, ajakan penutup navy.
   - Kartu hasil Siap SNBP di portal dan contoh di landing memakai komponen yang sama. `NavyCta` sekarang bisa menuju halaman di dalam aplikasi (`to`).
   - Footer mode SNBP: kolom "Perjalanan" diganti kolom "Siap SNBP" (Caranya, Contoh hasil, FAQ Siap SNBP).
-  - Tombol daftar menunggu 11C ("Daftar dengan Google"); sementara mengarah ke `/daftar` yang dialihkan ke `/masuk`.
+  - Tombol daftar menunggu 11C ("Daftar dengan Google"); sementara mengarah ke `/daftar` (daftar dengan email dan password).
 - [ ] 11C — Masuk dan Daftar: tombol Google (kedua mode situs), halaman `/daftar` hanya di mode SNBP, teks `ACCOUNT_ACCESS` versi publik, aktivasi akun publik (lengkapi data + dua persetujuan).
 - [x] 11D — Portal akun publik: menu terbatas sesuai `accountType`, pengalihan halaman lain, Dashboard ringan.
   - Menu desktop dan menu bawah HP: Dashboard, Siap SNBP, Prestasi, Profil (`PUBLIC_NAV` di `config/navigation.ts`). Tanpa dropdown Persiapan dan tanpa gembok.

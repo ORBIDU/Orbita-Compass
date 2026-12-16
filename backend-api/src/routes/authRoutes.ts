@@ -1,11 +1,12 @@
 import { Router } from 'express';
-import { register, login, getMe, setFirstPassword, saveConsent, changePassword } from '../controllers/authController';
+import { register, registerPublic, login, getMe, setFirstPassword, saveConsent, changePassword } from '../controllers/authController';
 import { authenticateToken, requireRole } from '../middleware/auth';
 
 const router = Router();
 
 // Public Authentication
 router.post('/login', login);
+router.post('/signup', registerPublic);
 
 // Admin-only registration (Contract 1.2 & 14)
 router.post('/register', authenticateToken, requireRole('ADMIN'), register);

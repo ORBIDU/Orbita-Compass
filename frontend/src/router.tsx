@@ -7,7 +7,7 @@ import PublicLayout from "@/layouts/PublicLayout";
 import PageLoader from "@/components/ui/PageLoader";
 // Tidak lazy: halaman error harus tetap bisa tampil walau file halaman lain gagal dimuat.
 import ErrorPage from "@/app/ErrorPage";
-import { DaftarRedirect, GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireWali } from "@/routes/guards";
+import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireWali } from "@/routes/guards";
 import { IS_SNBP_SITE } from "@/config/site";
 
 const LandingPage = lazy(() => import("@/app/LandingPage"));
@@ -18,6 +18,7 @@ const FaqPage = lazy(() => import("@/app/FaqPage"));
 const ProfilPage = lazy(() => import("@/app/ProfilPage"));
 
 const AuthPage = lazy(() => import("@/app/AuthPage"));
+const DaftarPage = lazy(() => import("@/app/DaftarPage"));
 const AktivasiPage = lazy(() => import("@/app/AktivasiPage"));
 const DashboardPage = lazy(() => import("@/app/DashboardPage"));
 const PrestasiPage = lazy(() => import("@/app/PrestasiPage"));
@@ -102,13 +103,13 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <AuthLayout />,
-            children: [{ path: "/masuk", element: <AuthPage /> }],
+            children: [
+              { path: "/masuk", element: <AuthPage /> },
+              { path: "/daftar", element: <DaftarPage /> },
+            ],
           },
         ],
       },
-      // Akun dibuat setelah berlangganan; tidak ada pendaftaran mandiri.
-      // Daftar mandiri Siap SNBP menyusul di Fase 11C (SPEK bagian 12).
-      { path: "/daftar", element: <DaftarRedirect /> },
 
       // ── Portal (wajib login) ────────────────────────────────────────────────
       {

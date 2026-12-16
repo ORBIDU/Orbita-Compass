@@ -507,6 +507,9 @@ export function addStudentAccount(data: {
   schoolName: string | null;
   grade: number | null;
   city: string | null;
+  mustChangePassword?: boolean;
+  parentConsentAt?: string | null;
+  termsAcceptedAt?: string | null;
 }): MockAccount {
   const now = new Date().toISOString();
   const id = `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -535,7 +538,9 @@ export function addStudentAccount(data: {
     },
     status: "baru",
     ...blankActivity(),
-    mustChangePassword: true,
+    mustChangePassword: data.mustChangePassword ?? true,
+    parentConsentAt: data.parentConsentAt ?? null,
+    termsAcceptedAt: data.termsAcceptedAt ?? null,
   };
   load().accounts.push(account);
   save();

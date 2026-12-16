@@ -28,7 +28,7 @@ export const ROUTES = {
   /** Landing Siap SNBP publik; di siap-snbp.orbidu.com tampil juga di "/" (SPEK bagian 12). */
   siapSnbp: "/siap-snbp",
   masuk: "/masuk",
-  /** Daftar mandiri, khusus mode Siap SNBP (Fase 11C). Sementara dialihkan ke /masuk. */
+  /** Daftar mandiri (POST /auth/signup). Di situs Siap SNBP akun ini menjadi akun publik (SPEK bagian 12). */
   daftar: "/daftar",
   /** Login pertama: ganti password awal + persetujuan (SPEK bagian 3). */
   aktivasi: "/aktivasi",

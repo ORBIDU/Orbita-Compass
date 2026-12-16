@@ -5,10 +5,28 @@ import { clearToken, getToken, request, setToken } from "./http";
 // Mode dummy: dimuat hanya di cabang USE_MOCK, jadi tidak ikut di build mode backend.
 const mock = () => import("@/mocks/authMock");
 
+export interface SignupInput {
+  name: string;
+  email: string;
+  password: string;
+  schoolName?: string;
+  grade?: number | null;
+  parentConsent: boolean;
+  termsAccepted: boolean;
+}
+
 export async function login(email: string, password: string): Promise<LoginResponse> {
   const data = USE_MOCK
     ? await (await mock()).mockLogin(email, password)
     : await request<LoginResponse>("/auth/login", { method: "POST", body: { email, password } });
+  setToken(data.token);
+  return data;
+}
+
+export async function signup(input: SignupInput): Promise<LoginResponse> {
+  const data = USE_MOCK
+    ? await (await mock()).mockSignup(input)
+    : await request<LoginResponse>("/auth/signup", { method: "POST", body: input });
   setToken(data.token);
   return data;
 }

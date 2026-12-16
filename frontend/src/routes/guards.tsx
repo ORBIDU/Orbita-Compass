@@ -81,9 +81,3 @@ function RequireRole({ role }: { role: Role }) {
 export const RequireWali = () => <RequireRole role="WALI_KELAS" />;
 export const RequireBk = () => <RequireRole role="BK_TEACHER" />;
 export const RequireAdmin = () => <RequireRole role="ADMIN" />;
-
-/** Alamat lama /daftar: tidak ada pendaftaran mandiri, jadi ke /masuk (halaman asal ikut dibawa). */
-export function DaftarRedirect() {
-  const { state } = useLocation();
-  return <Navigate to={ROUTES.masuk} replace state={state} />;
-}
