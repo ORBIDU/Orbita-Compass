@@ -24,6 +24,7 @@ export const ROUTES = {
   faq: "/faq",
   jurusanDetail: (id: string) => `/jurusan/${id}`,
   masuk: "/masuk",
+  daftar: "/daftar",
   /** Login pertama: ganti password awal + persetujuan (SPEK bagian 3). */
   aktivasi: "/aktivasi",
   portal: "/portal",

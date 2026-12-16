@@ -1,13 +1,12 @@
-import { ACCOUNT_ACCESS } from "@/content/common";
+import { Link } from "react-router-dom";
+import { ROUTES } from "@/config/navigation";
 import { AUTH_MASUK, AUTH_PANEL } from "@/content/auth";
-import { whatsappLink } from "@/config/brand";
 import MasukForm from "@/components/auth/MasukForm";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { PAGE_TITLES } from "@/content/common";
 
 /**
- * Halaman Masuk (/masuk). Tidak ada pendaftaran mandiri: akun dibuat setelah
- * berlangganan. Setelah berhasil, GuestOnly (routes/guards.tsx) yang
+ * Halaman Masuk (/masuk). Setelah berhasil, GuestOnly (routes/guards.tsx) yang
  * menentukan halaman tujuan (atau /aktivasi untuk login pertama).
  */
 export default function AuthPage() {
@@ -25,19 +24,10 @@ export default function AuthPage() {
       <MasukForm />
 
       <p className="text-center text-sm leading-relaxed text-prose">
-        {ACCOUNT_ACCESS.note}{" "}
-        <span className="whitespace-nowrap">
-          {ACCOUNT_ACCESS.question}{" "}
-          <a
-            href={whatsappLink("berlangganan")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded font-semibold text-orbit-1 hover:underline"
-          >
-            {ACCOUNT_ACCESS.cta}
-          </a>
-          .
-        </span>
+        {AUTH_MASUK.noAccount}{" "}
+        <Link to={ROUTES.daftar} className="rounded font-semibold text-orbit-1 hover:underline">
+          {AUTH_MASUK.registerCta}
+        </Link>
       </p>
     </div>
   );

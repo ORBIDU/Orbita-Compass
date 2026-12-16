@@ -39,6 +39,7 @@ export const ERROR_PAGE = {
 export const PAGE_TITLES = {
   dashboard: "Dashboard",
   masuk: "Masuk",
+  daftar: "Daftar",
   aktivasi: "Aktivasi akun",
   notFound: "Halaman tidak ditemukan",
   error: "Terjadi kesalahan",

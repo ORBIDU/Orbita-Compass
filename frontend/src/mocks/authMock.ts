@@ -1,7 +1,7 @@
 import type { LoginResponse, LoginUser, MeResponse } from "@/types/backend";
 import { ApiError } from "@/services/http";
 import { AKTIVASI } from "@/content/auth";
-import { findAccountByEmail, mockTokenFor, updateAccount, type MockAccount } from "./db";
+import { addStudentAccount, findAccountByEmail, mockTokenFor, updateAccount, type MockAccount } from "./db";
 import { buildProfileDetail, requireAccount } from "./studentMock";
 import { delay } from "@/lib/delay";
 
@@ -23,6 +23,37 @@ export async function mockLogin(email: string, password: string): Promise<LoginR
   const account = findAccountByEmail(email);
   if (!account || account.password !== password) throw new ApiError(401, "Email atau password salah.");
   return { message: "Login successful", token: mockTokenFor(account.id), user: toLoginUser(account) };
+}
+
+/** Tiruan POST /auth/signup (pendaftaran mandiri siswa). */
+export async function mockSignup(input: {
+  name: string;
+  email: string;
+  password: string;
+  schoolName?: string;
+  grade?: number | null;
+  parentConsent: boolean;
+  termsAccepted: boolean;
+}): Promise<LoginResponse> {
+  await delay(500);
+  const email = input.email.trim().toLowerCase();
+  const name = input.name.trim();
+  if (!name || !email || !input.password) throw new ApiError(400, "Nama, email, dan password wajib diisi.");
+  if (findAccountByEmail(email)) throw new ApiError(409, "Email ini sudah dipakai akun lain.");
+  if (!input.parentConsent || !input.termsAccepted) throw new ApiError(400, "Kedua persetujuan wajib dicentang.");
+  const now = new Date().toISOString();
+  const account = addStudentAccount({
+    name,
+    email,
+    password: input.password,
+    schoolName: input.schoolName?.trim() || null,
+    grade: input.grade ?? null,
+    city: null,
+    mustChangePassword: false,
+    parentConsentAt: now,
+    termsAcceptedAt: now,
+  });
+  return { message: "Registration successful", token: mockTokenFor(account.id), user: toLoginUser(account) };
 }
 
 /** Tiruan GET /auth/me. */

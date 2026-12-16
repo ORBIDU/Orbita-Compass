@@ -10,12 +10,13 @@ const JWT_SECRET = process.env.JWT_SECRET || 'orbidu_compass_super_secret_jwt_ke
 export const register = async (req: AuthRequest, res: Response) => {
   try {
     const { email, password, name, schoolName, grade, city } = req.body;
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!email || !password || !name) {
+    if (!normalizedEmail || !password || !name) {
       return res.status(400).json({ error: 'Email, password, and name are required' });
     }
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (existingUser) {
       return res.status(409).json({ error: 'User with this email already exists' });
     }
@@ -25,9 +26,9 @@ export const register = async (req: AuthRequest, res: Response) => {
     // Body role is ignored; default to STUDENT for student registrations (Contract 1.2)
     const user = await prisma.user.create({
       data: {
-        email,
+        email: normalizedEmail,
         passwordHash,
-        name,
+        name: String(name).trim(),
         role: 'STUDENT',
         mustChangePassword: true,
         profile: {
@@ -66,17 +67,90 @@ export const register = async (req: AuthRequest, res: Response) => {
   }
 };
 
+// 1b. Public Student Self-Registration (/auth/signup)
+export const registerPublic = async (req: Request, res: Response) => {
+  try {
+    const { email, password, name, schoolName, grade, city, parentConsent, termsAccepted } = req.body;
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
+
+    if (!normalizedEmail || !password || !trimmedName) {
+      return res.status(400).json({ error: 'Email, password, and name are required' });
+    }
+
+    if (typeof password !== 'string' || password.length < 8 || !/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
+      return res.status(400).json({ error: 'Password minimal 8 karakter dan mengandung huruf serta angka' });
+    }
+
+    const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    if (existingUser) {
+      return res.status(409).json({ error: 'User with this email already exists' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const parsedGrade = grade ? Number(grade) : null;
+    const validGrade = parsedGrade && [10, 11, 12].includes(parsedGrade) ? parsedGrade : null;
+    const now = new Date();
+    const hasConsents = parentConsent === true && termsAccepted === true;
+
+    const user = await prisma.user.create({
+      data: {
+        email: normalizedEmail,
+        passwordHash,
+        name: trimmedName,
+        role: 'STUDENT',
+        mustChangePassword: false,
+        parentConsentAt: hasConsents ? now : null,
+        termsAcceptedAt: hasConsents ? now : null,
+        termsVersion: hasConsents ? '2026-1' : null,
+        profile: {
+          create: {
+            schoolName: typeof schoolName === 'string' && schoolName.trim() ? schoolName.trim() : null,
+            grade: validGrade,
+            majorTrack: null,
+            city: typeof city === 'string' && city.trim() ? city.trim() : null,
+          }
+        }
+      },
+      include: { profile: true }
+    });
+
+    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+
+    return res.status(201).json({
+      message: 'Registration successful',
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        avatarUrl: user.avatarUrl,
+        mustChangePassword: user.mustChangePassword,
+        parentConsentAt: user.parentConsentAt,
+        termsAcceptedAt: user.termsAcceptedAt,
+        createdAt: user.createdAt,
+        profile: user.profile
+      }
+    });
+  } catch (error) {
+    console.error('Public register error:', error);
+    return res.status(500).json({ error: 'Failed to register user' });
+  }
+};
+
 // 2. Login
 export const login = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!email || !password) {
+    if (!normalizedEmail || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
     const user = await prisma.user.findUnique({
-      where: { email },
+      where: { email: normalizedEmail },
       include: { profile: true }
     });
 

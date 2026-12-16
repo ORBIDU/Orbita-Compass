@@ -12,6 +12,7 @@ interface AuthContextValue {
   /** Pesan jika sesi lama gagal dipulihkan karena server tidak bisa dihubungi. */
   sessionError: string | null;
   login: (email: string, password: string) => Promise<MeUser>;
+  signup: (input: authService.SignupInput) => Promise<MeUser>;
   logout: () => void;
   /** Ambil ulang data user, misalnya setelah profil atau status berubah. */
   refreshUser: () => Promise<void>;
@@ -78,14 +79,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return me;
   }, []);
 
+  const signup = useCallback(async (input: authService.SignupInput) => {
+    await authService.signup(input);
+    const me = await authService.getMe();
+    setUser(me);
+    setSessionError(null);
+    setStatus("authenticated");
+    return me;
+  }, []);
+
   const refreshUser = useCallback(async () => {
     const me = await authService.getMe();
     setUser(me);
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, sessionError, login, logout, refreshUser }),
-    [status, user, sessionError, login, logout, refreshUser],
+    () => ({ status, user, sessionError, login, signup, logout, refreshUser }),
+    [status, user, sessionError, login, signup, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
