@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ChevronRight, Landmark } from "lucide-react";
+import { Check, ChevronRight, Landmark, PenLine } from "lucide-react";
+import Dialog from "@/components/ui/Dialog";
+import { PublicProfileForm } from "@/components/auth/ActivationForms";
 import { ROUTES } from "@/config/navigation";
 import { PASSWORD_DIALOG, PROFIL_HEADER, PROFIL_PUBLIC, SECTIONS } from "@/content/profil";
 import { useAuth } from "@/context/AuthContext";
@@ -9,7 +11,7 @@ import { isPublicAccount } from "@/lib/account";
 import { formatDate } from "@/lib/datetime";
 import { formatKelas, toDisplayUser } from "@/lib/user";
 import { useAsync } from "@/lib/useAsync";
-import { changePassword, getProfil, setAvatar, setNickname } from "@/services/profileService";
+import { changePassword, getProfil, savePublicProfile, setAvatar, setNickname } from "@/services/profileService";
 import PageLoader from "@/components/ui/PageLoader";
 import { PanelError, PanelSkeleton } from "@/components/ui/PanelState";
 import IdentityCard from "@/components/profil/IdentityCard";
@@ -27,9 +29,11 @@ import { UI } from "@/content/common";
 export default function ProfilPage() {
   usePageTitle(PROFIL_HEADER.title);
   const { user, refreshUser } = useAuth();
-  const profil = useAsync(() => (user ? getProfil(user) : Promise.reject(new Error("no user"))), [user?.id, user?.profile?.nickname, user?.avatarUrl], Boolean(user));
+  const profil = useAsync(() => (user ? getProfil(user) : Promise.reject(new Error("no user"))), [user?.id, user?.profile?.nickname, user?.avatarUrl, user?.profile?.grade, user?.profile?.schoolName, user?.profile?.city], Boolean(user));
   const [pwOpen, setPwOpen] = useState(false);
   const [pwSaved, setPwSaved] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [dataSaved, setDataSaved] = useState(false);
   // Akun publik Siap SNBP: data diisi sendiri saat daftar, tanpa data dari sekolah.
   const publicAccount = isPublicAccount(user);
   const city = user?.profile?.city ?? null;
@@ -88,6 +92,28 @@ export default function ProfilPage() {
           {sections.map((s) => (
             <InfoSection key={s.id} section={s} />
           ))}
+          {publicAccount && (
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setDataSaved(false);
+                  setEditOpen(true);
+                }}
+                className="flex h-11 items-center gap-2 rounded-xl border-[1.5px] border-rim bg-white px-4 text-sm font-semibold text-orbit-1 hover:bg-surface-sky"
+              >
+                <PenLine size={16} aria-hidden="true" />
+                {PROFIL_PUBLIC.edit}
+              </button>
+              {dataSaved && (
+                <p role="status" className="flex items-center gap-1.5 text-[13px] font-semibold text-tint-green-fg">
+                  <Check size={16} strokeWidth={2.6} aria-hidden="true" />
+                  {PROFIL_PUBLIC.saved}
+                </p>
+              )}
+            </div>
+          )}
           <p className="text-[13px] leading-relaxed text-prose-dim">{publicAccount ? PROFIL_PUBLIC.footer : SECTIONS.footer}</p>
         </div>
       </div>
@@ -129,6 +155,21 @@ export default function ProfilPage() {
 
         {body}
       </div>
+
+      {editOpen && (
+        <Dialog title={PROFIL_PUBLIC.editTitle} onClose={() => setEditOpen(false)} widthClass="max-w-[440px]">
+          <PublicProfileForm
+            initial={{ grade: user.profile?.grade || null, schoolName: user.profile?.schoolName || null, city: user.profile?.city || null }}
+            submitLabel={PROFIL_PUBLIC.editSubmit}
+            onSubmit={async (input) => {
+              await savePublicProfile(input);
+              await refreshUser();
+              setEditOpen(false);
+              setDataSaved(true);
+            }}
+          />
+        </Dialog>
+      )}
 
       {pwOpen && (
         <PasswordDialog

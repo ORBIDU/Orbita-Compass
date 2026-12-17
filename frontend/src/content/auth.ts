@@ -1,6 +1,6 @@
-// Teks halaman Masuk dan Aktivasi akun, mengikuti docs/design/auth.
-// Nama brand diambil dari config/brand.ts. Tidak ada pendaftaran mandiri:
-// akun dibuat setelah berlangganan (teks ajakan di content/common.ts).
+// Teks halaman Masuk, Daftar, dan Aktivasi akun, mengikuti docs/design/auth.
+// Nama brand diambil dari config/brand.ts. Daftar mandiri menghasilkan akun
+// publik (SPEK bagian 12–13); akun sekolah tetap dibuat admin.
 
 import { BRAND } from "@/config/brand";
 
@@ -23,9 +23,20 @@ export const AUTH_MASUK = {
   registerCta: "Daftar gratis",
 };
 
+/** Tombol masuk/daftar dengan Google (API_CONTRACT 19.1). */
+export const AUTH_GOOGLE = {
+  button: "Lanjut dengan Google",
+  divider: "atau pakai email",
+  loading: "Menghubungkan...",
+  error: "Belum bisa masuk dengan Google. Coba lagi sebentar lagi.",
+  /** Hanya tampil di mode dummy. */
+  demoNote: "Simulasi: masuk sebagai akun Google contoh.",
+};
+
 export const AUTH_DAFTAR = {
   title: "Buat akun siswa",
-  subtitle: "Daftar mandiri untuk mengakses rasionalisasi SNBP dan latihan AI tanpa menunggu sekolah.",
+  // Akun daftar mandiri = akun publik Siap SNBP (SPEK bagian 12): portal ringan, tanpa latihan soal.
+  subtitle: "Daftar gratis untuk cek peluang SNBP dari nilai rapor dan prestasimu, tanpa menunggu sekolah.",
   submit: "Daftar sekarang",
   submitting: "Mendaftarkan...",
   hasAccount: "Sudah punya akun?",
@@ -34,6 +45,7 @@ export const AUTH_DAFTAR = {
     name: { label: "Nama lengkap", placeholder: "Contoh: Nadia Putri" },
     schoolName: { label: "Asal sekolah (opsional)", placeholder: "Contoh: SMAN 1 Jakarta" },
     grade: { label: "Kelas (opsional)", empty: "Pilih kelas" },
+    city: { label: "Kota/kabupaten (opsional)", placeholder: "Contoh: Palembang" },
     repeatPassword: { label: "Ulangi password", placeholder: "Ketik ulang password" },
   },
   errors: {
@@ -79,6 +91,25 @@ export const AKTIVASI = {
     repeat: "Ulangi password baru",
     repeatPlaceholder: "Ketik ulang password baru",
     submit: "Simpan password",
+    submitting: "Menyimpan...",
+  },
+  /** Akun publik Siap SNBP yang belum mengisi kelas (mis. daftar lewat Google). */
+  profile: {
+    title: "Lengkapi datamu",
+    subtitle: "Kelas dipakai untuk menentukan semester rapor yang dihitung di Siap SNBP.",
+    grade: "Kelas",
+    gradeEmpty: "Pilih kelas",
+    gradeOptions: [
+      { value: "10", label: "Kelas 10" },
+      { value: "11", label: "Kelas 11" },
+      { value: "12", label: "Kelas 12" },
+    ],
+    school: "Asal sekolah (opsional)",
+    schoolPlaceholder: "Contoh: SMAN 1 Palembang",
+    city: "Kota/kabupaten (opsional)",
+    cityPlaceholder: "Contoh: Palembang",
+    gradeError: "Pilih kelasmu dulu.",
+    submit: "Simpan dan lanjut",
     submitting: "Menyimpan...",
   },
   consent: {

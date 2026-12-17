@@ -99,12 +99,16 @@ interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   placeholder?: string;
 }
 
-export function SelectField({ label, error, hint, id, options, placeholder, className = "", ...props }: SelectFieldProps) {
+export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
+  { label, error, hint, id, options, placeholder, className = "", ...props },
+  ref,
+) {
   const autoId = useId();
   const selectId = id ?? autoId;
   return (
     <FieldShell id={selectId} label={label} error={error} hint={hint}>
       <select
+        ref={ref}
         id={selectId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${selectId}-error` : undefined}
@@ -124,4 +128,4 @@ export function SelectField({ label, error, hint, id, options, placeholder, clas
       </select>
     </FieldShell>
   );
-}
+});

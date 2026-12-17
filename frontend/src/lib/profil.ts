@@ -43,7 +43,7 @@ export function buildPublicSections(v: ProfilView, city: string | null): InfoSec
         { label: LABELS.name, value: v.name, full: true },
         { label: LABELS.grade, value: formatKelas(v.grade) || null },
         { label: LABELS.city, value: city || null },
-        { label: LABELS.school, value: v.schoolName, full: true },
+        { label: LABELS.school, value: v.schoolName || null, full: true },
       ],
     },
   ];

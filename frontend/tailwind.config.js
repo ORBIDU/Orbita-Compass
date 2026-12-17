@@ -29,6 +29,7 @@ const mascot = {
   highlight: "#B5DCFF",
   cap: "#1E2F62",
   cheek: "#C9E4FF",
+  tongue: "#FF7A8A",
   orbit: "#6E9BEA",
   "orbit-soft": "#8FB8FF",
 };
@@ -226,6 +227,16 @@ export default {
         "ob-kilau": { from: { opacity: "0.65" }, to: { opacity: "1" } },
         "ob-denyut": { from: { transform: "scale(0.94)", opacity: "0.75" }, to: { transform: "scale(1.06)", opacity: "1" } },
         "ob-muncul": { from: { transform: "translateY(24px)", opacity: "0" }, to: { transform: "translateY(0)", opacity: "1" } },
+        // Planet mengitari orbit (ajakan penutup beranda)
+        "ob-orbit": { to: { transform: "rotate(360deg)" } },
+        // Carousel logo kampus: isi digandakan, jadi geser 50% terlihat tanpa sambungan
+        "ob-marquee": { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
+        // Kejadian maskot di garis orbit (motion/OrbitWalker.tsx)
+        "ob-tabrak": { from: { transform: "translate(260px, -230px)", opacity: "1" }, "92%": { opacity: "1" }, to: { transform: "translate(0, 0)", opacity: "0" } },
+        "ob-guncang": { "0%, 100%": { transform: "translateX(0)" }, "20%": { transform: "translateX(-14px) rotate(-6deg)" }, "40%": { transform: "translateX(12px) rotate(5deg)" }, "60%": { transform: "translateX(-8px) rotate(-3deg)" }, "80%": { transform: "translateX(5px)" } },
+        "ob-turun": { from: { transform: "translateY(-160px)", opacity: "0" }, to: { transform: "translateY(0)", opacity: "1" } },
+        "ob-naik-pergi": { from: { transform: "translateY(0)", opacity: "1" }, to: { transform: "translateY(-160px)", opacity: "0" } },
+        "ob-pop": { from: { transform: "scale(0)", opacity: "0" }, "70%": { transform: "scale(1.15)", opacity: "1" }, to: { transform: "scale(1)", opacity: "1" } },
       },
       animation: {
         "ob-float": "ob-float 6s ease-in-out infinite",
@@ -242,6 +253,17 @@ export default {
         "ob-kilau": "ob-kilau 5s ease-in-out infinite alternate",
         "ob-denyut": "ob-denyut 4s ease-in-out infinite alternate",
         "ob-muncul": "ob-muncul 0.7s cubic-bezier(.22,.8,.3,1) both",
+        "ob-orbit": "ob-orbit 36s linear infinite",
+        "ob-orbit-balik": "ob-orbit 60s linear infinite reverse",
+        "ob-marquee": "ob-marquee 30s linear infinite",
+        "ob-marquee-balik": "ob-marquee 30s linear infinite reverse",
+        "ob-putar": "ob-orbit 1.4s linear infinite",
+        "ob-putar-pelan": "ob-orbit 2.4s linear infinite",
+        "ob-tabrak": "ob-tabrak 0.7s cubic-bezier(.5,0,.9,.6) both",
+        "ob-guncang": "ob-guncang 0.6s ease-in-out both",
+        "ob-turun": "ob-turun 0.8s cubic-bezier(.22,.8,.3,1) both",
+        "ob-naik-pergi": "ob-naik-pergi 0.7s ease-in both",
+        "ob-pop": "ob-pop 0.45s cubic-bezier(.22,.8,.3,1) both",
       },
     },
   },

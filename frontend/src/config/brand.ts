@@ -13,9 +13,6 @@ export const BRAND = {
   audience: "Bifriends",
   /** Nama fitur rekomendasi (dulu "Orbita Compass"). */
   compassName: "ORBIDU Compass",
-  /** Nama produk Siap SNBP publik (siap-snbp.orbidu.com, SPEK bagian 12). */
-  snbpName: "ORBIDU Siap SNBP",
-  snbpTagline: "Cek peluang SNBP-mu dari rapor dan prestasi",
   // BELUM DIPASTIKAN: lokasi dari desain footer Fase 10.
   location: "Palembang, Indonesia",
 } as const;

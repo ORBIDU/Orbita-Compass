@@ -146,7 +146,11 @@ export const VALUES = {
  */
 export const PROFIL_PUBLIC = {
   description: `Data dirimu dan pengaturan akun ${BRAND.name}.`,
-  info: "Kelas, sekolah, dan kota kamu isi sendiri saat daftar. Kamu bisa mengubah nama panggilan dan foto di sini.",
+  info: "Kelas, sekolah, dan kota kamu isi sendiri. Kamu bisa mengubahnya di sini, begitu juga nama panggilan dan foto.",
+  edit: "Ubah kelas, sekolah, dan kota",
+  editTitle: "Ubah data diri",
+  editSubmit: "Simpan",
+  saved: "Data dirimu tersimpan.",
   empty: "Belum diisi",
   footer: `Data sekolah yang lengkap (NISN, alamat, kontak orang tua) baru ada kalau sekolahmu sudah memakai ${BRAND.name}.`,
   shortcutTitle: "Prestasi",

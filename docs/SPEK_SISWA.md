@@ -7,6 +7,7 @@ Di luar cakupan tahap ini: Konsultasi Guru BK, feedback, portal guru BK, wali ke
 - Menu "Tryout" berganti nama menjadi **Persiapan**.
 - **Tidak ada pendaftaran mandiri**: ORBIDU hanya untuk siswa yang sudah berlangganan, akun dibuat admin. Siapa yang membuat akun (tim ORBIDU atau sekolah) belum diputuskan, jadi teksnya netral dan disimpan di `frontend/src/content/common.ts` (`ACCOUNT_ACCESS`).
   - **Pengecualian (16 Desember 2026): Siap SNBP publik.** Siswa boleh daftar sendiri (utamanya dengan Google) untuk memakai rasionalisasi SNBP dan dashboard ringan. Tetap wajib login. Lihat bagian 12.
+  - **Diperbarui 17 Desember 2026: peluncuran publik di `orbidu.com`** (tanpa subdomain). Siapa pun boleh daftar sendiri untuk memakai Eksplor Jurusan, Eksplor Kampus, Rasionalisasi SNBP, dan Latihan Soal. Berita terbuka tanpa login. Lihat bagian 13.
 - Tes gambaran minat bakat: 42 soal dalam 7 bagian, skala 1–5. Soal yang sudah ada di kode dipindah ke `frontend/src/data/asesmen.json`; soal final dari Bu Putri menyusul. Hasil diolah jadi 5 skor sesuai backend: technology, research, creativity, leadership, communication.
 - Prestasi langsung dihitung tanpa verifikasi guru.
 - Nilai TKA memakai skala 0–100 (perlu dicek ulang ke aturan resmi).
@@ -28,6 +29,7 @@ Publik: `/` Landing, `/jurusan` Explore Jurusan, `/jurusan/:slug` Detail Jurusan
 Portal (wajib login): `/portal` Dashboard, `/portal/analisis-potensi`, `/portal/compass`, `/portal/beasiswa`, `/portal/action-plan`, `/portal/persiapan/snbp`, `/portal/persiapan/:ujian` (tka, snbt, skd), `/portal/profil`.
 Kalau route yang sudah ada berbeda, usulkan penyesuaiannya di Fase 0.
 Siap SNBP publik (Fase 11): `/siap-snbp` landing (di `siap-snbp.orbidu.com` tampil sebagai beranda), `/daftar` hanya di mode SNBP. Akun publik memakai portal yang sama dengan menu terbatas (bagian 12).
+Peluncuran publik (Fase 12, menggantikan pintu masuk Fase 11): `/` beranda dengan preview, `/berita` dan `/berita/:slug` (tanpa login), lalu wajib login: `/jurusan`, `/kampus`, `/kampus/:id`, `/rasionalisasi`, `/latihan-soal`, `/akun`. Semua memakai layout publik (bagian 13).
 
 ## 1. Situs publik (Fase 10)
 Acuan desain: `docs/design/publik/` (Beranda, Untuk Sekolah, Eksplor Jurusan, Latihan Soal, FAQ; desktop 1728px, pratinjau JPG). Menggantikan `docs/design/landing/Home-*.dc.html`. Teks di `frontend/src/content/landing.ts`; nama, tagline, dan kontak dari `frontend/src/config/brand.ts`.
@@ -268,6 +270,8 @@ Acuan desain: `docs/design/portal/Portal-Profil.dc.html`. Teks di `frontend/src/
 - **Dengan backend asli:** hanya nama, email, kelas, sekolah, dan kota yang tampil; field lain "Belum diisi sekolah". Nama panggilan dan foto disimpan di browser per akun ("Tersimpan di perangkat ini"); ganti password dinonaktifkan dengan catatan; status persetujuan "belum bisa ditampilkan". Kebutuhan backend → API_CONTRACT bagian 13.
 
 ## 12. Siap SNBP publik (Fase 11)
+> **Diperbarui 17 Desember 2026:** subdomain `siap-snbp.orbidu.com` tidak dipakai dan portal ringan akun publik (11D) diganti halaman berlayout publik. Semuanya dilanjutkan di Fase 12 (bagian 13). Komponen Fase 11 (isian rapor, prestasi, kartu hasil, Daftar, Aktivasi) tetap dipakai ulang. 11F dan 11G pindah ke 12G dan 12H.
+
 Sambil menunggu kerja sama dengan sekolah/dinas, rasionalisasi SNBP dibuka untuk umum di `siap-snbp.orbidu.com`. Kebutuhan backend → `docs/API_CONTRACT.md` bagian 19.
 
 ### Keputusan Fase 11
@@ -296,7 +300,15 @@ Sambil menunggu kerja sama dengan sekolah/dinas, rasionalisasi SNBP dibuka untuk
   - Kartu hasil Siap SNBP di portal dan contoh di landing memakai komponen yang sama. `NavyCta` sekarang bisa menuju halaman di dalam aplikasi (`to`).
   - Footer mode SNBP: kolom "Perjalanan" diganti kolom "Siap SNBP" (Caranya, Contoh hasil, FAQ Siap SNBP).
   - Tombol daftar menunggu 11C ("Daftar dengan Google"); sementara mengarah ke `/daftar` (daftar dengan email dan password).
-- [ ] 11C — Masuk dan Daftar: tombol Google (kedua mode situs), halaman `/daftar` hanya di mode SNBP, teks `ACCOUNT_ACCESS` versi publik, aktivasi akun publik (lengkapi data + dua persetujuan).
+- [x] 11C — Masuk dan Daftar: tombol Google (kedua mode situs), halaman `/daftar`, aktivasi akun publik (lengkapi data + dua persetujuan).
+  - Dasarnya halaman `/daftar` dan `POST /auth/signup` buatan Naufal (digabung dari `main`, 16 Desember 2026). Halaman ini tampil di kedua mode situs, bukan hanya mode SNBP.
+  - **Akun daftar mandiri (email atau Google) = akun publik** (`accountType: "PUBLIC"`): portal ringan, rapor diisi sendiri. Mode dummy sudah begitu; backend perlu menambahkannya (API_CONTRACT 19.2–19.3).
+  - Form Daftar ditambah isian Kota (opsional). Teks subjudul diganti: tidak lagi menjanjikan "latihan AI", karena akun publik hanya memakai Siap SNBP.
+  - Situs Siap SNBP: judul Daftar "Daftar Siap SNBP", subjudul Masuk "Masuk untuk lanjut cek peluang SNBP-mu." (`AUTH_MASUK_SNBP`, `AUTH_DAFTAR_SNBP`).
+  - Tombol "Lanjut dengan Google" di Masuk dan Daftar (`components/auth/GoogleButton.tsx`). Mode dummy: simulasi, masuk sebagai akun Google contoh (`siswa.google@gmail.com`, tanpa kelas dan persetujuan). Mode backend: belum tampil sampai `POST /auth/google` ada dan script Google disetujui.
+  - Aktivasi akun publik: langkah "Lengkapi datamu" (kelas wajib, sekolah dan kota opsional) kalau kelas belum ada, lalu persetujuan kalau belum. Label "Langkah x dari 2" hanya tampil kalau memang dua langkah.
+  - Profil akun publik: tombol "Ubah kelas, sekolah, dan kota" (dialog dengan form yang sama).
+  - Belum: `PUT /profile` di backend masih menolak kelas/sekolah/kota dari siswa (API_CONTRACT 19.4), jadi di mode backend langkah ini belum tersimpan. Google sungguhan menunggu persetujuan memasang script Google dan Client ID.
 - [x] 11D — Portal akun publik: menu terbatas sesuai `accountType`, pengalihan halaman lain, Dashboard ringan.
   - Menu desktop dan menu bawah HP: Dashboard, Siap SNBP, Prestasi, Profil (`PUBLIC_NAV` di `config/navigation.ts`). Tanpa dropdown Persiapan dan tanpa gembok.
   - Halaman portal lain (Analisis Potensi, Compass, Action Plan, Siap TKA/SNBT/SKD, latihan, tryout) dialihkan ke Dashboard (`RequireAuth`, `lib/account.ts`). Setelah masuk, akun publik langsung ke Dashboard, atau ke halaman asal kalau masih boleh dibuka. Explore Jurusan tetap bisa dibuka (halaman publik).
@@ -318,9 +330,54 @@ Sambil menunggu kerja sama dengan sekolah/dinas, rasionalisasi SNBP dibuka untuk
 
 ### Pertanyaan terbuka
 - Siapa yang mengatur subdomain `siap-snbp.orbidu.com` dan OAuth Client ID Google?
+- Halaman `/daftar` sekarang terbuka di domain utama juga. Apakah ORBIDU utama memang boleh daftar mandiri, atau daftar hanya untuk situs Siap SNBP?
 - Desain landing Siap SNBP: dari tim UI/UX atau disusun dari gaya situs publik?
 - Daftar dengan email dan password perlu ada di rilis pertama, atau cukup Google?
 - Generate soal dengan AI (ide awal Siap SNBP) masuk tahap berikutnya setelah rasionalisasi berjalan.
+
+## 13. Peluncuran publik `orbidu.com` (Fase 12)
+Sambil menunggu instrumen dari tim, ORBIDU dikenalkan ke umum sebelum dijual ke sekolah. Alasan dan detail lengkap: `docs/RENCANA_PELUNCURAN_PUBLIK.md`. Kebutuhan backend: `docs/API_CONTRACT.md` bagian 20.
+
+### Keputusan Fase 12 (Maulana, 17 Desember 2026)
+- **Satu alamat: `orbidu.com`.** Subdomain `siap-snbp` tidak dibuat. Mode situs (`config/site.ts`, `VITE_SITE`) dan route `/siap-snbp` dihapus, dan isinya dilebur ke beranda.
+- **Alur:** beranda dengan preview → Daftar/Masuk → fitur lengkap. Setelah masuk atau daftar, pengguna kembali ke halaman yang tadi ingin dibuka.
+- **Tanpa login:**
+  - Berita (semua artikel).
+  - Tentang Kami, FAQ, Untuk Sekolah.
+  - Preview di beranda: 6 jurusan, 6 kampus, contoh hasil rasionalisasi, dan 1 contoh soal.
+- **Wajib login:** Eksplor Jurusan, Eksplor Kampus, Rasionalisasi SNBP, Latihan Soal, dan Akunku.
+- **Tetap tampilan situs publik**, juga setelah login (navbar dan footer publik, menu bawah di HP). Portal ringan akun publik (11D) diganti. Portal siswa tetap untuk akun sekolah.
+- **Daftar:** email/password dengan endpoint yang sudah ada. Google dan Better Auth menyusul (setup ditunda). Tombol Google tetap hanya di mode dummy.
+- **Berita:** informasi terkini, sumber utama SNPMB, ditulis ulang tim dengan tautan ke sumber. Tidak menyalin utuh. Tahap awal berupa file di `frontend/src/content/berita/`.
+- **Eksplor Kampus:** semua jenis langsung (PTN Akademik, PTN Vokasi, PTKIN, PTS, Kedinasan, Luar Negeri) dari spreadsheet tim. Data disimpan sebagai JSON di `frontend/src/data/kampus/` sampai endpoint ada, dan dimuat hanya di halaman Kampus. Bagian yang datanya tidak ada tidak ditampilkan.
+- **Rasionalisasi:** sistemnya dibuat dulu. Prediksi nilai dan rumus menyusul. Sementara memakai simulasi `data/snbpEngine.ts` berlabel "Versi uji coba".
+- **Belum dibuka:** tes minat bakat, Compass, Analisis Potensi, Action Plan, Beasiswa, Tryout, dan portal BK/Wali/Admin. Cukup dijelaskan di Untuk Sekolah.
+
+### Tahapan
+- [x] 12A — Beranda dan navigasi baru.
+  - Beranda: tombol utama hero dan ajakan penutup menjadi **Daftar Gratis** (ke `/daftar`). Setelah section Tenang ada tiga preview (`components/landing/sections/`, teks di `content/landing.ts`):
+    - **Rasionalisasi SNBP** (`#rasionalisasi`): hal yang diperhatikan dan contoh hasil berlabel "Contoh tampilan" (kartu `ChoiceResultCard` yang sama dengan portal).
+    - **Eksplor Jurusan** (`#jurusan`): 6 jurusan pilihan (`JURUSAN_PREVIEW.slugs`, `jurusanService.getJurusanBySlugs`) dan tombol "Lihat semua jurusan".
+    - **Contoh soal** (`#contoh-soal`): satu soal Penalaran Umum yang bisa dijawab tanpa akun, lengkap dengan pembahasan. Soal ini khusus untuk umum, jadi kuncinya boleh ada di browser.
+  - Kartu Perjalanan: "Kenali Diri" dan "Susun Langkah" mengarah ke Untuk Sekolah untuk tamu dan akun daftar mandiri, dengan catatan bahwa tahap itu tersedia lewat sekolah.
+  - Navbar: tombol kanan **Masuk** dan **Daftar** (Berlangganan pindah ke halaman Untuk Sekolah). Footer: kolom "Perjalanan" diganti kolom "Fitur".
+  - FAQ: kategori baru "Rasionalisasi SNBP" (pindahan FAQ landing Siap SNBP). Jawaban "Bagaimana cara mendapatkan akun?" diganti karena sekarang bisa daftar sendiri.
+  - Dihapus: `config/site.ts`, `VITE_SITE`, konfigurasi `frontend-snbp`, route `/siap-snbp`, landing Siap SNBP (`SiapSnbpLandingPage`, `components/siapSnbp/`, `content/siapSnbpPublik.ts`), serta teks Masuk/Daftar khusus SNBP.
+  - **Penyesuaian urutan:**
+    - Preview Berita dan Kampus ditambahkan di 12C dan 12D, bersama halamannya.
+    - Navbar setelah login (menu akun Akunku/Keluar) dan menu bawah HP gaya publik dikerjakan di 12F, karena halaman tujuannya baru ada di sana. Sampai itu, pengguna yang sudah masuk tetap melihat "Buka Portal".
+    - Menu navbar ditambah per tahap setelah halamannya ada.
+- [ ] 12B — Gerbang login untuk Jurusan, Kampus, Rasionalisasi, Latihan Soal, Akunku, lalu kembali ke halaman asal. Jawaban FAQ "Bisakah aku melihat daftar jurusan tanpa akun?" ikut diubah.
+- [ ] 12C — Berita & Info: `/berita`, `/berita/:slug`, 3–5 artikel awal, preview berita terbaru di beranda, menu Berita.
+- [ ] 12D — Eksplor Kampus (baru): spreadsheet tim jadi JSON (dirapikan), daftar dan detail per jenis kampus, Jurusan terhubung ke Kampus, preview 6 kampus di beranda, menu Kampus.
+- [ ] 12E — Latihan Soal `/latihan-soal` sesuai `docs/design/publik/`, riwayat tersimpan, menu Latihan Soal. Tombol contoh soal di beranda untuk akun daftar mandiri diarahkan ke sini (sekarang hanya catatan "segera hadir").
+- [ ] 12F — Rasionalisasi SNBP dan Akunku dengan layout publik, pilihan kampus/prodi dari data tim, navbar setelah login (menu akun), dan menu bawah HP gaya publik.
+- [ ] 12G — Sambungkan backend (API_CONTRACT bagian 19–20) begitu siap dari Naufal.
+- [ ] 12H — Finishing: cek 360px, 768px, 1440px; build `VITE_USE_MOCK=false` dan pastikan tidak ada file `src/mocks/` di hasil build.
+
+### Ditunda (bukan penghalang Fase 12)
+- Setup Better Auth (daftar dengan Google, lupa password, verifikasi email).
+- Prediksi nilai SNBP: asal "Sumber 1–3" dan izin menampilkannya, dibahas bersama rumus rasionalisasi.
 
 ## Fase pengerjaan
 - [x] Fase 0 — Audit frontend (tanpa mengubah kode)
@@ -334,11 +391,19 @@ Sambil menunggu kerja sama dengan sekolah/dinas, rasionalisasi SNBP dibuka untuk
 - [x] Fase 8 — Profil
 - [x] Fase 9 — Finishing: cek tampilan HP, empty state, konsistensi angka antarhalaman, rapikan API_CONTRACT.md (Tahap 9A: build backend bersih, halaman error, sesi berakhir, kontras, judul tab; Tahap 9B: konsistensi teks, aset, bersih-bersih kode)
 - [ ] Fase 10 — Situs publik baru (lihat bagian 1, Tahapan)
-- [ ] Fase 11 — Siap SNBP publik (lihat bagian 12, Tahapan)
+- [ ] Fase 11 — Siap SNBP publik (lihat bagian 12, Tahapan; dilanjutkan di Fase 12)
+- [ ] Fase 12 — Peluncuran publik `orbidu.com` (lihat bagian 13, Tahapan)
 
 ## Sebelum rilis
 Hal yang sengaja ditunda dan wajib dibereskan sebelum ORBIDU dipakai siswa:
-- **Khusus Siap SNBP publik** (dibuka untuk umum, jadi wajib sebelum subdomain diumumkan): halaman Syarat & Ketentuan dan Kebijakan Privasi sudah ada dan ditautkan di layar persetujuan Google; rumus rasionalisasi data Dwi disetujui tim; celah keamanan di `BACKEND_MAP.md` bagian 6 ditutup (terutama `passwordHash` di respons dan endpoint admin tanpa cek peran); rate limit di endpoint daftar/masuk (`docs/API_CONTRACT.md` bagian 19).
+- **Khusus peluncuran publik `orbidu.com`** (Fase 12, dibuka untuk umum, jadi wajib sebelum diumumkan):
+  - Halaman Syarat & Ketentuan dan Kebijakan Privasi sudah ada (dan ditautkan di layar persetujuan Google kalau login Google dipasang).
+  - Data kampus tim sudah dipakai dan data acak lama di backend dihapus.
+  - Rumus rasionalisasi disetujui tim, atau hasil tetap berlabel "Versi uji coba".
+  - Hak pakai bank soal dicek.
+  - Celah keamanan di `BACKEND_MAP.md` bagian 6 ditutup.
+  - Rate limit di endpoint daftar/masuk (`docs/API_CONTRACT.md` bagian 19–20).
+  - `og:image` dan `og:url` diisi (artikel berita akan dibagikan).
 - Halaman **Syarat & Ketentuan** dan **Kebijakan Privasi** wajib dibuat. Setelah itu, teks keduanya di kotak persetujuan halaman Aktivasi (`AKTIVASI.consent.terms` di `frontend/src/content/auth.ts`, sekarang teks tebal biasa) diubah menjadi link.
 - Nomor WhatsApp resmi wajib diisi di `brand.ts` sebelum tombol **Berlangganan** bisa dipakai (sekarang masih nomor contoh).
 - Backend: register khusus admin, endpoint admin membuat akun siswa (satuan dan massal), penanda `mustChangePassword`, dan penyimpanan dua persetujuan (`docs/API_CONTRACT.md` bagian 1.2, 2.4, 14). Setelah itu alur Aktivasi juga berjalan di mode backend.

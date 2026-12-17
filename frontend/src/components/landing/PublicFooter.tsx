@@ -3,11 +3,6 @@ import { FOOTER, type FooterLink } from "@/content/landing";
 import { whatsappLink } from "@/config/brand";
 import Logo from "@/components/ui/Logo";
 import { CONTAINER, ExternalLink } from "./primitives";
-import { IS_SNBP_SITE } from "@/config/site";
-import { SNBP_FOOTER_COLUMN } from "@/content/siapSnbpPublik";
-
-/** Di mode Siap SNBP kolom "Perjalanan" (section beranda ORBIDU) diganti kolom Siap SNBP. */
-const COLUMNS = IS_SNBP_SITE ? [SNBP_FOOTER_COLUMN, FOOTER.columns[1]] : FOOTER.columns;
 
 const LINK = "flex min-h-10 items-center text-sm text-night-text transition hover:text-night-light lg:min-h-0";
 
@@ -38,7 +33,7 @@ export default function PublicFooter() {
             <p className="max-w-[440px] text-sm leading-[1.7] text-night-text">{FOOTER.description}</p>
           </div>
           <div className="grid grid-cols-2 gap-6 lg:contents">
-            {COLUMNS.map((col) => (
+            {FOOTER.columns.map((col) => (
               <nav key={col.title} aria-label={col.title} className="flex flex-col gap-0.5 lg:gap-3">
                 <span className="mb-1.5 text-sm font-semibold text-night-light lg:mb-1">{col.title}</span>
                 {col.links.map((link) => (

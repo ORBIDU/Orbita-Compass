@@ -32,6 +32,7 @@ export async function mockSignup(input: {
   password: string;
   schoolName?: string;
   grade?: number | null;
+  city?: string;
   parentConsent: boolean;
   termsAccepted: boolean;
 }): Promise<LoginResponse> {
@@ -48,12 +49,42 @@ export async function mockSignup(input: {
     password: input.password,
     schoolName: input.schoolName?.trim() || null,
     grade: input.grade ?? null,
-    city: null,
+    city: input.city?.trim() || null,
     mustChangePassword: false,
     parentConsentAt: now,
     termsAcceptedAt: now,
+    // Daftar sendiri = akun publik Siap SNBP (API_CONTRACT 19.2–19.3): portal ringan, rapor diisi sendiri.
+    accountType: "PUBLIC",
   });
   return { message: "Registration successful", token: mockTokenFor(account.id), user: toLoginUser(account) };
+}
+
+/** Akun Google contoh untuk simulasi tombol Google di mode dummy. */
+const GOOGLE_DEMO = { email: "siswa.google@gmail.com", name: "Salsa Ramadhani" };
+
+/**
+ * Tiruan POST /auth/google (API_CONTRACT 19.1). Tidak ada Google sungguhan:
+ * `idToken` diabaikan dan yang masuk selalu akun Google contoh. Akun baru
+ * dibuat tanpa kelas, sekolah, kota, dan persetujuan, jadi aktivasi akun
+ * publik ("Lengkapi datamu" lalu persetujuan) bisa dicoba.
+ */
+export async function mockGoogleLogin(idToken: string): Promise<LoginResponse> {
+  await delay(700);
+  if (!idToken) throw new ApiError(400, "Token Google tidak ada.");
+  const account =
+    findAccountByEmail(GOOGLE_DEMO.email) ??
+    addStudentAccount({
+      name: GOOGLE_DEMO.name,
+      email: GOOGLE_DEMO.email,
+      // Akun Google tidak punya password; nilai acak supaya tidak bisa dipakai di form Masuk.
+      password: crypto.randomUUID(),
+      schoolName: null,
+      grade: null,
+      city: null,
+      mustChangePassword: false,
+      accountType: "PUBLIC",
+    });
+  return { message: "Login successful", token: mockTokenFor(account.id), user: toLoginUser(account) };
 }
 
 /** Tiruan GET /auth/me. */

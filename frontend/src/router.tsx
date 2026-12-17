@@ -8,10 +8,8 @@ import PageLoader from "@/components/ui/PageLoader";
 // Tidak lazy: halaman error harus tetap bisa tampil walau file halaman lain gagal dimuat.
 import ErrorPage from "@/app/ErrorPage";
 import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireWali } from "@/routes/guards";
-import { IS_SNBP_SITE } from "@/config/site";
 
 const LandingPage = lazy(() => import("@/app/LandingPage"));
-const SiapSnbpLandingPage = lazy(() => import("@/app/SiapSnbpLandingPage"));
 const UntukSekolahPage = lazy(() => import("@/app/UntukSekolahPage"));
 const TentangKamiPage = lazy(() => import("@/app/TentangKamiPage"));
 const FaqPage = lazy(() => import("@/app/FaqPage"));
@@ -73,9 +71,7 @@ export const router = createBrowserRouter([
           {
             errorElement: <ErrorPage inLayout />,
             children: [
-              // Di siap-snbp.orbidu.com beranda berisi landing Siap SNBP (SPEK bagian 12).
-              { path: "/", element: IS_SNBP_SITE ? <SiapSnbpLandingPage /> : <LandingPage /> },
-              { path: "/siap-snbp", element: <SiapSnbpLandingPage /> },
+              { path: "/", element: <LandingPage /> },
               { path: "/untuk-sekolah", element: <UntukSekolahPage /> },
               { path: "/tentang-kami", element: <TentangKamiPage /> },
               { path: "/faq", element: <FaqPage /> },

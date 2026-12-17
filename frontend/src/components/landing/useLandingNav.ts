@@ -2,20 +2,21 @@ import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { ROUTES, STAFF_HOME } from "@/config/navigation";
-import { whatsappLink } from "@/config/brand";
+import { isPublicAccount } from "@/lib/account";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 /** Id section beranda yang bisa dituju lewat tombol atau /#id. */
-export type LandingSection = "masalah" | "tenang" | "perjalanan" | "faq";
+export type LandingSection = "masalah" | "tenang" | "rasionalisasi" | "jurusan" | "contoh-soal";
 
 /**
- * Tujuan tombol-tombol beranda. Tidak ada pendaftaran mandiri: tamu diajak
- * berlangganan lewat WhatsApp atau masuk; siswa yang sudah login langsung ke
- * halaman portal terkait.
+ * Tujuan tombol-tombol beranda (SPEK bagian 13). Tamu diajak daftar gratis.
+ * Siswa yang sudah login langsung ke halaman portal terkait.
  */
 export function useLandingNav() {
   const { status, user } = useAuth();
   const loggedIn = status === "authenticated";
+  /** Akun sekolah (siswa): semua fitur portal terbuka. */
+  const schoolStudent = loggedIn && user?.role === "STUDENT" && !isPublicAccount(user);
   const portalTo = (user && STAFF_HOME[user.role]) || ROUTES.portal;
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -42,11 +43,12 @@ export function useLandingNav() {
     loggedIn,
     portalTo,
     scrollTo,
-    /** "Berlangganan": WhatsApp dengan pesan template (brand.ts). */
-    subscribeHref: whatsappLink("berlangganan"),
-    /** Kartu "Kenali Diri" */
-    kenaliTo: loggedIn ? ROUTES.analisisPotensi : ROUTES.masuk,
-    /** Kartu "Susun Langkah" */
-    actionPlanTo: loggedIn ? ROUTES.actionPlan : ROUTES.masuk,
+    /** Preview Rasionalisasi SNBP: tamu daftar dulu, siswa ke Siap SNBP, guru/admin ke portalnya. */
+    snbpTo: !loggedIn ? ROUTES.daftar : user?.role === "STUDENT" ? ROUTES.persiapanSnbp : portalTo,
+    /**
+     * Preview Latihan Soal: tamu daftar dulu, akun sekolah ke latihan SNBT.
+     * null → akun daftar mandiri (halaman Latihan Soal menyusul di 12E).
+     */
+    latihanTo: !loggedIn ? ROUTES.daftar : schoolStudent ? ROUTES.persiapanUjian("snbt") : null,
   };
 }

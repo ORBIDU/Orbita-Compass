@@ -21,6 +21,17 @@ export function H2({ children, className = "" }: { children: ReactNode; classNam
   );
 }
 
+/** Label kecil biru + judul section + keterangan, rata tengah atau kiri. */
+export function SectionHead({ kicker, title, subtitle, center = true }: { kicker: string; title: ReactNode; subtitle?: string; center?: boolean }) {
+  return (
+    <div className={`flex flex-col gap-3 ${center ? "mx-auto max-w-[760px] items-center text-center" : "items-start"}`}>
+      <span className="text-xs font-bold uppercase tracking-[0.14em] text-orbit-1 lg:text-sm">{kicker}</span>
+      <H2>{title}</H2>
+      {subtitle && <p className="text-base leading-[1.65] text-prose lg:text-lg">{subtitle}</p>}
+    </div>
+  );
+}
+
 // ─── Tombol berbentuk pil ─────────────────────────────────────────────────────
 
 type PillVariant = "sun" | "blue" | "outline";

@@ -1,5 +1,4 @@
 import { BRAND, CONTACT } from "@/config/brand";
-import { ACCOUNT_ACCESS } from "./common";
 
 // Teks halaman FAQ (/faq), mengikuti desain docs/design/publik/FAQ-Desktop.jpg.
 // Jawaban hanya berisi hal yang benar-benar ada di produk; ubah di sini, bukan di komponen.
@@ -15,7 +14,7 @@ export const FAQ_HERO = {
 };
 
 /** Ikon kategori (nama dipetakan ke ikon lucide di komponen). */
-export type FaqIcon = "info" | "rocket" | "graduation" | "list" | "school";
+export type FaqIcon = "info" | "rocket" | "graduation" | "list" | "school" | "snbp";
 
 export interface FaqCategory {
   id: string;
@@ -47,7 +46,7 @@ export const FAQ_LIST = {
       hint: "Langkah demi langkah",
       icon: "rocket",
       items: [
-        { q: `Bagaimana cara mendapatkan akun ${B}?`, a: `${ACCOUNT_ACCESS.full} Tidak ada pendaftaran mandiri, jadi akunmu disiapkan oleh tim ${B}.` },
+        { q: `Bagaimana cara mendapatkan akun ${B}?`, a: `Pilih "Daftar" di pojok kanan atas, lalu daftar gratis dengan email. Akun ini bisa langsung dipakai untuk rasionalisasi SNBP. Fitur lengkap seperti tes minat bakat, ${BRAND.compassName}, dan Action Plan hadir lewat sekolah yang bekerja sama dengan ${B}.` },
         { q: "Apa yang perlu dilakukan setelah pertama kali masuk?", a: "Saat pertama kali masuk, kamu diminta mengganti password awal. Setelah itu, lengkapi profilmu (nilai rapor dan prestasi), lalu kerjakan tes Analisis Potensi supaya rekomendasimu bisa disusun." },
         { q: `Apakah ${B} bisa dibuka lewat HP?`, a: `Bisa. ${B} dibuka lewat browser, jadi bisa dipakai di HP, tablet, maupun laptop tanpa perlu memasang aplikasi.` },
         { q: "Aku lupa password, harus bagaimana?", a: `Pilih "Lupa password?" di halaman Masuk untuk menghubungi tim ${B} lewat WhatsApp. Tim akan membantu mengatur ulang password akunmu.` },
@@ -62,6 +61,19 @@ export const FAQ_LIST = {
         { q: `Apakah ${B} menentukan satu jurusan terbaik untuk saya?`, a: `Tidak. ${BRAND.compassName} membantu menemukan beberapa pilihan yang sesuai dengan profilmu untuk kemudian kamu eksplorasi dan pertimbangkan.` },
         { q: "Pilihan pendidikan apa saja yang bisa dieksplorasi?", a: "Berbagai program studi dan jalur pendidikan, seperti PTN, PTS, Kedinasan, dan PTLN, sesuai dengan pilihan dan kebutuhanmu." },
         { q: "Bisakah aku melihat daftar jurusan tanpa akun?", a: `Bisa. Halaman Eksplor Jurusan terbuka untuk siapa saja. Rekomendasi pribadi dari ${BRAND.compassName} baru bisa dipakai setelah kamu masuk dengan akun ${B}.` },
+      ],
+    },
+    {
+      id: "snbp",
+      title: "Rasionalisasi SNBP",
+      hint: "Cek peluang dari rapor",
+      icon: "snbp",
+      items: [
+        { q: "Siapa yang bisa memakai rasionalisasi SNBP?", a: "Siswa SMA, SMK, dan MA. Kelas 12 bisa langsung memakai rapor semester 1–5. Kelas 10 dan 11 juga boleh mencoba dengan semester yang sudah ada, supaya tahu apa yang perlu dijaga dari sekarang." },
+        { q: "Apakah hasilnya pasti?", a: "Tidak. Hasilnya estimasi untuk membantu kamu menyusun pilihan, bukan jaminan lolos. Kelulusan SNBP tetap mengikuti ketentuan resmi SNPMB." },
+        { q: "Aku belum tahu masuk siswa eligible atau belum. Boleh coba?", a: "Boleh. Status eligible ditentukan sekolah. Sambil menunggu pengumuman, kamu tetap bisa melihat posisimu dan menyiapkan pilihan prodi." },
+        { q: "Kenapa harus daftar dulu?", a: "Supaya isian dan hasilmu tersimpan, jadi kamu bisa membukanya lagi dan memperbaruinya kapan saja tanpa mengisi ulang." },
+        { q: "Kenapa ada persetujuan orang tua/wali?", a: `Sebagian besar pengguna masih di bawah umur, jadi ${B} meminta kamu memastikan orang tua/wali sudah tahu kamu memakai layanan ini.` },
       ],
     },
     {

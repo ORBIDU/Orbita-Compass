@@ -25,10 +25,8 @@ export const ROUTES = {
   tentangKami: "/tentang-kami",
   faq: "/faq",
   jurusanDetail: (id: string) => `/jurusan/${id}`,
-  /** Landing Siap SNBP publik; di siap-snbp.orbidu.com tampil juga di "/" (SPEK bagian 12). */
-  siapSnbp: "/siap-snbp",
   masuk: "/masuk",
-  /** Daftar mandiri (POST /auth/signup). Di situs Siap SNBP akun ini menjadi akun publik (SPEK bagian 12). */
+  /** Daftar mandiri (POST /auth/signup). Akun ini menjadi akun publik (SPEK bagian 12–13). */
   daftar: "/daftar",
   /** Login pertama: ganti password awal + persetujuan (SPEK bagian 3). */
   aktivasi: "/aktivasi",

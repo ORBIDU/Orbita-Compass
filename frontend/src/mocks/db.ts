@@ -510,6 +510,8 @@ export function addStudentAccount(data: {
   mustChangePassword?: boolean;
   parentConsentAt?: string | null;
   termsAcceptedAt?: string | null;
+  /** Daftar mandiri (/auth/signup, Google) → "PUBLIC"; dibuat admin → akun sekolah. */
+  accountType?: AccountType;
 }): MockAccount {
   const now = new Date().toISOString();
   const id = `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -541,6 +543,7 @@ export function addStudentAccount(data: {
     mustChangePassword: data.mustChangePassword ?? true,
     parentConsentAt: data.parentConsentAt ?? null,
     termsAcceptedAt: data.termsAcceptedAt ?? null,
+    ...(data.accountType ? { accountType: data.accountType } : {}),
   };
   load().accounts.push(account);
   save();

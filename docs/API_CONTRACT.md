@@ -35,7 +35,8 @@ diberi catatan lain. Detail tiap baris ada di bagian yang disebut.
 | 16 | Portal Guru BK: profil konselor, dashboard sekolah, daftar & detail siswa lintas kelas, catatan konseling | 🔴 | Naufal |
 | 17 | Pesan "Hubungi Kami" dari halaman FAQ (publik) | 🔴 | Naufal |
 | 18 | Portal Admin: reset password, nonaktifkan akun, ubah data, akun guru | 🔴 | Naufal |
-| 19 | Siap SNBP publik: masuk/daftar Google, jenis akun, rapor diisi sendiri, rasionalisasi data Dwi, CORS dan OAuth | 🔴 🟡 | Naufal; domain belum diputuskan |
+| 19 | Siap SNBP publik: masuk/daftar Google, jenis akun, rapor diisi sendiri, rasionalisasi data Dwi, CORS dan OAuth | 🔴 🟡 | Naufal; 19.1 dan 19.7 diperbarui di bagian 20 |
+| 20 | Peluncuran publik `orbidu.com`: data kampus tim, daftar/detail kampus, riwayat latihan, berita, keamanan, Better Auth (ditunda) | 🔴 | Naufal |
 
 ---
 
@@ -922,6 +923,8 @@ POST  /admin/students/bulk        ← { students: NewStudentInput[] } → { crea
 
 ## 19. Siap SNBP publik (`siap-snbp.orbidu.com`)
 
+> **Diperbarui 17 Desember 2026:** subdomain tidak dipakai, semuanya di `orbidu.com` (bagian 20). 19.2–19.6 tetap berlaku. 19.1 (Google) menunggu keputusan Better Auth (20.7). 19.7 diganti 20.8.
+
 **Keputusan tim (16 Desember 2026):** sambil menunggu kerja sama dengan sekolah/dinas, fitur yang bisa berdiri sendiri dibuka untuk umum. Yang pertama adalah **rasionalisasi SNBP** ditambah dashboard ringan. Siswa **daftar sendiri** (utamanya dengan akun Google) tetapi **tetap wajib login** sebelum memakai fiturnya. Aplikasi, backend, database, dan akunnya **tetap satu dengan ORBIDU**. Subdomain hanya pintu masuk kedua, jadi siswa yang daftar sekarang bisa langsung memakai ORBIDU penuh saat sekolahnya sudah bekerja sama. Jumlah pengguna juga tercatat di satu sistem (dipakai untuk usulan hibah).
 
 Keputusan ini **mengubah** "tidak ada pendaftaran mandiri" di bagian 1.2 dan 14, **khusus untuk akun publik**. Akun dari sekolah tetap dibuat admin seperti bagian 14.
@@ -940,9 +943,19 @@ POST /auth/google   ← { "idToken": "…" }
 - **Email sudah terdaftar** (mis. akun sekolah): hubungkan `googleId` ke akun itu dan masuk sebagai akun itu. Jangan buat akun kedua, dan jangan ubah `role` atau `accountType`-nya.
 - `PublicUser` sama dengan bagian 1.1 (tanpa `passwordHash`), ditambah `accountType`, `mustChangePassword`, `parentConsentAt`, `termsAcceptedAt`.
 - Endpoint ini dan 19.2 diberi **pembatas jumlah permintaan** (rate limit) per IP.
+- **Frontend (Fase 11C):** `authService.googleLogin(idToken)` → `POST /auth/google`, tombol "Lanjut dengan Google" di Masuk dan Daftar (`components/auth/GoogleButton.tsx`). Di mode dummy disimulasikan (`mockGoogleLogin`, akun contoh tanpa kelas dan persetujuan). Di mode backend tombolnya belum tampil (`GOOGLE_LOGIN_READY`) sampai endpoint ini ada dan script Google Identity Services disetujui untuk dipasang.
+- **Better Auth** sempat ditanyakan (16 Desember 2026) dan tidak dipakai: login JWT yang sudah jalan cukup ditambah satu endpoint ini, tanpa mengganti sistem sesi.
 
-### 19.2 Daftar dengan email dan password 🟡 (opsional, setelah 19.1)
-Untuk siswa yang tidak mau memakai Google. Boleh menyusul.
+### 19.2 Daftar dengan email dan password 🟡 (sudah ada, perlu tambahan)
+**Update 16 Desember 2026:** sudah dibuat Naufal di `main` (`registerPublic`, commit 30a8579), beserta halaman `/daftar`. Yang ada: `{ name, email, password, schoolName?, grade?, city?, parentConsent, termsAccepted }` → `201 { token, user }`, role selalu STUDENT, `mustChangePassword: false`, persetujuan dicatat kalau keduanya `true`.
+
+**Yang masih dibutuhkan:**
+- Akun dari `/auth/signup` disimpan dengan `accountType: "PUBLIC"` (19.3) dan nilainya dikirim di respons ini serta `GET /auth/me`. Tanpa ini akun daftar mandiri dianggap akun sekolah: menu lengkap terbuka dan rapor tidak bisa diisi sendiri.
+- Kalau `parentConsent`/`termsAccepted` tidak `true`, sebaiknya ditolak `400` (bukan akun tanpa persetujuan). Frontend sudah mewajibkan keduanya.
+- Respons 409 diberi `code: "EMAIL_TAKEN"` dan pesan berbahasa Indonesia, karena pesannya ditampilkan apa adanya di form.
+- Verifikasi email tetap disarankan (lihat di bawah).
+
+Usulan awal (sebelum dibuat), untuk catatan:
 ```
 POST /auth/signup   ← { "name": "…", "email": "…", "password": "…" }
                     → 201 { "token": "…", "user": PublicUser }
@@ -963,7 +976,8 @@ POST /auth/signup   ← { "name": "…", "email": "…", "password": "…" }
   ```
   PUT /profile   ← { "grade": 12, "schoolName": "SMA Negeri 1 Palembang", "city": "Palembang" }
   ```
-  `PUT /profile` sudah ada. Yang dibutuhkan: `grade` (10–12) dan `schoolName` wajib untuk akun publik, tanpa nilai bawaan palsu (bagian 2.2). `schoolName` teks bebas, karena sekolahnya belum tentu terdaftar.
+  `PUT /profile` sudah ada, tetapi **saat ini mengabaikan `grade`, `schoolName`, dan `city` dari siswa** (data sekolah dikunci, bagian 13.2). Yang dibutuhkan: pengecualian untuk `accountType: "PUBLIC"` supaya ketiga field itu boleh diubah sendiri. `grade` (10–12) wajib untuk akun publik; `schoolName` dan `city` opsional, teks bebas, tanpa nilai bawaan palsu (bagian 2.2). Akun sekolah tetap dikunci.
+- **Frontend (Fase 11C):** langkah aktivasi "Lengkapi datamu" muncul kalau akun publik belum punya kelas (mis. daftar lewat Google), dan Profil akun publik punya tombol "Ubah kelas, sekolah, dan kota". Keduanya memanggil `profileService.savePublicProfile()` → `PUT /profile`.
 - **Sebelum dibuka ke publik:** halaman Syarat & Ketentuan dan Kebijakan Privasi harus sudah ada. Keduanya juga diisi di Google Cloud Console (layar persetujuan OAuth).
 
 ### 19.5 Rapor diisi sendiri 🔴
@@ -988,3 +1002,96 @@ PUT /rapor/semesters/:semester   ← { "subjects": [ { "subject": "Matematika", 
 - **CORS backend** menerima `https://siap-snbp.orbidu.com` selain domain utama.
 - **Google Cloud Console:** satu OAuth Client ID (tipe Web), dengan Authorized JavaScript origins: domain utama, `https://siap-snbp.orbidu.com`, dan `http://localhost:5173` untuk pengembangan. Client ID dipakai frontend (`VITE_GOOGLE_CLIENT_ID`) dan backend (`audience` di 19.1).
 - **DNS dan hosting:** subdomain `siap-snbp` diarahkan ke hasil build frontend yang sama. Siapa yang mengatur domain belum diputuskan.
+
+## 20. Peluncuran publik `orbidu.com` (Fase 12)
+
+**Keputusan Maulana (17 Desember 2026):**
+- Semua fitur gratis ada di `orbidu.com`, tanpa subdomain.
+- Berita terbuka untuk semua.
+- Eksplor Jurusan, Eksplor Kampus, Rasionalisasi SNBP, Latihan Soal, dan Akunku wajib login.
+- Akun daftar sendiri tetap `accountType: "PUBLIC"` (19.3).
+
+Alasan dan detail ada di `docs/RENCANA_PELUNCURAN_PUBLIK.md`.
+
+### 20.1 Impor data kampus dari tim 🔴
+- Sumber: spreadsheet "Data Univ Orbidu" dari tim (tautan ada pada Maulana). Daya tampung PTN dari `snpmb.id/snbp/daya-tampung-snbp`.
+- Isi data:
+  - 146 PTN (76 akademik, 44 vokasi, 26 PTKIN) dengan 5.158 prodi.
+  - PTS beserta prodinya.
+  - Sekolah kedinasan.
+  - Kampus luar negeri (Asia beserta prodi, dan lainnya).
+- Data hasil script acak (`prisma/scrape_all_146_ptn.ts`, `scrape_and_seed_ptn.ts`, `snpmb_full_scraper.ts`) **dihapus dari database**. Daya tampung dan passing grade di sana dibuat dengan `Math.random`, dan semua akreditasi diisi "Unggul".
+- Rapikan saat impor: spasi di ujung teks, baris baru di nama kampus, dan salah ketik nama prodi. Akreditasi disimpan apa adanya sesuai sumber ("Unggul", "Baik Sekali", "A", "B", "Terakreditasi").
+- Perubahan tabel `University` dan `Major` yang dibutuhkan (detail di `RENCANA_PELUNCURAN_PUBLIK.md` 6.4):
+  - Kolom baru: `province`, `form` (Universitas/Institut/Politeknik), `website`, `agency` (kedinasan), `worldRank`, `country` (luar negeri).
+  - Di `Major`: `level` (S1/D3/D4), `portfolio`, `snbpYear`, `careerProspect`.
+  - `type` memakai nilai baku: `PTN_AKADEMIK`, `PTN_VOKASI`, `PTKIN`, `PTS`, `KEDINASAN`, `LUAR_NEGERI`.
+  - `category` (Saintek/Soshum) dan `accreditation` di `Major` dibuat opsional, karena datanya tidak ada.
+- Prediksi nilai per prodi (spreadsheet "Prediksi Nilai SNBP") **belum diimpor**. Asal datanya masih dibahas bersama rumus rasionalisasi (19.6).
+
+### 20.2 Daftar kampus 🟡
+```
+GET /ptn/universities?q=&type=&province=&page=1&limit=24
+→ {
+    "items": [ { "id": "U1", "name": "Universitas Syiah Kuala", "type": "PTN_AKADEMIK",
+                 "form": "Universitas", "province": "Aceh", "country": null,
+                 "accreditation": "Unggul", "worldRank": null, "majorCount": 80 } ],
+    "total": 146, "page": 1, "limit": 24
+  }
+```
+- Endpoint sudah ada, tetapi belum punya pencarian, filter, dan halaman (pagination), dan isinya data acak.
+- `q` mencari di nama kampus (tidak peka huruf besar/kecil). `province` dipakai untuk kampus dalam negeri, `country` untuk luar negeri.
+- Field yang datanya tidak ada dikirim `null`, bukan teks pengganti.
+
+### 20.3 Detail kampus 🔴
+```
+GET /ptn/universities/:id
+→ {
+    "id": "U1", "name": "…", "type": "PTN_AKADEMIK", "form": "Universitas",
+    "province": "Aceh", "country": null, "accreditation": "Unggul", "website": "https://pmb.usk.ac.id/",
+    "agency": null, "worldRank": null,
+    "majors": [ { "id": "U1001", "name": "Pendidikan Dokter Hewan", "level": "S1",
+                  "capacitySnbp": 72, "snbpYear": 2026, "portfolio": false, "careerProspect": null } ]
+  }
+| 404 { "error": "Kampus tidak ditemukan", "code": "UNIVERSITY_NOT_FOUND" }
+```
+
+### 20.4 Riwayat latihan 🔴
+```
+GET /practice/history?category=snbt&page=1
+→ { "items": [ { "id": "…", "category": "snbt", "subtest": "Penalaran Umum",
+                 "correct": 7, "total": 10, "finishedAt": "…" } ],
+    "summary": [ { "subtest": "Penalaran Umum", "accuracy": 0.7, "sessions": 3 } ] }
+```
+- Hanya riwayat milik pengguna yang login. Hasil dari `POST /ptn/practice/submit` disimpan supaya bisa dibaca di sini (lihat juga 12.4).
+
+### 20.5 Berita (tahap berikutnya) 🔴
+```
+GET /news?page=1           → { "items": [ { "slug": "…", "title": "…", "summary": "…", "coverUrl": "…",
+                                            "publishedAt": "…", "updatedAt": "…" } ], "total": 12 }
+GET /news/:slug            → { "slug": "…", "title": "…", "body": "…(markdown)…", "sourceName": "SNPMB",
+                               "sourceUrl": "https://snpmb.id/…", "publishedAt": "…", "updatedAt": "…" }
+```
+- Terbuka tanpa login. Penulisan artikel oleh admin (endpoint tulis dan halaman admin) menyusul.
+- Sampai endpoint ini ada, artikel disimpan di `frontend/src/content/berita/`.
+
+### 20.6 Keamanan sebelum diumumkan 🔴
+- `POST /ptn/practice/generate-ai` wajib login dengan peran `ADMIN`. Sekarang terbuka tanpa login, sehingga siapa pun bisa menghabiskan kuota Gemini (lanjutan 1.6).
+- `/bk/*` wajib peran `BK_TEACHER`. Sekarang hanya mengecek login, jadi siswa pun bisa mengubah status booking.
+- Rate limit di `POST /auth/signup` dan `POST /auth/login` (lanjutan 19.1–19.2).
+
+### 20.7 Better Auth (ditunda) 🔴
+- Maulana mengusulkan Better Auth untuk login Google, daftar email, lupa password, verifikasi email, dan rate limit sekaligus. Ini mengubah keputusan di 19.1 (16 Desember: tidak dipakai).
+- **Setup ditunda.** Sementara daftar dan masuk memakai `POST /auth/signup` dan `POST /auth/login`.
+- Kalau nanti dipasang:
+  - Sesi memakai cookie, cocok karena frontend dan backend satu alamat.
+  - Tabel `Session`, `Account`, dan `Verification` ditambahkan.
+  - Hash bcrypt yang ada dipertahankan supaya akun lama dan akun demo tetap bisa masuk.
+  - `role` dan `accountType` tetap di `User`.
+  - Middleware `authenticateToken` diganti pengecekan sesi.
+  - Waktu termurah untuk pindah adalah sebelum ada pengguna asli. Perlu persetujuan Naufal.
+
+### 20.8 Konfigurasi deploy 🔴
+Menggantikan 19.7:
+- Tidak ada subdomain. CORS cukup domain utama dan `http://localhost:5173` untuk pengembangan.
+- Kalau login Google dipasang: Authorized JavaScript origins dan redirect URI di Google Cloud Console memakai `https://orbidu.com`.

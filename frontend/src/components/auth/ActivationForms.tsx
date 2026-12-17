@@ -2,7 +2,7 @@ import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject
 import { AKTIVASI } from "@/content/auth";
 import { passwordProblem } from "@/lib/password";
 import { ApiError } from "@/services/http";
-import { TextField, FieldError } from "@/components/ui/FormField";
+import { SelectField, TextField, FieldError } from "@/components/ui/FormField";
 import AuthAlert from "./AuthAlert";
 import SubmitButton from "./SubmitButton";
 
@@ -189,6 +189,92 @@ export function ConsentForm({ onSubmit }: { onSubmit: (consent: { parent: boolea
         {C.terms.after}
       </ConsentCheckbox>
       <SubmitButton loading={submitting} label={C.submit} loadingLabel={C.submitting} />
+    </form>
+  );
+}
+
+export interface PublicProfileInput {
+  grade: number;
+  schoolName: string | null;
+  city: string | null;
+}
+
+/**
+ * Data diri akun publik Siap SNBP: kelas (wajib), sekolah dan kota (opsional).
+ * Dipakai di aktivasi ("Lengkapi datamu") dan di Profil (ubah data).
+ */
+export function PublicProfileForm({
+  initial,
+  onSubmit,
+  submitLabel = AKTIVASI.profile.submit,
+}: {
+  initial: { grade: number | null; schoolName: string | null; city: string | null };
+  onSubmit: (input: PublicProfileInput) => Promise<void>;
+  submitLabel?: string;
+}) {
+  const P = AKTIVASI.profile;
+  const [grade, setGrade] = useState(initial.grade ? String(initial.grade) : "");
+  const [schoolName, setSchoolName] = useState(initial.schoolName ?? "");
+  const [city, setCity] = useState(initial.city ?? "");
+  const [gradeError, setGradeError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const inFlight = useRef(false);
+  const gradeRef = useRef<HTMLSelectElement>(null);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (inFlight.current) return;
+    setServerError(null);
+    if (!grade) {
+      setGradeError(P.gradeError);
+      return gradeRef.current?.focus();
+    }
+    inFlight.current = true;
+    setSubmitting(true);
+    try {
+      await onSubmit({ grade: Number(grade), schoolName: schoolName.trim() || null, city: city.trim() || null });
+    } catch (err) {
+      setServerError(serverMessage(err));
+    } finally {
+      // Di aktivasi halaman berpindah setelah berhasil; di Profil form tetap ada.
+      setSubmitting(false);
+      inFlight.current = false;
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
+      {serverError && <AuthAlert>{serverError}</AuthAlert>}
+      <SelectField
+        ref={gradeRef}
+        label={P.grade}
+        name="grade"
+        placeholder={P.gradeEmpty}
+        options={P.gradeOptions}
+        value={grade}
+        onChange={(e) => {
+          setGrade(e.target.value);
+          setGradeError(null);
+        }}
+        error={gradeError ?? undefined}
+      />
+      <TextField
+        label={P.school}
+        name="schoolName"
+        placeholder={P.schoolPlaceholder}
+        value={schoolName}
+        onChange={(e) => setSchoolName(e.target.value)}
+      />
+      <TextField
+        label={P.city}
+        name="city"
+        autoComplete="address-level2"
+        placeholder={P.cityPlaceholder}
+        value={city}
+        onChange={(e) => setCity(e.target.value)}
+      />
+      <SubmitButton loading={submitting} label={submitLabel} loadingLabel={P.submitting} />
     </form>
   );
 }

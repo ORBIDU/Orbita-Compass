@@ -1,8 +1,9 @@
 import type { MeUser } from "@/types/backend";
 import type { StudentStatus } from "@/types/student";
 import { ROUTES } from "@/config/navigation";
+import { isPublicAccount } from "./account";
 
-export type ActivationStep = "password" | "consent";
+export type ActivationStep = "password" | "profile" | "consent";
 
 /**
  * Langkah aktivasi yang masih harus dikerjakan siswa saat pertama masuk, atau
@@ -13,6 +14,8 @@ export type ActivationStep = "password" | "consent";
 export function activationStep(user: MeUser | null): ActivationStep | null {
   if (!user || user.role !== "STUDENT") return null;
   if (user.mustChangePassword === true) return "password";
+  // Akun publik (mis. daftar lewat Google) yang belum mengisi kelas: lengkapi data dulu (SPEK bagian 12).
+  if (isPublicAccount(user) && !user.profile?.grade) return "profile";
   if (user.parentConsentAt === null || user.termsAcceptedAt === null) return "consent";
   return null;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { ChevronDown, GraduationCap, Info, ListChecks, Rocket, School, type LucideIcon } from "lucide-react";
+import { ChevronDown, GraduationCap, Info, Landmark, ListChecks, Rocket, School, type LucideIcon } from "lucide-react";
 import { FAQ_LIST, type FaqIcon } from "@/content/faq";
 
 const ICONS: Record<FaqIcon, LucideIcon> = {
@@ -8,6 +8,7 @@ const ICONS: Record<FaqIcon, LucideIcon> = {
   graduation: GraduationCap,
   list: ListChecks,
   school: School,
+  snbp: Landmark,
 };
 
 const sectionId = (id: string) => `faq-${id}`;

@@ -32,6 +32,7 @@ export default function DaftarForm() {
   const [email, setEmail] = useState("");
   const [schoolName, setSchoolName] = useState("");
   const [grade, setGrade] = useState("");
+  const [city, setCity] = useState("");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
   const [parent, setParent] = useState(false);
@@ -85,6 +86,7 @@ export default function DaftarForm() {
         password,
         schoolName: schoolName.trim() || undefined,
         grade: grade ? Number(grade) : null,
+        city: city.trim() || undefined,
         parentConsent: parent,
         termsAccepted: terms,
       });
@@ -149,6 +151,15 @@ export default function DaftarForm() {
           onChange={(e) => setGrade(e.target.value)}
         />
       </div>
+
+      <TextField
+        label={F.city.label}
+        name="city"
+        autoComplete="address-level2"
+        placeholder={F.city.placeholder}
+        value={city}
+        onChange={(e) => setCity(e.target.value)}
+      />
 
       <TextField
         ref={passwordRef}

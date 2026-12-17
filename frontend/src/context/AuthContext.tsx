@@ -13,6 +13,8 @@ interface AuthContextValue {
   sessionError: string | null;
   login: (email: string, password: string) => Promise<MeUser>;
   signup: (input: authService.SignupInput) => Promise<MeUser>;
+  /** Masuk/daftar dengan Google (API_CONTRACT 19.1). */
+  loginWithGoogle: (idToken: string) => Promise<MeUser>;
   logout: () => void;
   /** Ambil ulang data user, misalnya setelah profil atau status berubah. */
   refreshUser: () => Promise<void>;
@@ -88,14 +90,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return me;
   }, []);
 
+  const loginWithGoogle = useCallback(async (idToken: string) => {
+    await authService.googleLogin(idToken);
+    const me = await authService.getMe();
+    setUser(me);
+    setSessionError(null);
+    setStatus("authenticated");
+    return me;
+  }, []);
+
   const refreshUser = useCallback(async () => {
     const me = await authService.getMe();
     setUser(me);
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, sessionError, login, signup, logout, refreshUser }),
-    [status, user, sessionError, login, signup, logout, refreshUser],
+    () => ({ status, user, sessionError, login, signup, loginWithGoogle, logout, refreshUser }),
+    [status, user, sessionError, login, signup, loginWithGoogle, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

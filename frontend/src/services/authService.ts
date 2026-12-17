@@ -11,6 +11,7 @@ export interface SignupInput {
   password: string;
   schoolName?: string;
   grade?: number | null;
+  city?: string;
   parentConsent: boolean;
   termsAccepted: boolean;
 }
@@ -27,6 +28,25 @@ export async function signup(input: SignupInput): Promise<LoginResponse> {
   const data = USE_MOCK
     ? await (await mock()).mockSignup(input)
     : await request<LoginResponse>("/auth/signup", { method: "POST", body: input });
+  setToken(data.token);
+  return data;
+}
+
+/**
+ * Tombol Google bisa dipakai? Mode dummy: selalu (disimulasikan, tanpa script
+ * Google). Mode backend: belum, sampai `POST /auth/google` ada (API_CONTRACT
+ * 19.1) dan script Google Identity Services disetujui untuk dipasang.
+ */
+export const GOOGLE_LOGIN_READY = USE_MOCK;
+
+/**
+ * Masuk atau daftar dengan Google (API_CONTRACT 19.1): `idToken` dari Google
+ * Identity Services diverifikasi server. Akun baru selalu akun publik.
+ */
+export async function googleLogin(idToken: string): Promise<LoginResponse> {
+  const data = USE_MOCK
+    ? await (await mock()).mockGoogleLogin(idToken)
+    : await request<LoginResponse>("/auth/google", { method: "POST", body: { idToken } });
   setToken(data.token);
   return data;
 }

@@ -1,5 +1,10 @@
 # Siap SNBP publik: pratinjau landing
 
+> **Arsip (17 Desember 2026).** Landing ini sudah dihapus. Isinya dilebur ke beranda
+> `orbidu.com` (section preview Rasionalisasi SNBP dan FAQ "Rasionalisasi SNBP"),
+> `docs/SPEK_SISWA.md` bagian 13, tahap 12A. Mode situs `VITE_SITE=snbp` dan konfigurasi
+> `frontend-snbp` juga sudah tidak ada. Gambar di bawah disimpan hanya sebagai catatan.
+
 Tidak ada desain dari tim UI/UX untuk halaman ini. Landing disusun langsung di kode
 (Fase 11B, `docs/SPEK_SISWA.md` bagian 12) dari aset situs publik yang sudah ada
 di `frontend/src/assets/publik/`. File di folder ini **pratinjau hasil kode**, bukan

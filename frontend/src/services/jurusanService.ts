@@ -48,6 +48,15 @@ export async function getJurusanList({ search = "", bidang = null, jenis = "umum
     .sort((a, b) => a.name.localeCompare(b.name, "id"));
 }
 
+/** Jurusan tertentu sesuai urutan slug (preview di beranda). Slug yang tidak dikenal dilewati. */
+export async function getJurusanBySlugs(slugs: readonly string[]): Promise<JurusanSummary[]> {
+  await delay(150);
+  return slugs.flatMap((slug) => {
+    const found = JURUSAN_CATALOG.find((j) => j.slug === slug);
+    return found ? [toSummary(found)] : [];
+  });
+}
+
 /** Jumlah jurusan per bidang untuk satu jenis lembaga (angka di chip filter). */
 export function countByBidang(jenis: JenisLembaga = "umum"): Record<BidangKey, number> {
   const counts = {} as Record<BidangKey, number>;
