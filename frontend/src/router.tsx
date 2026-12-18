@@ -7,7 +7,7 @@ import PublicLayout from "@/layouts/PublicLayout";
 import PageLoader from "@/components/ui/PageLoader";
 // Tidak lazy: halaman error harus tetap bisa tampil walau file halaman lain gagal dimuat.
 import ErrorPage from "@/app/ErrorPage";
-import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireWali } from "@/routes/guards";
+import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireMember, RequireWali } from "@/routes/guards";
 
 const LandingPage = lazy(() => import("@/app/LandingPage"));
 const UntukSekolahPage = lazy(() => import("@/app/UntukSekolahPage"));
@@ -33,6 +33,9 @@ const LaporanPage = lazy(() => import("@/app/LaporanPage"));
 const NotFoundPage = lazy(() => import("@/app/NotFoundPage"));
 const JurusanListPage = lazy(() => import("@/app/JurusanListPage"));
 const JurusanDetailPage = lazy(() => import("@/app/JurusanDetailPage"));
+const ProdiDayaTampungPage = lazy(() => import("@/app/ProdiDayaTampungPage"));
+const KampusListPage = lazy(() => import("@/app/KampusListPage"));
+const KampusDetailPage = lazy(() => import("@/app/KampusDetailPage"));
 
 // Portal Wali Kelas
 const WaliLayout = lazy(() => import("@/layouts/WaliLayout"));
@@ -79,17 +82,41 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // ── Situs publik, wajib login (SPEK bagian 13, 12B) ─────────────────────
+      // Tamu → /daftar, lalu kembali ke sini. Daftar alamatnya di MEMBER_PATHS
+      // (config/navigation.ts); Rasionalisasi, Latihan Soal, dan Akunku
+      // ditambahkan di grup ini bersama halamannya.
       {
-        // Selalu tampil sebagai situs publik (juga untuk siswa yang sudah masuk),
-        // sama seperti beranda; siswa kembali ke portal lewat "Buka Portal" di navbar.
-        path: "/jurusan",
-        element: <PublicLayout />,
+        element: <RequireMember />,
         children: [
           {
-            errorElement: <ErrorPage inLayout />,
+            // Selalu tampil sebagai situs publik (juga untuk siswa yang sudah masuk),
+            // sama seperti beranda; siswa kembali ke portal lewat "Buka Portal" di navbar.
+            path: "/jurusan",
+            element: <PublicLayout />,
             children: [
-              { index: true, element: <JurusanListPage /> },
-              { path: ":slug", element: <JurusanDetailPage /> },
+              {
+                errorElement: <ErrorPage inLayout />,
+                children: [
+                  { index: true, element: <JurusanListPage /> },
+                  { path: "prodi/:kunci", element: <ProdiDayaTampungPage /> },
+                  { path: ":slug", element: <JurusanDetailPage /> },
+                ],
+              },
+            ],
+          },
+          {
+            // Eksplor Kampus (12D): sementara berisi PTN dari data tim.
+            path: "/kampus",
+            element: <PublicLayout />,
+            children: [
+              {
+                errorElement: <ErrorPage inLayout />,
+                children: [
+                  { index: true, element: <KampusListPage /> },
+                  { path: ":slug", element: <KampusDetailPage /> },
+                ],
+              },
             ],
           },
         ],

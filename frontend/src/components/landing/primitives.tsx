@@ -63,10 +63,13 @@ interface PillCommon {
   children: ReactNode;
 }
 
-/** Tombol pil yang berpindah halaman di dalam aplikasi. */
-export function PillLink({ to, variant = "blue", icon = "right", className = "", children }: PillCommon & { to: string }) {
+/**
+ * Tombol pil yang berpindah halaman di dalam aplikasi. `state` diteruskan ke
+ * halaman tujuan (mis. `{ from }` supaya setelah daftar langsung ke fitur yang dipilih).
+ */
+export function PillLink({ to, state, variant = "blue", icon = "right", className = "", children }: PillCommon & { to: string; state?: unknown }) {
   return (
-    <Link to={to} className={pillClasses(variant, className)}>
+    <Link to={to} state={state} className={pillClasses(variant, className)}>
       {children}
       <PillIconEl icon={icon} />
     </Link>

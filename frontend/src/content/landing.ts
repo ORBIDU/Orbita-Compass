@@ -29,6 +29,7 @@ export const NAV = {
     { label: "Beranda", to: ROUTES.landing },
     { label: "Untuk Sekolah", to: ROUTES.untukSekolah },
     { label: "Eksplor Jurusan", to: ROUTES.jurusan },
+    { label: "Eksplor Kampus", to: ROUTES.kampus },
     { label: "Tentang Kami", to: ROUTES.tentangKami },
     { label: "FAQ", to: ROUTES.faq },
   ],
@@ -44,6 +45,8 @@ export const HERO = {
   /** Scroll ke section Masalah. */
   secondaryCta: `Jelajahi ${B}`,
   schoolAlt: "Ilustrasi gedung sekolah dengan logo beberapa kampus",
+  /** Kartu angka di panel angkasa; angkanya dari data kampus (getKampusStats). */
+  stat: { kampus: "Kampus terdata", prodi: "Program studi" },
 };
 
 /**
@@ -210,6 +213,7 @@ export const FOOTER = {
       links: [
         { label: "Cek Peluang SNBP", to: `${ROUTES.landing}#rasionalisasi` },
         { label: "Eksplor Jurusan", to: ROUTES.jurusan },
+        { label: "Eksplor Kampus", to: ROUTES.kampus },
         { label: "Contoh Soal", to: `${ROUTES.landing}#contoh-soal` },
       ],
     },

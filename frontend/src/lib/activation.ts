@@ -2,6 +2,7 @@ import type { MeUser } from "@/types/backend";
 import type { StudentStatus } from "@/types/student";
 import { ROUTES } from "@/config/navigation";
 import { isPublicAccount } from "./account";
+import { isMemberPath } from "./memberGate";
 
 export type ActivationStep = "password" | "profile" | "consent";
 
@@ -28,9 +29,11 @@ export function fromState(state: unknown): string | undefined {
 
 /**
  * Tujuan setelah berhasil masuk (atau selesai aktivasi), sesuai SPEK bagian 3:
- * status "baru" → Analisis Potensi; selain itu → halaman yang tadi dibuka
- * sebelum diminta login, atau /portal.
+ * halaman situs publik yang wajib login (mis. /jurusan) selalu dihormati;
+ * selain itu status "baru" → Analisis Potensi, lainnya → halaman yang tadi
+ * dibuka sebelum diminta login, atau /portal.
  */
 export function portalTarget(studentStatus: StudentStatus | null, from: string | undefined): string {
+  if (isMemberPath(from)) return from!;
   return studentStatus === "baru" ? ROUTES.analisisPotensi : (from ?? ROUTES.portal);
 }

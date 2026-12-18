@@ -9,7 +9,7 @@ import { CONTAINER, pillClasses } from "./primitives";
 import { useLandingNav } from "./useLandingNav";
 
 // Di 1024–1279px menu dipadatkan supaya lima item tetap satu baris.
-const ITEM = "flex items-center whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors xl:px-5 xl:text-[15px]";
+const ITEM = "flex items-center whitespace-nowrap rounded-full px-2.5 py-2 text-sm transition-colors xl:px-5 xl:text-[15px]";
 const ITEM_ACTIVE = "bg-white font-semibold text-orbit-1 shadow-card ring-1 ring-rim-soft";
 const ITEM_IDLE = "font-medium text-prose hover:text-space-2";
 
@@ -49,7 +49,7 @@ export default function PublicHeader() {
 
   const accountLinks = (mobile: boolean) =>
     loggedIn ? (
-      <Link to={portalTo} className={pillClasses("blue", mobile ? "h-12 w-full" : "h-11 px-5 text-[15px]")}>
+      <Link to={portalTo} className={pillClasses("blue", mobile ? "h-12 w-full" : "h-11 whitespace-nowrap px-4 text-sm xl:px-5 xl:text-[15px]")}>
         {HEADER.bukaPortal}
       </Link>
     ) : (
@@ -64,7 +64,7 @@ export default function PublicHeader() {
         >
           {HEADER.masuk}
         </Link>
-        <Link to={ROUTES.daftar} className={pillClasses("sun", mobile ? "h-12 w-full" : "h-11 px-5 text-[15px]")}>
+        <Link to={ROUTES.daftar} className={pillClasses("sun", mobile ? "h-12 w-full" : "h-11 whitespace-nowrap px-4 text-sm xl:px-5 xl:text-[15px]")}>
           {HEADER.daftar}
         </Link>
       </>

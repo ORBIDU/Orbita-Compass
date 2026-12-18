@@ -367,9 +367,33 @@ Sambil menunggu instrumen dari tim, ORBIDU dikenalkan ke umum sebelum dijual ke 
     - Preview Berita dan Kampus ditambahkan di 12C dan 12D, bersama halamannya.
     - Navbar setelah login (menu akun Akunku/Keluar) dan menu bawah HP gaya publik dikerjakan di 12F, karena halaman tujuannya baru ada di sana. Sampai itu, pengguna yang sudah masuk tetap melihat "Buka Portal".
     - Menu navbar ditambah per tahap setelah halamannya ada.
-- [ ] 12B — Gerbang login untuk Jurusan, Kampus, Rasionalisasi, Latihan Soal, Akunku, lalu kembali ke halaman asal. Jawaban FAQ "Bisakah aku melihat daftar jurusan tanpa akun?" ikut diubah.
+- [x] 12B — Gerbang login halaman situs publik.
+  - Guard `RequireMember` (`routes/guards.tsx`) dan grup route-nya di `router.tsx`. Daftar alamatnya `MEMBER_PATHS` (`config/navigation.ts`), nama fiturnya `AUTH_GATE.features` (`content/auth.ts`), pembantunya `lib/memberGate.ts`. Sekarang berisi Eksplor Jurusan (`/jurusan/*`) dan Eksplor Kampus (`/kampus/*`). Rasionalisasi, Latihan Soal, dan Akunku ditambahkan ke grup yang sama bersama halamannya (12D–12F).
+  - Tamu diarahkan ke **Daftar** (bukan Masuk) karena kebanyakan pengunjung belum punya akun. Di halaman Daftar dan Masuk muncul catatan "Eksplor Jurusan khusus untuk pengguna terdaftar...". Tautan Daftar ↔ Masuk membawa alamat asal.
+  - Setelah daftar, masuk, atau aktivasi, pengguna kembali ke halaman asal. Berlaku untuk semua peran: siswa sekolah berstatus "baru", guru, dan admin juga dibawa ke halaman wajib login yang tadi dibuka (`portalTarget`, `GuestOnly`).
+  - Tombol "Daftar dan cek peluangmu" di beranda membawa `from` ke Rasionalisasi SNBP, jadi setelah daftar langsung ke sana.
+  - Eksplor Jurusan:
+    - Bagian khusus tamu dihapus (kartu Berlangganan WhatsApp, `ACCOUNT_ACCESS`).
+    - Akun daftar mandiri diajak ke Rasionalisasi SNBP, bukan Compass. Ajakan di hero dan kartu "Cocok nggak sih buatku?" ikut menyesuaikan.
+    - Guru dan admin tidak diberi kartu itu.
+  - FAQ "Bisakah aku melihat daftar jurusan tanpa akun?" diubah. Tombol langkah persetujuan aktivasi menjadi "Setuju dan lanjut", karena tujuannya tidak selalu portal.
 - [ ] 12C — Berita & Info: `/berita`, `/berita/:slug`, 3–5 artikel awal, preview berita terbaru di beranda, menu Berita.
 - [ ] 12D — Eksplor Kampus (baru): spreadsheet tim jadi JSON (dirapikan), daftar dan detail per jenis kampus, Jurusan terhubung ke Kampus, preview 6 kampus di beranda, menu Kampus.
+  - **Sudah (PTN):**
+    - Data: `frontend/scripts/import-kampus.mjs` mengambil sheet PTN, Prodi PTN Akademik, Vokasi, dan PTKIN, merapikan nama (huruf besar/kecil, singkatan, salah ketik), lalu menulis `src/data/kampus/ptn.json` dan `prodi.json` (146 PTN, 5.147 prodi, 189.109 kursi SNBP 2026). JSON dimuat terpisah, hanya di halaman yang memakainya. Jalankan ulang dengan `node scripts/import-kampus.mjs` kalau spreadsheet berubah.
+    - Eksplor Jurusan dirombak dengan acuan analitica.id/tools/daya-tampung. Hero baru dengan tab "Lewat Jurusan / Lewat Kampus", angka ringkasan yang naik, maskot, dan ilustrasi desain tetap dipakai. Chip bidang diganti kotak ikon. Kartu jurusan menampilkan "Dibuka di N PTN · X kursi". Section baru "Cari lewat program studi" berisi 1.127 kelompok prodi.
+    - Daya tampung per prodi `/jurusan/prodi/:kunci`: kampus mana saja yang membuka prodi itu, kursinya, dan filter provinsi.
+    - Eksplor Kampus `/kampus` (cari, jenis PTN, provinsi) dan detail `/kampus/:slug` (semua prodi dengan jenjang, daya tampung, dan tanda portofolio). Wajib login, menu "Eksplor Kampus" di navbar dan footer.
+    - Detail jurusan: daftar kampus diganti tabel daya tampung asli (hanya jenjang yang sama dengan jurusannya).
+    - Data yang tidak ada (SNBT, peminat, keketatan) tidak ditampilkan. Kebutuhan endpoint di API_CONTRACT 20.2, 20.3, dan 20.3a.
+  - **Sudah (PTS, Kedinasan, Luar Negeri), putaran masukan kedua:**
+    - Data: skrip import juga mengambil sheet PTS, Prodi PTS, SEKDIN, PTLN ASIA, Prodi PTLN ASIA, dan PTLN, lalu menulis `src/data/kampus/lainnya.json` (125 PTS, 28 kedinasan, 375 luar negeri) dan `prodi-lainnya.json` (4.940 prodi). Bidang dan negara diterjemahkan ke Bahasa Indonesia. Kuota kedinasan tidak dipakai karena isinya tidak konsisten.
+    - `/kampus`: 7 kotak jenis (Semua, 3 jenis PTN, PTS, Kedinasan, Luar Negeri) dengan jumlah dan contoh logo; filter lokasi berganti negara untuk Luar Negeri; luar negeri diurutkan menurut peringkat dunia.
+    - Detail kampus menyesuaikan jenis: kedinasan dengan instansi dan prospek karier, luar negeri dengan peringkat, negara, dan bidang tiap prodi (nama asli di bawah nama terjemahan).
+    - Hero Eksplor dirombak: langit malam berbintang (`bg-eksplor-malam`) dengan ilustrasi desain versi malam (`HeroArt malam`: bulan menggantikan matahari, tanpa awan), bulan di pojok kanan atas, maskot di tengah cincin orbit (kiri atas, layar lebar), meteor, dan siswa setengah badan tampak belakang yang menunjuk ke langit di kiri bawah (gambar buatan Gemini, `assets/publik/jurusan/jurusan-penjelajah.webp`, disembunyikan di HP). Halaman detail kampus/prodi memakai langit malam yang sama dengan bulan di belakang pohon kanan. Batang pohon ilustrasi dibuat meruncing. Baris jenis kampus punya tombol panah geser untuk layar berkursor (`ScrollRow`). Isi rata tengah: judul, tombol "Telusuri Jurusan / Telusuri Kampus", angka ringkasan (kampus, prodi, negara), lalu ajakan SNBP/Compass. Kolom cari pindah ke bawah judul section daftar (`EksplorSearch`).
+    - Logo 228 kampus dari Wikipedia di `src/assets/kampus-logo/` (sumber di `SUMBER.md`); kampus lain memakai inisial.
+    - Profil prodi `/jurusan/prodi/:kunci`: tentang, yang dipelajari, prospek kerja, mapel pendukung, cocok untuk siapa, jalur masuk. Isi dari katalog jurusan kalau ada, kalau tidak dari gambaran umum per rumpun (`src/data/prodiProfil.ts`, ditandai "gambaran umum"). Foto jurusan dari Wikimedia Commons di `src/assets/jurusan-foto/`.
+  - **Belum:** preview 6 kampus di beranda.
 - [ ] 12E — Latihan Soal `/latihan-soal` sesuai `docs/design/publik/`, riwayat tersimpan, menu Latihan Soal. Tombol contoh soal di beranda untuk akun daftar mandiri diarahkan ke sini (sekarang hanya catatan "segera hadir").
 - [ ] 12F — Rasionalisasi SNBP dan Akunku dengan layout publik, pilihan kampus/prodi dari data tim, navbar setelah login (menu akun), dan menu bawah HP gaya publik.
 - [ ] 12G — Sambungkan backend (API_CONTRACT bagian 19–20) begitu siap dari Naufal.

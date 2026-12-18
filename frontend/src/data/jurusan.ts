@@ -1,4 +1,5 @@
 import type { BidangKey, Career, JalurKey, JurusanDetail } from "@/types/jurusan";
+import { FOTO_JURUSAN } from "./jurusanFoto";
 
 // Sementara, dipakai juga di mode backend sampai endpoint katalog jurusan (API_CONTRACT 6.1–6.2) ada.
 //
@@ -29,7 +30,7 @@ const RUMPUN_DEFAULT: Record<BidangKey, string> = {
 function jurusan(input: Input): JurusanDetail {
   const kedinasan = input.bidang === "kedinasan";
   return {
-    imageUrl: null,
+    imageUrl: FOTO_JURUSAN[input.slug] ?? null,
     degree: kedinasan ? "D4" : "S1",
     rumpun: RUMPUN_DEFAULT[input.bidang],
     jalur: kedinasan ? ["Kedinasan"] : PTN_JALUR,

@@ -1056,6 +1056,38 @@ GET /ptn/universities/:id
 | 404 { "error": "Kampus tidak ditemukan", "code": "UNIVERSITY_NOT_FOUND" }
 ```
 
+### 20.3a Daya tampung per prodi dan ringkasan 🔴
+Dipakai Eksplor Jurusan ("Cari lewat program studi", halaman `/jurusan/prodi/:kunci`, dan daftar kampus di detail jurusan). Sementara dihitung di browser dari JSON `frontend/src/data/kampus/` oleh `services/kampusService.ts`.
+```
+GET /ptn/stats
+→ { "universities": 146, "majors": 5147, "capacitySnbp": 189109, "snbpYear": 2026 }
+
+GET /ptn/major-groups?q=&level=S1&page=1&limit=24
+→ { "items": [ { "key": "informatika-s1", "name": "Informatika", "level": "S1",
+                 "universityCount": 26, "capacitySnbp": 1127 } ],
+    "total": 1127, "page": 1, "limit": 24 }
+
+GET /ptn/major-groups/:key?province=
+→ { "key": "informatika-s1", "name": "Informatika", "level": "S1",
+    "items": [ { "majorId": "U1001", "majorName": "Informatika", "capacitySnbp": 105, "portfolio": false,
+                 "university": { "id": "U5", "name": "UPN \"Veteran\" Jawa Timur", "type": "PTN_AKADEMIK", "province": "Jawa Timur" } } ] }
+| 404 { "error": "Prodi tidak ditemukan", "code": "MAJOR_GROUP_NOT_FOUND" }
+```
+- **Kelompok prodi** = nama prodi tanpa keterangan kampus/lokasi (isi kurung, awalan dan akhiran "PSDKU", "Kampus …", "Kab. …", "Kota …") ditambah jenjang. `key` adalah slug-nya, mis. `informatika-s1`. Aturan lengkapnya di `namaDasar()` pada `kampusService.ts`; backend sebaiknya menyimpan nama dasar ini sebagai kolom supaya hasilnya sama.
+- `items` diurutkan dari daya tampung terbesar. Satu kampus bisa muncul lebih dari sekali kalau membuka prodi yang sama di beberapa lokasi.
+- Hubungan jurusan katalog → nama prodi kampus (mis. "Informatika" mencakup "Teknik Informatika" dan "Ilmu Komputer") sementara ada di `frontend/src/data/kampus/jurusanProdi.ts`. Kalau katalog jurusan pindah ke backend, daftar ini ikut pindah.
+
+### 20.3b Profil prodi, logo kampus, foto jurusan 🔴
+Sementara: profil prodi diambil dari katalog jurusan atau gambaran umum per rumpun (`frontend/src/data/prodiProfil.ts`), logo dan foto disimpan sebagai aset frontend.
+```
+GET /ptn/major-groups/:key/profile
+→ { "key": "agribisnis-s1", "cluster": "Pertanian", "about": "…", "topics": ["…"],
+    "careers": ["…"], "supportingSubjects": ["…"], "suitableFor": ["…"],
+    "photo": { "url": "…", "credit": "Nama pembuat, CC BY-SA 4.0", "source": "https://commons.wikimedia.org/…" } }
+```
+- Respons kampus (20.2, 20.3) perlu field `logoUrl` (boleh null) dan, untuk kampus selain PTN, `country`, `worldRank`, `agency` (instansi pembina kedinasan).
+- Foto berlisensi CC wajib menampilkan nama pembuat dan lisensinya, jadi `credit` dan `source` ikut dikirim.
+
 ### 20.4 Riwayat latihan 🔴
 ```
 GET /practice/history?category=snbt&page=1

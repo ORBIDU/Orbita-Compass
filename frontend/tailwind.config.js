@@ -154,6 +154,8 @@ export default {
         "sekolah-hero": "linear-gradient(90deg, #121C37 31.6%, #33509D 100%)",
         // Hero Eksplor Jurusan: langit pagi (docs/design/publik/EksplorJurusan-Desktop.jpg)
         "jurusan-langit": "linear-gradient(180deg, #6DCAFF 0%, #FFFFFF 60.6%, #FFEEC3 100%)",
+        // Langit malam hero Eksplor: angkasa navy di atas, biru tua, lalu biru terang bulan di cakrawala.
+        "eksplor-malam": "linear-gradient(180deg, #0B1530 0%, #15234D 28%, #1B3F8F 58%, #2E6CC9 82%, #5B9BE6 100%)",
         // Kartu kaca di section "Apa yang Didapat Sekolah?"
         "kaca-navy": "linear-gradient(150deg, rgba(137,149,182,0.28), rgba(24,46,106,0.15) 40%, rgba(18,31,65,0.3))",
         // Garis linimasa "Cara kerjanya": kuning ke biru
@@ -237,6 +239,8 @@ export default {
         "ob-turun": { from: { transform: "translateY(-160px)", opacity: "0" }, to: { transform: "translateY(0)", opacity: "1" } },
         "ob-naik-pergi": { from: { transform: "translateY(0)", opacity: "1" }, to: { transform: "translateY(-160px)", opacity: "0" } },
         "ob-pop": { from: { transform: "scale(0)", opacity: "0" }, "70%": { transform: "scale(1.15)", opacity: "1" }, to: { transform: "scale(1)", opacity: "1" } },
+        // Burung dan satelit melintasi langit hero Eksplor (components/eksplor/SkyLife.tsx).
+        "ob-ayun": { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-14px)" } },
       },
       animation: {
         "ob-float": "ob-float 6s ease-in-out infinite",
@@ -264,6 +268,7 @@ export default {
         "ob-turun": "ob-turun 0.8s cubic-bezier(.22,.8,.3,1) both",
         "ob-naik-pergi": "ob-naik-pergi 0.7s ease-in both",
         "ob-pop": "ob-pop 0.45s cubic-bezier(.22,.8,.3,1) both",
+        "ob-ayun": "ob-ayun 7s ease-in-out infinite",
       },
     },
   },

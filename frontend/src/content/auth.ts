@@ -23,6 +23,18 @@ export const AUTH_MASUK = {
   registerCta: "Daftar gratis",
 };
 
+/**
+ * Catatan di halaman Daftar/Masuk saat tamu membuka halaman yang wajib login
+ * (config/navigation.ts MEMBER_PATHS). Kunci `features` = awalan alamat halaman.
+ */
+export const AUTH_GATE = {
+  note: (fitur: string) => `${fitur} khusus untuk pengguna terdaftar. Daftar gratis atau masuk dulu, nanti kamu langsung dibawa ke sana.`,
+  features: {
+    "/jurusan": "Eksplor Jurusan",
+    "/kampus": "Eksplor Kampus",
+  } as Record<string, string>,
+};
+
 /** Tombol masuk/daftar dengan Google (API_CONTRACT 19.1). */
 export const AUTH_GOOGLE = {
   button: "Lanjut dengan Google",
@@ -114,7 +126,7 @@ export const AKTIVASI = {
   },
   consent: {
     title: "Satu langkah lagi",
-    subtitle: "Baca dan centang dua persetujuan ini sebelum mulai memakai portal.",
+    subtitle: `Baca dan centang dua persetujuan ini sebelum mulai memakai ${BRAND.name}.`,
     parent: `Orang tua/wali sudah mengetahui dan menyetujui aku memakai ${BRAND.name}.`,
     terms: {
       before: "Aku setuju dengan ",
@@ -123,7 +135,7 @@ export const AKTIVASI = {
       privacy: "Kebijakan Privasi",
       after: ` ${BRAND.name}.`,
     },
-    submit: "Masuk ke portal",
+    submit: "Setuju dan lanjut",
     submitting: "Menyimpan...",
   },
   errors: {

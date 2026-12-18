@@ -60,7 +60,7 @@ export const FAQ_LIST = {
       items: [
         { q: `Apakah ${B} menentukan satu jurusan terbaik untuk saya?`, a: `Tidak. ${BRAND.compassName} membantu menemukan beberapa pilihan yang sesuai dengan profilmu untuk kemudian kamu eksplorasi dan pertimbangkan.` },
         { q: "Pilihan pendidikan apa saja yang bisa dieksplorasi?", a: "Berbagai program studi dan jalur pendidikan, seperti PTN, PTS, Kedinasan, dan PTLN, sesuai dengan pilihan dan kebutuhanmu." },
-        { q: "Bisakah aku melihat daftar jurusan tanpa akun?", a: `Bisa. Halaman Eksplor Jurusan terbuka untuk siapa saja. Rekomendasi pribadi dari ${BRAND.compassName} baru bisa dipakai setelah kamu masuk dengan akun ${B}.` },
+        { q: "Bisakah aku melihat daftar jurusan tanpa akun?", a: `Di beranda kamu bisa melihat beberapa contoh jurusan tanpa akun. Untuk membuka semua jurusan beserta detailnya, daftar gratis atau masuk dulu, ya. Setelah itu kamu langsung dibawa ke halaman jurusan yang tadi ingin kamu buka.` },
       ],
     },
     {

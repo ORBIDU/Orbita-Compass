@@ -1,17 +1,10 @@
 import { KAMPUS_STRIP } from "@/content/landing";
 import { usePauseOffscreen } from "@/lib/usePauseOffscreen";
+import { LOGOS } from "@/lib/kampusLogo";
 
 type Campus = (typeof KAMPUS_STRIP.ptn)[number];
 
-// Logo kampus diambil otomatis dari assets/publik/kampus/<slug>.svg|png|webp.
 // Kampus yang belum punya file logo tampil sebagai singkatan namanya.
-const LOGO_FILES = import.meta.glob<string>("../../../assets/publik/kampus/*.{svg,png,webp}", {
-  eager: true,
-  import: "default",
-});
-const LOGOS: Record<string, string> = Object.fromEntries(
-  Object.entries(LOGO_FILES).map(([path, url]) => [path.split("/").pop()!.replace(/\.\w+$/, ""), url]),
-);
 
 function CampusCard({ campus }: { campus: Campus }) {
   const logo = LOGOS[campus.slug];

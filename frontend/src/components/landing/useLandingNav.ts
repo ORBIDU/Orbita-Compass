@@ -45,6 +45,8 @@ export function useLandingNav() {
     scrollTo,
     /** Preview Rasionalisasi SNBP: tamu daftar dulu, siswa ke Siap SNBP, guru/admin ke portalnya. */
     snbpTo: !loggedIn ? ROUTES.daftar : user?.role === "STUDENT" ? ROUTES.persiapanSnbp : portalTo,
+    /** Tamu: setelah daftar/masuk langsung dibawa ke Rasionalisasi SNBP. */
+    snbpState: !loggedIn ? { from: ROUTES.persiapanSnbp } : undefined,
     /**
      * Preview Latihan Soal: tamu daftar dulu, akun sekolah ke latihan SNBT.
      * null → akun daftar mandiri (halaman Latihan Soal menyusul di 12E).

@@ -25,6 +25,11 @@ export const ROUTES = {
   tentangKami: "/tentang-kami",
   faq: "/faq",
   jurusanDetail: (id: string) => `/jurusan/${id}`,
+  /** Daya tampung satu kelompok prodi di semua PTN, mis. /jurusan/prodi/informatika-s1. */
+  prodiDayaTampung: (kunci: string) => `/jurusan/prodi/${kunci}`,
+  /** Eksplor Kampus (SPEK bagian 13, 12D). */
+  kampus: "/kampus",
+  kampusDetail: (slug: string) => `/kampus/${slug}`,
   masuk: "/masuk",
   /** Daftar mandiri (POST /auth/signup). Akun ini menjadi akun publik (SPEK bagian 12–13). */
   daftar: "/daftar",
@@ -139,3 +144,11 @@ export const PUBLIC_NAV: NavItem[] = [
 
 /** Halaman portal yang boleh dibuka akun publik. */
 export const PUBLIC_PORTAL_PATHS: string[] = PUBLIC_NAV.map((item) => item.to);
+
+/**
+ * Halaman situs publik yang wajib login (SPEK bagian 13, tahap 12B). Tamu
+ * diarahkan ke Daftar, lalu kembali ke sini setelah daftar atau masuk.
+ * Kampus, Rasionalisasi, Latihan Soal, dan Akunku ditambahkan di sini
+ * bersama halamannya (12D–12F). Nama fiturnya ada di content/auth.ts (AUTH_GATE).
+ */
+export const MEMBER_PATHS: string[] = [ROUTES.jurusan, ROUTES.kampus];

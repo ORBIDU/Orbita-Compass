@@ -18,7 +18,7 @@ const FACTOR_ICON: Record<RasionalisasiFactorIcon, LucideIcon> = {
  * hasilnya sama dengan halaman Siap SNBP (ChoiceResultCard).
  */
 export default function RasionalisasiPreviewSection() {
-  const { loggedIn, snbpTo } = useLandingNav();
+  const { loggedIn, snbpTo, snbpState } = useLandingNav();
 
   return (
     <section id="rasionalisasi" className={`scroll-mt-16 bg-compass-soft lg:scroll-mt-20 ${SECTION_Y}`}>
@@ -44,7 +44,7 @@ export default function RasionalisasiPreviewSection() {
               })}
             </ul>
           </div>
-          <PillLink to={snbpTo} variant="sun" className="h-12 w-full sm:w-auto sm:self-start lg:h-[52px]">
+          <PillLink to={snbpTo} state={snbpState} variant="sun" className="h-12 w-full sm:w-auto sm:self-start lg:h-[52px]">
             {loggedIn ? T.ctaLoggedIn : T.ctaGuest}
           </PillLink>
         </div>
