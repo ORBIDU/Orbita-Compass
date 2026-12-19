@@ -2,6 +2,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, UserRound } from "lucide-react";
 import { TENTANG_TIM, type TeamMember } from "@/content/tentangKami";
 import { Badge, CONTAINER } from "@/components/landing/primitives";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 /** Foto anggota; kalau belum ada, avatar bawaan. */
 function Avatar({ member, big }: { member: TeamMember; big: boolean }) {
@@ -57,7 +58,8 @@ export default function TentangTim() {
     "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-space-2 shadow-card ring-1 ring-rim-faint transition hover:text-orbit-1 lg:h-14 lg:w-14";
 
   return (
-    <section className="relative overflow-hidden bg-surface-blue/60 py-16 lg:py-24">
+    <section className="relative isolate overflow-hidden bg-surface-blue/60 py-16 lg:py-24">
+      <DoodleLatar />
       <div className={`${CONTAINER} flex flex-col items-center xl:max-w-[1200px]`}>
         <Badge>{T.badge}</Badge>
         <h2 className="mt-3 text-[26px] font-bold text-space-2 lg:text-[38px]">{T.title}</h2>

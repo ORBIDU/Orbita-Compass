@@ -1,5 +1,5 @@
 /**
- * Gaya satu item menu desktop (docs/design/portal/PortalHeader.dc.html):
+ * Gaya satu item menu desktop di header staf (docs/design/portal/PortalHeader.dc.html):
  * setinggi header, menu aktif ditandai garis bawah biru.
  */
 export function navItemClasses(active: boolean): string {

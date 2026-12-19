@@ -6,6 +6,7 @@ import { getJurusanBySlugs } from "@/services/jurusanService";
 import JurusanCard from "@/components/jurusan/JurusanCard";
 import Reveal from "../motion/Reveal";
 import { CONTAINER, PillLink, SectionHead } from "../primitives";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const GRID = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6";
 
@@ -25,7 +26,8 @@ export default function JurusanPreviewSection() {
   }, []);
 
   return (
-    <section id="jurusan" className="scroll-mt-16 bg-white pb-8 pt-[72px] lg:scroll-mt-20 lg:pb-10 lg:pt-[120px]">
+    <section id="jurusan" className="relative isolate scroll-mt-16 bg-white pb-8 pt-[72px] lg:scroll-mt-20 lg:pb-10 lg:pt-[120px]">
+      <DoodleLatar />
       <div className={`${CONTAINER} flex flex-col gap-10 lg:gap-14`}>
         <SectionHead kicker={T.kicker} title={T.title} subtitle={T.subtitle} />
 

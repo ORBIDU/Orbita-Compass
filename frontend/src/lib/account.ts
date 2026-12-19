@@ -1,4 +1,4 @@
-import { PUBLIC_PORTAL_PATHS } from "@/config/navigation";
+import { PUBLIC_PORTAL_PATHS, PUBLIC_PORTAL_PREFIXES } from "@/config/navigation";
 import type { MeUser } from "@/types/backend";
 
 /**
@@ -13,7 +13,7 @@ export function isPublicAccount(user: Pick<MeUser, "accountType"> | null | undef
 /** Halaman portal yang boleh dibuka akun publik (garis miring di akhir diabaikan). */
 export function isPublicPortalPath(pathname: string): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return PUBLIC_PORTAL_PATHS.includes(path);
+  return PUBLIC_PORTAL_PATHS.includes(path) || PUBLIC_PORTAL_PREFIXES.some((prefix) => path.startsWith(prefix));
 }
 
 /**

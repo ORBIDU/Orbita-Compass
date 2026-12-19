@@ -205,6 +205,11 @@ export default {
       keyframes: {
         // Animasi landing dan auth (mati otomatis lewat motion-safe / prefers-reduced-motion)
         "ob-float": { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-12px)" } },
+        // Doodle latar: naik-turun pelan dan bergoyang kiri-kanan.
+        "ob-ayun": { "0%, 100%": { transform: "translateY(0) rotate(0deg)" }, "50%": { transform: "translateY(-10px) rotate(4deg)" } },
+        "ob-goyang": { "0%, 100%": { transform: "rotate(-10deg)" }, "50%": { transform: "rotate(10deg)" } },
+        // Titik-titik jalur roadmap mengalir pelan ke bawah.
+        "ob-jalur": { to: { strokeDashoffset: "-28" } },
         "ob-blink": { "0%, 92%, 100%": { transform: "scaleY(1)" }, "94%": { transform: "scaleY(0.08)" }, "96%": { transform: "scaleY(1)" } },
         "ob-flow": { to: { strokeDashoffset: "-480" } },
         "ob-twinkle": { "0%, 100%": { opacity: "0.3", transform: "scale(0.7)" }, "50%": { opacity: "1", transform: "scale(1.15)" } },
@@ -229,6 +234,12 @@ export default {
         "ob-kilau": { from: { opacity: "0.65" }, to: { opacity: "1" } },
         "ob-denyut": { from: { transform: "scale(0.94)", opacity: "0.75" }, to: { transform: "scale(1.06)", opacity: "1" } },
         "ob-muncul": { from: { transform: "translateY(24px)", opacity: "0" }, to: { transform: "translateY(0)", opacity: "1" } },
+        // Ubin ikon hero Latihan Soal keluar dari tengah planet (--dx/--dy diisi LatihanHero).
+        "ob-keluar": {
+          "0%": { transform: "translate(var(--dx, 0px), var(--dy, 0px)) scale(0.15)", opacity: "0" },
+          "25%": { opacity: "1" },
+          "100%": { transform: "translate(0, 0) scale(1)", opacity: "1" },
+        },
         // Planet mengitari orbit (ajakan penutup beranda)
         "ob-orbit": { to: { transform: "rotate(360deg)" } },
         // Carousel logo kampus: isi digandakan, jadi geser 50% terlihat tanpa sambungan
@@ -244,6 +255,10 @@ export default {
       },
       animation: {
         "ob-float": "ob-float 6s ease-in-out infinite",
+        "ob-ayun": "ob-ayun 7s ease-in-out infinite",
+        "ob-goyang": "ob-goyang 5s ease-in-out infinite",
+        "ob-putar-pelan": "ob-orbit 28s linear infinite",
+        "ob-jalur": "ob-jalur 1.6s linear infinite",
         "ob-blink": "ob-blink 5.5s infinite",
         "ob-flow": "ob-flow 18s linear infinite",
         "ob-twinkle": "ob-twinkle 4.2s ease-in-out infinite",
@@ -257,6 +272,7 @@ export default {
         "ob-kilau": "ob-kilau 5s ease-in-out infinite alternate",
         "ob-denyut": "ob-denyut 4s ease-in-out infinite alternate",
         "ob-muncul": "ob-muncul 0.7s cubic-bezier(.22,.8,.3,1) both",
+        "ob-keluar": "ob-keluar 1s cubic-bezier(.2,1.1,.35,1) both",
         "ob-orbit": "ob-orbit 36s linear infinite",
         "ob-orbit-balik": "ob-orbit 60s linear infinite reverse",
         "ob-marquee": "ob-marquee 30s linear infinite",

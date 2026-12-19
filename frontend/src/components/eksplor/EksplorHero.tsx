@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { ArrowRight, BookOpen, Globe2, GraduationCap, Landmark, Sparkles, type LucideIcon } from "lucide-react";
+import { BookOpen, Globe2, GraduationCap, Landmark, Sparkles, type LucideIcon } from "lucide-react";
 import type { KampusStats } from "@/types/kampus";
 import { EKSPLOR_HERO, angka } from "@/content/kampus";
 import { JURUSAN_LIST } from "@/content/jurusan";
@@ -9,9 +9,8 @@ import { isPublicAccount } from "@/lib/account";
 import { usePauseOffscreen } from "@/lib/usePauseOffscreen";
 import { useCountUp } from "@/lib/useCountUp";
 import { Meteors } from "@/components/landing/motion/Sky";
-import MascotFigure from "@/components/mascot/MascotFigure";
 import HeroArt, { Moon } from "./HeroArt";
-import SkyLife, { OrbitSystem } from "./SkyLife";
+import SkyLife from "./SkyLife";
 import penjelajah from "@/assets/publik/jurusan/jurusan-penjelajah.webp";
 
 export type EksplorMode = "jurusan" | "kampus";
@@ -65,8 +64,8 @@ function Stat({ icon: Icon, value, label }: { icon: LucideIcon; value: number | 
 
 /**
  * Hero Eksplor Jurusan dan Eksplor Kampus: langit malam berbintang dengan bulan,
- * ilustrasi bukit dan pohon dari desain (HeroArt versi malam), maskot di tengah
- * orbit, dan anak yang memandang bulan di pojok kiri bawah.
+ * ilustrasi bukit dan pohon dari desain (HeroArt versi malam), dan anak yang
+ * menunjuk bulan di pojok kiri bawah.
  * Isi rata tengah: judul, pilihan Telusuri Jurusan/Kampus, angka ringkas, lalu
  * ajakan SNBP/Compass. Kolom cari ada di section daftar di bawah hero.
  */
@@ -115,17 +114,6 @@ export default function EksplorHero({ mode, stats }: EksplorHeroProps) {
       {/* Kabut navy tipis di tengah supaya teks putih tetap terbaca di atas awan dan pohon. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_38%,rgba(16,26,51,0.45),transparent_75%)]" />
 
-      {/* Maskot di tengah cincin orbit, dikelilingi bulan kecil dan satelit (layar lebar). */}
-      <div aria-hidden="true" className="pointer-events-none absolute left-[3%] top-10 hidden h-[150px] w-[320px] xl:block">
-        <OrbitSystem planet={false} className="inset-0 h-full w-full" />
-        <svg viewBox="130 120 380 250" className="absolute left-1/2 top-1/2 h-[92px] w-[140px] -translate-x-1/2 -translate-y-1/2 overflow-visible motion-safe:animate-ob-float">
-          <MascotFigure ring="solid" animated={false} mouth="lebar" />
-        </svg>
-        <span className="absolute -top-3 left-4 whitespace-nowrap rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-xs font-semibold text-space-2 shadow-card">
-          {EKSPLOR_HERO.bubble[mode]}
-        </span>
-      </div>
-
       <div className="relative mx-auto flex w-full max-w-[1280px] flex-col items-center px-5 pb-[120px] pt-12 text-center sm:px-8 sm:pb-[150px] sm:pt-14 lg:px-12 lg:pb-[170px] lg:pt-16">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold text-white/90 backdrop-blur-sm motion-safe:animate-ob-muncul">
           <Sparkles size={13} aria-hidden="true" className="text-sun-2" />
@@ -154,7 +142,6 @@ export default function EksplorHero({ mode, stats }: EksplorHeroProps) {
           <span className="min-w-0 flex-1 leading-snug">{ajakan.text}</span>
           <span className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-sun px-4 text-[13px] font-bold text-white sm:h-9">
             {ajakan.cta}
-            <ArrowRight size={15} aria-hidden="true" className="transition group-hover:translate-x-0.5" />
           </span>
         </Link>
       </div>

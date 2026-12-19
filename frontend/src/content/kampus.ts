@@ -31,8 +31,7 @@ export const EKSPLOR_HERO = {
   clearSearch: "Hapus pencarian",
   /** Label kecil di atas judul hero. */
   eyebrow: "Peta jurusan dan kampus impianmu",
-  /** Ucapan maskot di samping angka. */
-  bubble: { jurusan: "Yuk, cari jurusan impianmu!", kampus: "Kampus mana incaranmu?" },
+  /** Angka ringkas di hero. */
   stats: {
     kampus: "Kampus terdata",
     prodi: "Program studi",

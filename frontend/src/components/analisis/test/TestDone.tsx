@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CircleCheck } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { BIDANG } from "@/config/bidang";
 import { TEST_DONE } from "@/content/analisis";
@@ -52,7 +52,6 @@ export default function TestDone({ doc, summary, latestBidang }: TestDoneProps) 
             className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-orbit-1 px-5 text-[15px] font-semibold text-white hover:brightness-95"
           >
             {TEST_DONE.toCompass}
-            <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
           </Link>
           {summary.answers && (
             <button

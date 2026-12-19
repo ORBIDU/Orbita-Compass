@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  ArrowRight,
   BarChart3,
   Briefcase,
   ChevronRight,
@@ -117,7 +116,6 @@ function FitCta({ jurusan, fit }: { jurusan: JurusanDetail; fit: FitLabel | unde
       <p className="text-[15px] leading-[1.65] text-night-sub">{body}</p>
       <Link to={to} className={buttonClass}>
         {label}
-        <ArrowRight size={18} strokeWidth={2.2} aria-hidden="true" />
       </Link>
     </div>
   );

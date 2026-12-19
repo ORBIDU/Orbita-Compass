@@ -3,6 +3,7 @@ import { AtSign, Mail, MapPin, MessageCircle, type LucideIcon } from "lucide-rea
 import { FAQ_KONTAK, faqWhatsappMessage, type KontakIcon } from "@/content/faq";
 import { whatsappTextLink } from "@/config/brand";
 import { Badge, pillClasses } from "@/components/landing/primitives";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const ICONS: Record<KontakIcon, { Icon: LucideIcon; tone: string }> = {
   mail: { Icon: Mail, tone: "bg-surface-blue text-orbit-1" },
@@ -34,7 +35,8 @@ export default function FaqKontak() {
   }
 
   return (
-    <section id="kontak" className="scroll-mt-20 bg-masalah-glow">
+    <section id="kontak" className="relative isolate scroll-mt-20 bg-masalah-glow">
+      <DoodleLatar />
       <div className="mx-auto w-full max-w-[1200px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
         <Badge>{K.badge}</Badge>
         <h2 className="mt-3 max-w-[640px] text-balance text-[28px] font-bold leading-[1.2] tracking-[-0.5px] text-space-2 lg:text-[40px]">{K.title}</h2>

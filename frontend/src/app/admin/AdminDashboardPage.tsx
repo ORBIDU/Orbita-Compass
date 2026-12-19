@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, UserPlus, Users } from "lucide-react";
+import { UserPlus, Users } from "lucide-react";
 import AdminPage from "@/components/admin/AdminPage";
 import AdminStatGrid from "@/components/admin/AdminStatGrid";
 import StaffHero from "@/components/portal/StaffHero";
@@ -98,7 +98,6 @@ function QuickCard({ to, icon, iconClass, title, body, cta, note, noteWarn }: Qu
       </div>
       <span className="mt-auto inline-flex items-center gap-1.5 self-end text-sm font-semibold text-orbit-1 group-hover:underline">
         {cta}
-        <ArrowRight size={16} aria-hidden="true" />
       </span>
     </Link>
   );

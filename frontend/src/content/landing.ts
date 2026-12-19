@@ -12,7 +12,8 @@ export const HEADER = {
   /** Tamu: ke halaman Daftar (SPEK bagian 13). Ajakan berlangganan sekolah ada di /untuk-sekolah. */
   daftar: "Daftar",
   masuk: "Masuk",
-  bukaPortal: "Buka Portal",
+  /** Menu akun setelah masuk: ke portal sesuai peran. */
+  dashboard: "Dashboard",
   logoLabel: `${B}, ke beranda`,
 };
 
@@ -28,8 +29,10 @@ export const NAV = {
   items: [
     { label: "Beranda", to: ROUTES.landing },
     { label: "Untuk Sekolah", to: ROUTES.untukSekolah },
-    { label: "Eksplor Jurusan", to: ROUTES.jurusan },
-    { label: "Eksplor Kampus", to: ROUTES.kampus },
+    // Label pendek (rencana navbar di RENCANA_PELUNCURAN_PUBLIK.md bagian 4) supaya 7 menu muat di laptop 1024px.
+    { label: "Jurusan", to: ROUTES.jurusan },
+    { label: "Kampus", to: ROUTES.kampus },
+    { label: "Latihan Soal", to: ROUTES.latihanSoal },
     { label: "Tentang Kami", to: ROUTES.tentangKami },
     { label: "FAQ", to: ROUTES.faq },
   ],
@@ -158,6 +161,18 @@ export const JURUSAN_PREVIEW = {
   cta: "Lihat semua jurusan",
 };
 
+export const KAMPUS_PREVIEW = {
+  kicker: "Eksplor Kampus",
+  title: "Kenali kampus impianmu",
+  subtitle: "Dari PTN, swasta, sekolah kedinasan, sampai luar negeri. Lihat prodi dan daya tampungnya dalam satu tempat.",
+  /**
+   * Id kampus di data tim (src/data/kampus/) yang ditampilkan (6 kartu: 2 baris × 3 di desktop).
+   * Dipilih supaya jenisnya beragam dan semuanya punya logo: UI, ITB, Unsri, Telkom, PKN STAN, NUS.
+   */
+  ids: ["U20", "U25", "U15", "US123", "K1", "UL1"],
+  cta: "Lihat semua kampus",
+};
+
 /**
  * Preview Latihan Soal: satu contoh soal yang bisa dijawab langsung tanpa akun.
  * Soal ini memang dibuat untuk umum, jadi kunci dan pembahasannya boleh ada di
@@ -182,9 +197,7 @@ export const CONTOH_SOAL = {
   wrong: (answer: string) => `Belum tepat. Jawaban yang benar: ${answer}.`,
   explanationTitle: "Pembahasan",
   ctaGuest: "Daftar dan mulai latihan",
-  ctaSchool: "Buka latihan SNBT",
-  /** Akun daftar mandiri: halaman Latihan Soal menyusul di tahap 12E. */
-  publicNote: `Latihan soal lengkap untuk akun ${B} segera hadir.`,
+  ctaLoggedIn: "Ayo latihan",
 };
 
 /** Dipakai kartu jurusan di /jurusan. */
@@ -214,7 +227,7 @@ export const FOOTER = {
         { label: "Cek Peluang SNBP", to: `${ROUTES.landing}#rasionalisasi` },
         { label: "Eksplor Jurusan", to: ROUTES.jurusan },
         { label: "Eksplor Kampus", to: ROUTES.kampus },
-        { label: "Contoh Soal", to: `${ROUTES.landing}#contoh-soal` },
+        { label: "Latihan Soal", to: ROUTES.latihanSoal },
       ],
     },
     {

@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { SEKOLAH_PERAN } from "@/content/untukSekolah";
 import { whatsappLink } from "@/config/brand";
 import { CONTAINER, ExternalLink } from "@/components/landing/primitives";
@@ -6,13 +6,15 @@ import Reveal from "@/components/landing/motion/Reveal";
 import avatarSiswa from "@/assets/publik/sekolah/avatar-siswa.svg";
 import avatarGuru from "@/assets/publik/sekolah/avatar-guru.svg";
 import avatarWali from "@/assets/publik/sekolah/avatar-wali.svg";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const AVATAR = { siswa: avatarSiswa, guru: avatarGuru, wali: avatarWali } as const;
 
 /** Tiga kartu peran: Siswa, Guru BK, Wali Kelas (avatar menonjol di atas kartu). */
 export default function PeranSection() {
   return (
-    <section aria-labelledby="sekolah-peran" className="relative overflow-hidden bg-white pb-20 pt-16 lg:pb-28 lg:pt-24">
+    <section aria-labelledby="sekolah-peran" className="relative isolate overflow-hidden bg-white pb-20 pt-16 lg:pb-28 lg:pt-24">
+      <DoodleLatar />
       {/* Cahaya biru samar di kanan seperti desain. */}
       <span aria-hidden="true" className="pointer-events-none absolute -right-40 top-1/3 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(9,101,250,0.10),transparent_70%)]" />
       <h2 id="sekolah-peran" className="sr-only">
@@ -49,7 +51,6 @@ export default function PeranSection() {
               className="mt-8 inline-flex items-center gap-2 self-start text-[15px] font-medium text-orbit-1 hover:underline"
             >
               {SEKOLAH_PERAN.link}
-              <ArrowRight size={16} aria-hidden="true" />
             </ExternalLink>
           </Reveal>
         ))}

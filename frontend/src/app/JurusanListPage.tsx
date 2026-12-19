@@ -19,6 +19,7 @@ import { CONTAINER } from "@/components/landing/primitives";
 import EmptyState from "@/components/ui/EmptyState";
 import PageLoader from "@/components/ui/PageLoader";
 import { usePageTitle } from "@/lib/usePageTitle";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const SEARCH_DEBOUNCE_MS = 200;
 
@@ -111,7 +112,8 @@ export default function JurusanListPage() {
   }
 
   return (
-    <div className="bg-surface-soft">
+    <div className="relative isolate bg-surface-soft">
+      <DoodleLatar ubin={10} />
       <EksplorHero mode="jurusan" stats={stats} />
 
       <div className={`${CONTAINER} flex flex-col gap-14 py-10 lg:gap-20 lg:py-16`}>

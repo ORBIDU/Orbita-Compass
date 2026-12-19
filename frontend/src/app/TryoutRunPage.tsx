@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Flag } from "lucide-react";
+import { ArrowLeft, Flag } from "lucide-react";
 import { ROUTES, UJIAN_KEYS } from "@/config/navigation";
 import { TIME_WARNING_SECONDS } from "@/config/practice";
 import { LOAD_ERROR } from "@/content/common";
@@ -237,7 +237,6 @@ export default function TryoutRunPage() {
             {index < cur.questions.length - 1 ? (
               <button type="button" onClick={() => setIndex(index + 1)} className="flex h-[46px] items-center gap-2 rounded-xl bg-orbit-1 px-5 text-sm font-semibold text-white hover:brightness-95">
                 {SESSION.next}
-                <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
               </button>
             ) : (
               <button type="button" onClick={() => setDialog("finish")} className="h-[46px] rounded-xl bg-orbit-1 px-5 text-sm font-semibold text-white hover:brightness-95">

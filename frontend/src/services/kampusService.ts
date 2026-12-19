@@ -220,6 +220,13 @@ export async function getContohKampus(perJenis = 4, pilih: (k: Kampus) => boolea
   return out;
 }
 
+/** Kampus menurut daftar id, urutannya sama dengan daftar (id yang tidak ada dilewati). */
+export async function getKampusByIds(ids: readonly string[]): Promise<Kampus[]> {
+  const { kampus } = await getSemua();
+  const byId = new Map(kampus.map((k) => [k.id, k]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
 export interface ProdiGroupQuery {
   search?: string;
   jenjang?: string | null;

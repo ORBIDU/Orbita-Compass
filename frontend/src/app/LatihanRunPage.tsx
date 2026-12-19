@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ROUTES, UJIAN_KEYS } from "@/config/navigation";
 import { LATIHAN_RUN, SESSION } from "@/content/pengerjaan";
 import { useAuth } from "@/context/AuthContext";
@@ -208,7 +208,6 @@ export default function LatihanRunPage() {
           ) : (
             <button type="button" onClick={() => go(index + 1)} className="flex h-[46px] items-center gap-2 rounded-xl bg-orbit-1 px-5 text-sm font-semibold text-white hover:brightness-95">
               {SESSION.next}
-              <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
             </button>
           )}
         </div>

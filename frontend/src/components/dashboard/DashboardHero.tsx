@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { HERO } from "@/content/dashboard";
 import { formatDayName, formatLongDate, greetingFor } from "@/lib/datetime";
@@ -32,7 +31,6 @@ function CtaLink({ to, children }: { to: string; children: string }) {
       className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-sun-x px-[22px] text-[15px] font-semibold text-space-2 transition hover:brightness-105"
     >
       {children}
-      <ArrowRight size={18} strokeWidth={2.2} aria-hidden="true" />
     </Link>
   );
 }

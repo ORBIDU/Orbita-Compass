@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, UploadCloud, FileSpreadsheet, CheckCircle2, Download, ArrowRight } from "lucide-react";
+import { X, UploadCloud, FileSpreadsheet, CheckCircle2, Download } from "lucide-react";
 import { importRaporExcel } from "@/services/waliService";
 
 interface WaliImportModalProps {
@@ -219,7 +219,6 @@ export default function WaliImportModal({ isOpen, onClose, onSuccess, kelas }: W
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-sun-x px-5 text-xs font-bold text-space-2 shadow-sun hover:brightness-105 transition disabled:opacity-50"
               >
                 {loading ? "Memproses..." : "Konfirmasi & Simpan Nilai"}
-                <ArrowRight size={14} />
               </button>
             </>
           )}

@@ -30,6 +30,11 @@ export const ROUTES = {
   /** Eksplor Kampus (SPEK bagian 13, 12D). */
   kampus: "/kampus",
   kampusDetail: (slug: string) => `/kampus/${slug}`,
+  /**
+   * Halaman pengenalan Latihan Soal (SPEK 12E), terbuka untuk semua. Latihannya sendiri
+   * dikerjakan di dashboard (portal: Persiapan → Siap TKA/SNBT/SKD).
+   */
+  latihanSoal: "/latihan-soal",
   masuk: "/masuk",
   /** Daftar mandiri (POST /auth/signup). Akun ini menjadi akun publik (SPEK bagian 12–13). */
   daftar: "/daftar",
@@ -123,6 +128,9 @@ export const MOBILE_NAV: NavItem[] = [
 export const PERSIAPAN_LABEL = "Persiapan";
 export const PERSIAPAN_ICON = Target;
 
+/** Ujian yang latihannya sudah dibuka untuk akun daftar mandiri. TKA dan SKD menyusul ("Segera hadir"). */
+export const PUBLIC_UJIAN: UjianKey[] = ["snbt"];
+
 export const PERSIAPAN_ITEMS: PersiapanItem[] = [
   { label: "Siap SNBP", description: "Cek peluang lewat nilai rapor", icon: Landmark, to: ROUTES.persiapanSnbp },
   { label: "Siap TKA", description: "Latihan Tes Kemampuan Akademik", icon: BookOpenCheck, to: ROUTES.persiapanUjian("tka") },
@@ -132,18 +140,25 @@ export const PERSIAPAN_ITEMS: PersiapanItem[] = [
 ];
 
 /**
- * Portal akun publik Siap SNBP (SPEK bagian 12): menu terbatas, sama di desktop
- * dan menu bawah HP. Halaman portal lain dialihkan ke Dashboard.
+ * Portal akun daftar mandiri (SPEK bagian 12, diperbarui 12E): Dashboard, lalu
+ * Persiapan (dropdown desktop / bottom sheet HP: Rasionalisasi SNBP dan latihan
+ * TKA, SNBT, SKD), lalu Prestasi dan Profil. Halaman portal lain dialihkan ke Dashboard.
  */
-export const PUBLIC_NAV: NavItem[] = [
-  { label: "Dashboard", to: ROUTES.portal, icon: LayoutGrid, end: true },
-  { label: "Siap SNBP", to: ROUTES.persiapanSnbp, icon: Landmark },
+export const PUBLIC_NAV_BEFORE: NavItem[] = [{ label: "Dashboard", to: ROUTES.portal, icon: LayoutGrid, end: true }];
+export const PUBLIC_NAV_AFTER: NavItem[] = [
   { label: "Prestasi", to: ROUTES.prestasi, icon: Trophy },
   { label: "Profil", to: ROUTES.profil, icon: UserRound },
 ];
 
 /** Halaman portal yang boleh dibuka akun publik. */
-export const PUBLIC_PORTAL_PATHS: string[] = PUBLIC_NAV.map((item) => item.to);
+export const PUBLIC_PORTAL_PATHS: string[] = [
+  ...[...PUBLIC_NAV_BEFORE, ...PUBLIC_NAV_AFTER].map((item) => item.to),
+  ROUTES.persiapanSnbp,
+  ...PUBLIC_UJIAN.map((ujian) => ROUTES.persiapanUjian(ujian)),
+];
+
+/** Awalan halaman portal yang juga boleh dibuka akun daftar mandiri: pengerjaan, hasil latihan, dan laporan tryout. */
+export const PUBLIC_PORTAL_PREFIXES: string[] = ["/portal/latihan/", "/portal/tryout/"];
 
 /**
  * Halaman situs publik yang wajib login (SPEK bagian 13, tahap 12B). Tamu

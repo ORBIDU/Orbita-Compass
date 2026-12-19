@@ -29,6 +29,7 @@ export const PAGE_TITLES = {
   notFound: "Halaman tidak ditemukan",
   error: "Terjadi kesalahan",
   latihan: "Latihan",
+  latihanSoal: "Latihan Soal",
 };
 
 /** Label kecil yang dipakai banyak komponen (tombol ikon, area memuat, navigasi). */
@@ -54,6 +55,13 @@ export const NOT_FOUND = {
 };
 
 /** Menu notifikasi dan menu akun di header portal. */
+/** Sidebar portal di laptop. */
+export const SIDEBAR = {
+  beranda: "Kembali ke beranda",
+  menu: "Menu",
+  lainnya: "Lainnya",
+};
+
 export const HEADER_MENU = {
   notifications: "Notifikasi",
   notificationsEmpty: "Belum ada notifikasi",
@@ -62,6 +70,7 @@ export const HEADER_MENU = {
   profile: "Profil",
   explore: "Explore Jurusan",
   logout: "Keluar",
+  beranda: "Beranda",
 };
 
 /** Label Persiapan yang dipakai dropdown desktop dan bottom sheet HP. */

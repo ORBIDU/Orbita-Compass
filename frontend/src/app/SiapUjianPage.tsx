@@ -4,6 +4,7 @@ import { BarChart3, BookOpen, CalendarDays, ChevronRight, Clock } from "lucide-r
 import { ROUTES, UJIAN_KEYS } from "@/config/navigation";
 import { EXAM_COPY, UJIAN_HEADER, UJIAN_TABS, type UjianTab } from "@/content/siapUjian";
 import { useAuth } from "@/context/AuthContext";
+import { isPublicAccount } from "@/lib/account";
 import { useStudentStatus } from "@/context/StudentStatusContext";
 import { useAsync } from "@/lib/useAsync";
 import { examSchedule, getExamOverview } from "@/services/practiceService";
@@ -39,7 +40,7 @@ function SiapUjian({ exam }: { exam: ExamId }) {
   const [now] = useState(() => new Date());
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const overview = useAsync(() => getExamOverview(user?.id ?? "", user?.profile?.grade ?? 12, exam, now), [user?.id, status, exam]);
+  const overview = useAsync(() => getExamOverview(user?.id ?? "", user?.profile?.grade ?? 12, exam, now, isPublicAccount(user)), [user?.id, status, exam]);
   const copy = EXAM_COPY[exam];
   usePageTitle(`${UJIAN_TABS.find((t) => t.id === tab)?.label} · ${copy.title}`);
 

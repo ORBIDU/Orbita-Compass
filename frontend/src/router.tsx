@@ -36,6 +36,7 @@ const JurusanDetailPage = lazy(() => import("@/app/JurusanDetailPage"));
 const ProdiDayaTampungPage = lazy(() => import("@/app/ProdiDayaTampungPage"));
 const KampusListPage = lazy(() => import("@/app/KampusListPage"));
 const KampusDetailPage = lazy(() => import("@/app/KampusDetailPage"));
+const LatihanSoalPage = lazy(() => import("@/app/LatihanSoalPage"));
 
 // Portal Wali Kelas
 const WaliLayout = lazy(() => import("@/layouts/WaliLayout"));
@@ -78,14 +79,15 @@ export const router = createBrowserRouter([
               { path: "/untuk-sekolah", element: <UntukSekolahPage /> },
               { path: "/tentang-kami", element: <TentangKamiPage /> },
               { path: "/faq", element: <FaqPage /> },
+              // Pengenalan Latihan Soal (12E): terbuka untuk semua, tombolnya ke dashboard atau Daftar.
+              { path: "/latihan-soal", element: <LatihanSoalPage /> },
             ],
           },
         ],
       },
       // ── Situs publik, wajib login (SPEK bagian 13, 12B) ─────────────────────
       // Tamu → /daftar, lalu kembali ke sini. Daftar alamatnya di MEMBER_PATHS
-      // (config/navigation.ts); Rasionalisasi, Latihan Soal, dan Akunku
-      // ditambahkan di grup ini bersama halamannya.
+      // (config/navigation.ts).
       {
         element: <RequireMember />,
         children: [

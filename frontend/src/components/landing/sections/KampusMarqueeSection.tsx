@@ -1,6 +1,7 @@
 import { KAMPUS_STRIP } from "@/content/landing";
 import { usePauseOffscreen } from "@/lib/usePauseOffscreen";
 import { LOGOS } from "@/lib/kampusLogo";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 type Campus = (typeof KAMPUS_STRIP.ptn)[number];
 
@@ -64,7 +65,8 @@ export default function KampusMarqueeSection() {
   const ref = usePauseOffscreen<HTMLElement>();
 
   return (
-    <section ref={ref} aria-label={KAMPUS_STRIP.label} className="relative bg-white py-10 lg:py-14">
+    <section ref={ref} aria-label={KAMPUS_STRIP.label} className="relative isolate bg-white py-10 lg:py-14">
+      <DoodleLatar />
       <p className="mb-5 text-center text-xs font-semibold uppercase tracking-[0.12em] text-space-2 lg:mb-7 lg:text-sm">
         {KAMPUS_STRIP.label}
       </p>

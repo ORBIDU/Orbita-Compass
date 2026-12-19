@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 
 // Potongan kecil yang dipakai berulang di beranda dan halaman publik.
 
@@ -48,12 +48,12 @@ export function pillClasses(variant: PillVariant, extra = "") {
   return `inline-flex items-center justify-center gap-2.5 rounded-full px-6 text-base font-semibold transition ${PILL_VARIANT[variant]} ${extra}`;
 }
 
-type PillIcon = "right" | "down" | "none";
+/** Tombol pil tidak memakai panah kanan (permintaan Maulana); panah bawah untuk gulir ke section. */
+type PillIcon = "down" | "none";
 
 function PillIconEl({ icon }: { icon: PillIcon }) {
   if (icon === "none") return null;
-  const Icon = icon === "down" ? ArrowDown : ArrowRight;
-  return <Icon size={19} strokeWidth={2.2} aria-hidden="true" />;
+  return <ArrowDown size={19} strokeWidth={2.2} aria-hidden="true" />;
 }
 
 interface PillCommon {
@@ -67,7 +67,7 @@ interface PillCommon {
  * Tombol pil yang berpindah halaman di dalam aplikasi. `state` diteruskan ke
  * halaman tujuan (mis. `{ from }` supaya setelah daftar langsung ke fitur yang dipilih).
  */
-export function PillLink({ to, state, variant = "blue", icon = "right", className = "", children }: PillCommon & { to: string; state?: unknown }) {
+export function PillLink({ to, state, variant = "blue", icon = "none", className = "", children }: PillCommon & { to: string; state?: unknown }) {
   return (
     <Link to={to} state={state} className={pillClasses(variant, className)}>
       {children}
@@ -77,7 +77,7 @@ export function PillLink({ to, state, variant = "blue", icon = "right", classNam
 }
 
 /** Tombol pil ke situs luar (mis. WhatsApp Berlangganan), dibuka di tab baru. */
-export function PillExternal({ href, variant = "blue", icon = "right", className = "", children }: PillCommon & { href: string }) {
+export function PillExternal({ href, variant = "blue", icon = "none", className = "", children }: PillCommon & { href: string }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={pillClasses(variant, className)}>
       {children}
@@ -89,7 +89,7 @@ export function PillExternal({ href, variant = "blue", icon = "right", className
 /** Tombol pil untuk aksi (scroll, dll.). */
 export function PillButton({
   variant = "blue",
-  icon = "right",
+  icon = "none",
   className = "",
   children,
   ...props

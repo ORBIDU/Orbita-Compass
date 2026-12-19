@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowRight, Check, Flag, Info, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, Flag, Info, Loader2, Sparkles } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { SNBP_CHECK, SNBP_RESULT, SNBP_REVIEW } from "@/content/siapSnbp";
 import type { SnbpResult } from "@/types/snbp";
@@ -54,7 +54,6 @@ export function CompletenessCard({
         className="mt-1.5 flex h-[50px] items-center justify-center gap-2 rounded-xl bg-orbit-1 text-[15px] font-semibold text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45"
       >
         {SNBP_CHECK.next}
-        <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
       </button>
       {blocker && (
         <span id="sn-blocker" className="text-xs text-alert-fg">

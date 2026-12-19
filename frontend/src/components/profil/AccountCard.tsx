@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Info, Trophy } from "lucide-react";
+import { CheckCircle2, Info, Trophy } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { AKUN } from "@/content/profil";
 import { formatDate } from "@/lib/datetime";
@@ -86,7 +86,6 @@ export default function AccountCard({
           <span className="text-sm font-semibold">{shortcut.title}</span>
           <span className="text-xs text-prose">{shortcut.body}</span>
         </span>
-        <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" className="text-orbit-1" />
       </Link>
     </>
   );

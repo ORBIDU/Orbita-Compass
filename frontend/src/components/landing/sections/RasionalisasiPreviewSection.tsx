@@ -4,6 +4,7 @@ import ChoiceResultCard from "@/components/snbp/ChoiceResultCard";
 import Reveal from "../motion/Reveal";
 import { CONTAINER, PillLink, SECTION_Y, SectionHead } from "../primitives";
 import { useLandingNav } from "../useLandingNav";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const FACTOR_ICON: Record<RasionalisasiFactorIcon, LucideIcon> = {
   rapor: TrendingUp,
@@ -21,7 +22,8 @@ export default function RasionalisasiPreviewSection() {
   const { loggedIn, snbpTo, snbpState } = useLandingNav();
 
   return (
-    <section id="rasionalisasi" className={`scroll-mt-16 bg-compass-soft lg:scroll-mt-20 ${SECTION_Y}`}>
+    <section id="rasionalisasi" className={`relative isolate scroll-mt-16 bg-compass-soft lg:scroll-mt-20 ${SECTION_Y}`}>
+      <DoodleLatar />
       <div className={`${CONTAINER} grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16`}>
         <div className="flex flex-col gap-7">
           <SectionHead kicker={T.kicker} title={T.title} subtitle={T.subtitle} center={false} />

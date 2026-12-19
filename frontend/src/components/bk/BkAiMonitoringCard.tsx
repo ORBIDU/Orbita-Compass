@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import type { BkDashboardData } from "@/types/bk";
 
@@ -58,7 +58,6 @@ export default function BkAiMonitoringCard({ aiMonitoring }: BkAiMonitoringCardP
               className="inline-flex h-10 items-center gap-2 rounded-xl border-[1.5px] border-rim bg-white px-4 text-xs font-bold text-orbit-1 transition-colors hover:bg-surface-sky sm:text-sm"
             >
               <span>Lihat Daftar Prioritas</span>
-              <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
             </Link>
           </div>
         </div>

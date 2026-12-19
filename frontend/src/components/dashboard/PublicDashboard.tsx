@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BarChart3, Check, Circle, School } from "lucide-react";
+import { BarChart3, Check, Circle, School } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { PUBLIC_CHECKLIST, PUBLIC_HERO, PUBLIC_RESULT, PUBLIC_SCHOOL_CARD } from "@/content/dashboardPublik";
 import type { MeUser } from "@/types/backend";
@@ -165,7 +165,6 @@ export default function PublicDashboard({ user }: { user: MeUser }) {
             <p className="text-sm leading-relaxed text-prose">{PUBLIC_SCHOOL_CARD.body}</p>
             <Link to={ROUTES.untukSekolah} className="flex min-h-10 items-center gap-1.5 self-start text-sm font-semibold text-orbit-1 hover:underline">
               {PUBLIC_SCHOOL_CARD.cta}
-              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </section>
         </div>

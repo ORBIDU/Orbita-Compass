@@ -5,6 +5,7 @@ import { toDisplayUser } from "@/lib/user";
 import { ROUTES } from "@/config/navigation";
 import PortalHeader from "@/components/portal/PortalHeader";
 import BottomNav from "@/components/portal/BottomNav";
+import PortalSidebar from "@/components/portal/PortalSidebar";
 import { BOTTOM_NAV_SPACE } from "@/components/portal/navStyles";
 import PageLoader from "@/components/ui/PageLoader";
 
@@ -13,8 +14,9 @@ import PageLoader from "@/components/ui/PageLoader";
 const DemoModePanel = USE_MOCK ? lazy(() => import("@/components/dev/DemoModePanel")) : null;
 
 /**
- * Kerangka semua halaman portal (docs/design/portal): header di atas, isi
- * halaman di bawah. Desktop: menu ada di header. HP/tablet: menu bawah.
+ * Kerangka semua halaman portal: laptop (≥1024px) memakai sidebar kiri dengan
+ * tombol ke beranda, header tipis berisi notifikasi dan akun. HP/tablet: header
+ * dengan logo, menu bawah.
  * Setiap halaman mengatur scroll-nya sendiri di dalam <main>.
  */
 export default function PortalLayout() {
@@ -30,7 +32,9 @@ export default function PortalLayout() {
   if (!user) return <PageLoader fullscreen />;
 
   return (
-    <div className="portal-site flex h-dvh flex-col overflow-hidden bg-page">
+    <div className="portal-site flex h-dvh overflow-hidden bg-page">
+      <PortalSidebar onLogout={handleLogout} />
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
       <header className="z-40 shrink-0 border-b border-rim-soft bg-white">
         <PortalHeader user={toDisplayUser(user)} onLogout={handleLogout} />
       </header>
@@ -40,6 +44,7 @@ export default function PortalLayout() {
           <Outlet />
         </Suspense>
       </main>
+      </div>
       <BottomNav />
       {DemoModePanel && (
         <Suspense fallback={null}>

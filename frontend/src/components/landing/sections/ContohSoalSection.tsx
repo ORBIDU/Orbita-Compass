@@ -4,6 +4,7 @@ import { CONTOH_SOAL as T } from "@/content/landing";
 import { CONTAINER, PillButton, PillLink, SectionHead } from "../primitives";
 import { useLandingNav } from "../useLandingNav";
 import WaveDivider from "../motion/WaveDivider";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 
@@ -23,7 +24,7 @@ const OPTION_STYLE: Record<OptionState, { box: string; letter: string }> = {
  * memang dibuat untuk umum (content/landing.ts).
  */
 export default function ContohSoalSection() {
-  const { latihanTo, loggedIn } = useLandingNav();
+  const { latihanTo, latihanState, loggedIn } = useLandingNav();
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [hint, setHint] = useState(false);
@@ -55,19 +56,16 @@ export default function ContohSoalSection() {
   }
 
   return (
-    <section id="contoh-soal" className="relative scroll-mt-16 overflow-x-clip bg-surface-soft pb-[72px] pt-[104px] lg:scroll-mt-20 lg:pb-[120px] lg:pt-[150px]">
+    <section id="contoh-soal" className="relative isolate scroll-mt-16 overflow-x-clip bg-surface-soft pb-[72px] pt-[104px] lg:scroll-mt-20 lg:pb-[120px] lg:pt-[150px]">
+      <DoodleLatar />
       <WaveDivider />
       <div className={`${CONTAINER} relative grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start lg:gap-16`}>
         {/* Rata atas: kolom kiri tidak ikut bergeser saat pembahasan muncul. */}
         <div className="flex flex-col gap-7 lg:pt-4">
           <SectionHead kicker={T.kicker} title={T.title} subtitle={T.subtitle} center={false} />
-          {latihanTo ? (
-            <PillLink to={latihanTo} variant={loggedIn ? "blue" : "sun"} className="h-12 w-full sm:w-auto sm:self-start lg:h-[52px]">
-              {loggedIn ? T.ctaSchool : T.ctaGuest}
-            </PillLink>
-          ) : (
-            <p className="text-[15px] leading-[1.6] text-prose">{T.publicNote}</p>
-          )}
+          <PillLink to={latihanTo} state={latihanState} variant={loggedIn ? "blue" : "sun"} className="h-12 w-full sm:w-auto sm:self-start lg:h-[52px]">
+            {loggedIn ? T.ctaLoggedIn : T.ctaGuest}
+          </PillLink>
         </div>
 
         <div className="flex flex-col gap-5 rounded-card-lg bg-white p-5 shadow-card ring-1 ring-rim-soft sm:p-7 lg:p-8">

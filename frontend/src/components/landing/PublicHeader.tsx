@@ -7,9 +7,10 @@ import Logo from "@/components/ui/Logo";
 import { useDismiss } from "@/lib/useDismiss";
 import { CONTAINER, pillClasses } from "./primitives";
 import { useLandingNav } from "./useLandingNav";
+import PublicAccountMenu, { PublicAccountLinks } from "./PublicAccountMenu";
 
 // Di 1024–1279px menu dipadatkan supaya lima item tetap satu baris.
-const ITEM = "flex items-center whitespace-nowrap rounded-full px-2.5 py-2 text-sm transition-colors xl:px-5 xl:text-[15px]";
+const ITEM = "flex items-center whitespace-nowrap rounded-full px-2 py-2 text-[13px] transition-colors xl:px-3.5 xl:text-[15px] 2xl:px-5";
 const ITEM_ACTIVE = "bg-white font-semibold text-orbit-1 shadow-card ring-1 ring-rim-soft";
 const ITEM_IDLE = "font-medium text-prose hover:text-space-2";
 
@@ -49,9 +50,11 @@ export default function PublicHeader() {
 
   const accountLinks = (mobile: boolean) =>
     loggedIn ? (
-      <Link to={portalTo} className={pillClasses("blue", mobile ? "h-12 w-full" : "h-11 whitespace-nowrap px-4 text-sm xl:px-5 xl:text-[15px]")}>
-        {HEADER.bukaPortal}
-      </Link>
+      mobile ? (
+        <PublicAccountLinks portalTo={portalTo} />
+      ) : (
+        <PublicAccountMenu portalTo={portalTo} />
+      )
     ) : (
       <>
         <Link
@@ -59,12 +62,12 @@ export default function PublicHeader() {
           className={
             mobile
               ? pillClasses("outline", "h-12 w-full")
-              : "flex h-11 items-center px-2 text-[15px] font-semibold text-space-1 transition hover:text-orbit-1"
+              : "flex h-11 items-center px-1.5 text-sm font-semibold xl:px-2 xl:text-[15px] text-space-1 transition hover:text-orbit-1"
           }
         >
           {HEADER.masuk}
         </Link>
-        <Link to={ROUTES.daftar} className={pillClasses("sun", mobile ? "h-12 w-full" : "h-11 whitespace-nowrap px-4 text-sm xl:px-5 xl:text-[15px]")}>
+        <Link to={ROUTES.daftar} className={pillClasses("sun", mobile ? "h-12 w-full" : "h-11 whitespace-nowrap px-3.5 text-[13px] xl:px-5 xl:text-[15px]")}>
           {HEADER.daftar}
         </Link>
       </>
@@ -72,7 +75,7 @@ export default function PublicHeader() {
 
   return (
     <div ref={panelRef} className="sticky top-0 z-30 border-b border-rim-soft bg-white/95 backdrop-blur">
-      <header className={`${CONTAINER} flex h-16 items-center justify-between gap-4 lg:h-20`}>
+      <header className={`${CONTAINER} flex h-16 items-center justify-between gap-4 lg:h-20 lg:gap-3 xl:gap-4`}>
         <Link to={ROUTES.landing} aria-label={HEADER.logoLabel} className="flex shrink-0 items-center gap-2.5">
           <Logo size="sm" className="lg:hidden" />
           <Logo size="md" className="hidden lg:inline-flex" />
@@ -90,7 +93,7 @@ export default function PublicHeader() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">{accountLinks(false)}</div>
+        <div className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-3">{accountLinks(false)}</div>
 
         <button
           ref={buttonRef}

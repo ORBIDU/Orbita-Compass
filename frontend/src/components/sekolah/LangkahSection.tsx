@@ -12,6 +12,7 @@ import gedungIkon from "@/assets/publik/sekolah/sekolah-gedung-ikon.webp";
 import gedung from "@/assets/publik/sekolah/sekolah-gedung.webp";
 import lanskapBelakang from "@/assets/publik/sekolah/lanskap-belakang.svg";
 import lanskapDepan from "@/assets/publik/sekolah/lanskap-depan.svg";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const ICON = { sekolah: gedungIkon, siswa: ikonSiswa, maskot: ikonMaskot } as const;
 
@@ -43,7 +44,8 @@ export default function LangkahSection() {
   const L = SEKOLAH_LANGKAH;
 
   return (
-    <section ref={ref} aria-labelledby="sekolah-langkah" className="relative overflow-hidden bg-white pt-16 lg:pt-24">
+    <section ref={ref} aria-labelledby="sekolah-langkah" className="relative isolate overflow-hidden bg-white pt-16 lg:pt-24">
+      <DoodleLatar />
       <Dekorasi />
       <div className="relative z-10 mx-auto flex max-w-[1180px] flex-col items-center px-5 sm:px-8">
         <h2 id="sekolah-langkah" className="rounded-full bg-tint-amber-soft px-8 py-2.5 text-sm font-bold uppercase tracking-[0.08em] text-tint-amber-fg lg:text-base">

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 
 interface WaliKelengkapanProfilProps {
@@ -61,7 +61,6 @@ export default function WaliKelengkapanProfil({ kelengkapan }: WaliKelengkapanPr
         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-surface-soft text-sm font-semibold text-space-2 transition hover:bg-surface-blue hover:text-orbit-1"
       >
         <span>Lihat Data Siswa</span>
-        <ArrowRight size={16} />
       </Link>
     </div>
   );

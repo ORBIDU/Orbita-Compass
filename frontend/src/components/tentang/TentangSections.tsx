@@ -7,6 +7,7 @@ import { Badge, CONTAINER, PillExternal } from "@/components/landing/primitives"
 import { Starfield } from "@/components/landing/motion/Sky";
 import Reveal from "@/components/landing/motion/Reveal";
 import siswaBingung from "@/assets/publik/masalah-siswa.svg";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const H2 = "mt-3 text-balance text-[26px] font-bold leading-[1.2] tracking-[-0.5px] text-space-2 lg:text-[38px]";
 
@@ -23,7 +24,8 @@ function Mascot({ className = "", animated = false }: { className?: string; anim
 export function StorySection() {
   const S = TENTANG_STORY;
   return (
-    <section id="cerita" className="scroll-mt-20 bg-masalah-glow py-16 lg:py-24">
+    <section id="cerita" className="relative isolate scroll-mt-20 bg-masalah-glow py-16 lg:py-24">
+      <DoodleLatar />
       <div className={`${CONTAINER} flex flex-col items-center xl:max-w-[1200px]`}>
         <Badge>{S.badge}</Badge>
         <h2 className={`${H2} text-center`}>{S.title}</h2>
@@ -145,7 +147,8 @@ const MISI_ICON: Record<(typeof TENTANG_MISI.items)[number]["icon"], { Icon: Luc
 export function MisiSection() {
   const M = TENTANG_MISI;
   return (
-    <section id="misi" className="scroll-mt-20 bg-white py-16 lg:py-24">
+    <section id="misi" className="relative isolate scroll-mt-20 bg-white py-16 lg:py-24">
+      <DoodleLatar />
       <div className={`${CONTAINER} flex flex-col items-center xl:max-w-[1200px]`}>
         <Badge>{M.badge}</Badge>
         <h2 className={`${H2} text-center`}>
@@ -188,7 +191,8 @@ export function EkosistemSection() {
   const ref = usePauseOffscreen<HTMLElement>();
   const E = TENTANG_EKOSISTEM;
   return (
-    <section ref={ref} className="bg-white px-4 py-12 sm:px-8 lg:py-20">
+    <section ref={ref} className="relative isolate bg-white px-4 py-12 sm:px-8 lg:py-20">
+      <DoodleLatar />
       <div className="on-dark relative mx-auto max-w-[1200px] overflow-hidden rounded-[28px] bg-gradient-navy px-5 py-12 shadow-card sm:px-10 lg:rounded-[36px] lg:px-16 lg:py-16">
         <Starfield count={36} seed={29} />
         <div className="relative flex flex-col items-center text-center">

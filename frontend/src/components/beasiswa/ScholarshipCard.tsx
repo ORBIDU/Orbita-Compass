@@ -1,4 +1,4 @@
-import { ArrowRight, Bookmark, CalendarDays } from "lucide-react";
+import { Bookmark, CalendarDays } from "lucide-react";
 import { CARD } from "@/content/beasiswa";
 import type { Scholarship } from "@/types/beasiswa";
 import { PROVIDER_STYLE } from "./providerStyle";
@@ -78,7 +78,6 @@ export default function ScholarshipCard({ s, match, saved, busy, onToggleSave, o
         >
           {CARD.detail}
           <span className="sr-only">: {s.name}</span>
-          <ArrowRight size={14} strokeWidth={2.4} aria-hidden="true" />
         </button>
       </div>
     </article>

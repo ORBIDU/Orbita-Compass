@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, BarChart3, Briefcase, Code2, GraduationCap, Info, Landmark, Layers, Monitor, Shield, Sparkles, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, Briefcase, Code2, GraduationCap, Info, Landmark, Layers, Monitor, Shield, Sparkles, UserRound, Users, type LucideIcon } from "lucide-react";
 import type { ProdiDiKampus, ProdiGroup } from "@/types/kampus";
 import type { CareerIcon, JurusanDetail } from "@/types/jurusan";
 import { ROUTES } from "@/config/navigation";
@@ -18,6 +18,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import PageLoader from "@/components/ui/PageLoader";
 import { usePageTitle } from "@/lib/usePageTitle";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const CAREER_ICON: Record<CareerIcon, LucideIcon> = {
   code: Code2,
@@ -89,7 +90,8 @@ export default function ProdiDayaTampungPage() {
   const namaBeragam = new Set(items.map((i) => i.prodi.nama)).size > 1;
 
   return (
-    <div className="bg-surface-soft pb-14 lg:pb-20">
+    <div className="relative isolate bg-surface-soft pb-14 lg:pb-20">
+      <DoodleLatar ubin={10} />
       <DetailHero
         back={{ label: T.back, to: ROUTES.jurusan }}
         badges={[group.jenjang, T.rumpun(umum.rumpun)]}
@@ -99,7 +101,6 @@ export default function ProdiDayaTampungPage() {
           katalog ? (
             <Link to={ROUTES.jurusanDetail(katalog.slug)} className={pillClasses("blue", "h-10 px-5 text-sm")}>
               {T.kenali(katalog.name)}
-              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           ) : undefined
         }

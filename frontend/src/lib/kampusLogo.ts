@@ -20,6 +20,10 @@ const LOGO_BY_KAMPUS: Record<string, string> = {
   "institut-teknologi-sepuluh-nopember": "its",
   "universitas-airlangga": "unair",
   "universitas-padjadjaran": "unpad",
+  "pkn-stan": "stan",
+  "national-university-of-singapore-nus": "nus",
+  "nanyang-technological-university-singapore-ntu-singapore": "ntu",
+  "the-university-of-melbourne": "unimelb",
 };
 
 /** URL logo kampus, atau undefined kalau belum ada filenya. */

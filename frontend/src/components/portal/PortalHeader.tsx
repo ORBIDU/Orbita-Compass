@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Bell, ChevronDown, LogOut, Search, UserRound } from "lucide-react";
+import { Bell, ChevronDown, House, LogOut, Search, UserRound } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import { ROUTES } from "@/config/navigation";
 import type { DisplayUser } from "@/lib/user";
@@ -8,7 +8,6 @@ import { useDismiss } from "@/lib/useDismiss";
 import { BRAND } from "@/config/brand";
 import Logo from "@/components/ui/Logo";
 import EmptyState from "@/components/ui/EmptyState";
-import PortalNav from "./PortalNav";
 import { HEADER_MENU } from "@/content/common";
 
 interface PortalHeaderProps {
@@ -92,6 +91,9 @@ function AccountMenu({ user, onLogout }: PortalHeaderProps) {
             <p className="truncate text-xs text-prose-dim">{user.email}</p>
           </div>
           <div className="mt-1 flex flex-col">
+            <Link to={ROUTES.landing} className={`${menuItem} text-space-1`}>
+              <House size={18} aria-hidden="true" /> {HEADER_MENU.beranda}
+            </Link>
             <Link to={ROUTES.profil} className={`${menuItem} text-space-1`}>
               <UserRound size={18} aria-hidden="true" /> {HEADER_MENU.profile}
             </Link>
@@ -110,16 +112,15 @@ function AccountMenu({ user, onLogout }: PortalHeaderProps) {
 
 /**
  * Header portal (docs/design/portal/PortalHeader.dc.html).
- * Desktop: logo, menu dengan garis bawah untuk menu aktif, notifikasi, akun.
- * HP/tablet: logo, notifikasi, avatar. Menu pindah ke BottomNav.
+ * Laptop: hanya notifikasi dan akun di kanan (logo dan menu ada di PortalSidebar).
+ * HP/tablet: logo, notifikasi, avatar. Menu ada di BottomNav.
  */
 export default function PortalHeader({ user, onLogout }: PortalHeaderProps) {
   return (
     <div className="flex h-[60px] items-center gap-6 px-4 sm:px-6 lg:h-[72px] xl:gap-9 xl:px-10">
-      <Link to={ROUTES.landing} aria-label={`${BRAND.name}, ke beranda`} className="shrink-0 rounded-lg">
+      <Link to={ROUTES.landing} aria-label={`${BRAND.name}, ke beranda`} className="shrink-0 rounded-lg lg:hidden">
         <Logo size="sm" />
       </Link>
-      <PortalNav />
       <div className="ml-auto flex items-center gap-2 xl:gap-3">
         <NotificationMenu />
         <AccountMenu user={user} onLogout={onLogout} />

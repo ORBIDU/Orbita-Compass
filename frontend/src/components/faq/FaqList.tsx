@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { ChevronDown, GraduationCap, Info, Landmark, ListChecks, Rocket, School, type LucideIcon } from "lucide-react";
 import { FAQ_LIST, type FaqIcon } from "@/content/faq";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const ICONS: Record<FaqIcon, LucideIcon> = {
   info: Info,
@@ -65,7 +66,8 @@ export default function FaqList() {
   }
 
   return (
-    <section className="bg-white">
+    <section className="relative isolate bg-white">
+      <DoodleLatar ubin={6} />
       <div className="mx-auto w-full max-w-[1200px] px-5 py-10 sm:px-8 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 lg:px-12 lg:py-16 xl:gap-14">
         {/* Kategori */}
         <nav aria-label={FAQ_LIST.categoriesLabel} className="sticky top-16 z-10 -mx-5 bg-white/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8 lg:top-28 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:backdrop-blur-none">

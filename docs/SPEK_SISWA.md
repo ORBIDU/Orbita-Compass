@@ -36,7 +36,7 @@ Acuan desain: `docs/design/publik/` (Beranda, Untuk Sekolah, Eksplor Jurusan, La
 
 ### Keputusan Fase 10
 - **Navbar** di semua halaman publik (`PublicHeader`): logo, menu di tengah (Beranda, Untuk Sekolah, Eksplor Jurusan, Latihan Soal, FAQ), **Masuk** + **Berlangganan** di kanan. Kalau sudah login, keduanya diganti "Buka Portal" (wali kelas ke `/walikelas`). Di bawah lebar `lg` menu pindah ke panel hamburger.
-  - Menu hanya tampil kalau halamannya sudah ada (Beranda, Untuk Sekolah, Eksplor Jurusan, Tentang Kami, FAQ). Latihan Soal menyusul di 10D.
+  - Menu hanya tampil kalau halamannya sudah ada. Sejak 12E: Beranda, Untuk Sekolah, Jurusan, Kampus, Latihan Soal, Tentang Kami, FAQ (label Jurusan/Kampus dipendekkan supaya 7 menu muat di 1024px).
 - Tombol **"Daftar"** di desain diganti **"Berlangganan"** (WhatsApp). Tidak ada pendaftaran mandiri.
 - Semua teks memakai **Poppins** (desain memakai Plus Jakarta Sans dan Inter di beberapa bagian).
 - Desain HP belum ada; tampilan HP disusun dari desain desktop. Tetap dicek di 360px, 768px, 1440px tanpa scroll horizontal.
@@ -56,9 +56,9 @@ Acuan desain: `docs/design/publik/` (Beranda, Untuk Sekolah, Eksplor Jurusan, La
 - [ ] 10C — Eksplor Jurusan (`/jurusan`) sesuai desain.
   - [x] Hero bergerak (dibuat ringkas, ±50% tinggi desain), tab PTN & PTS / Kedinasan, pencarian, ajakan Compass; `/jurusan` selalu memakai layout publik.
   - [ ] Kartu jurusan dan pengelompokan per bidang sesuai desain (sementara memakai kartu versi sekarang).
-- [ ] 10D — Untuk Sekolah (`/untuk-sekolah`) dan Latihan Soal (`/latihan-soal`).
+- [x] 10D — Untuk Sekolah (`/untuk-sekolah`) dan Latihan Soal (`/latihan-soal`).
   - [x] Untuk Sekolah: hero bergerak (siswa di roket), kartu peran Siswa/Guru BK/Wali Kelas, "Apa yang Didapat Sekolah?", linimasa lima langkah dengan lanskap sekolah, CTA ke WhatsApp. Teks di `frontend/src/content/untukSekolah.ts`.
-  - [ ] Latihan Soal.
+  - [x] Latihan Soal (dikerjakan di 12E).
 - [x] Tentang Kami (`/tentang-kami`, desain dari tim: `docs/design/publik/TentangKami-Desktop.webp`, tanpa bagian "Hubungi Kami" karena sudah ada di `/faq`): hero navy dengan maskot di roket dan label Potensi/Arah/Langkah, Our Story, "Your journey, Your orbit" dengan diagram cabang pilihan, enam pilar misi, carousel Meet the Team (3 kartu, geser kiri/kanan, HP 1 kartu), ekosistem kolaborasi, CTA "Ready to find your orbit". Teks di `frontend/src/content/tentangKami.ts`.
   - [ ] Data tim (BELUM DIPASTIKAN): baru 3 dari 11 nama yang diketahui, semua foto belum ada (memakai avatar bawaan).
   - [ ] Ganti teks yang tidak terbaca di pratinjau desain dengan teks resmi, dan ilustrasi "Kebingungan Setelah SMA?" (sementara memakai siswa bingung dari beranda).
@@ -378,7 +378,7 @@ Sambil menunggu instrumen dari tim, ORBIDU dikenalkan ke umum sebelum dijual ke 
     - Guru dan admin tidak diberi kartu itu.
   - FAQ "Bisakah aku melihat daftar jurusan tanpa akun?" diubah. Tombol langkah persetujuan aktivasi menjadi "Setuju dan lanjut", karena tujuannya tidak selalu portal.
 - [ ] 12C — Berita & Info: `/berita`, `/berita/:slug`, 3–5 artikel awal, preview berita terbaru di beranda, menu Berita.
-- [ ] 12D — Eksplor Kampus (baru): spreadsheet tim jadi JSON (dirapikan), daftar dan detail per jenis kampus, Jurusan terhubung ke Kampus, preview 6 kampus di beranda, menu Kampus.
+- [x] 12D — Eksplor Kampus (baru): spreadsheet tim jadi JSON (dirapikan), daftar dan detail per jenis kampus, Jurusan terhubung ke Kampus, preview 6 kampus di beranda, menu Kampus.
   - **Sudah (PTN):**
     - Data: `frontend/scripts/import-kampus.mjs` mengambil sheet PTN, Prodi PTN Akademik, Vokasi, dan PTKIN, merapikan nama (huruf besar/kecil, singkatan, salah ketik), lalu menulis `src/data/kampus/ptn.json` dan `prodi.json` (146 PTN, 5.147 prodi, 189.109 kursi SNBP 2026). JSON dimuat terpisah, hanya di halaman yang memakainya. Jalankan ulang dengan `node scripts/import-kampus.mjs` kalau spreadsheet berubah.
     - Eksplor Jurusan dirombak dengan acuan analitica.id/tools/daya-tampung. Hero baru dengan tab "Lewat Jurusan / Lewat Kampus", angka ringkasan yang naik, maskot, dan ilustrasi desain tetap dipakai. Chip bidang diganti kotak ikon. Kartu jurusan menampilkan "Dibuka di N PTN · X kursi". Section baru "Cari lewat program studi" berisi 1.127 kelompok prodi.
@@ -393,8 +393,18 @@ Sambil menunggu instrumen dari tim, ORBIDU dikenalkan ke umum sebelum dijual ke 
     - Hero Eksplor dirombak: langit malam berbintang (`bg-eksplor-malam`) dengan ilustrasi desain versi malam (`HeroArt malam`: bulan menggantikan matahari, tanpa awan), bulan di pojok kanan atas, maskot di tengah cincin orbit (kiri atas, layar lebar), meteor, dan siswa setengah badan tampak belakang yang menunjuk ke langit di kiri bawah (gambar buatan Gemini, `assets/publik/jurusan/jurusan-penjelajah.webp`, disembunyikan di HP). Halaman detail kampus/prodi memakai langit malam yang sama dengan bulan di belakang pohon kanan. Batang pohon ilustrasi dibuat meruncing. Baris jenis kampus punya tombol panah geser untuk layar berkursor (`ScrollRow`). Isi rata tengah: judul, tombol "Telusuri Jurusan / Telusuri Kampus", angka ringkasan (kampus, prodi, negara), lalu ajakan SNBP/Compass. Kolom cari pindah ke bawah judul section daftar (`EksplorSearch`).
     - Logo 228 kampus dari Wikipedia di `src/assets/kampus-logo/` (sumber di `SUMBER.md`); kampus lain memakai inisial.
     - Profil prodi `/jurusan/prodi/:kunci`: tentang, yang dipelajari, prospek kerja, mapel pendukung, cocok untuk siapa, jalur masuk. Isi dari katalog jurusan kalau ada, kalau tidak dari gambaran umum per rumpun (`src/data/prodiProfil.ts`, ditandai "gambaran umum"). Foto jurusan dari Wikimedia Commons di `src/assets/jurusan-foto/`.
-  - **Belum:** preview 6 kampus di beranda.
-- [ ] 12E — Latihan Soal `/latihan-soal` sesuai `docs/design/publik/`, riwayat tersimpan, menu Latihan Soal. Tombol contoh soal di beranda untuk akun daftar mandiri diarahkan ke sini (sekarang hanya catatan "segera hadir").
+  - **Preview 6 kampus di beranda** (`KampusPreviewSection`, setelah preview Jurusan): UI, ITB, Unsri, Telkom, PKN STAN, dan NUS supaya jenisnya beragam dan semuanya punya logo (daftar id di `KAMPUS_PREVIEW`, `content/landing.ts`), lalu tombol "Lihat semua kampus". Kartunya sama dengan di `/kampus` (`components/eksplor/KampusCard.tsx`). Section ini dimuat terpisah karena membawa daftar semua logo kampus. Logo PKN STAN, NUS, NTU, dan Melbourne kini juga tampil di Eksplor Kampus.
+  - **Hero beranda (lanjutan 12A):** tinggi hero pas satu layar laptop (tinggi layar dikurangi header). Gambar 3 siswa di depan sekolah (buatan Gemini, `assets/publik/hero-siswa.webp`), dua kartu angka kampus dan prodi dari `getKampusStats`, bukit pastel di belakang, dan awan kecil sebagai pembatas bawah (`HeroHias.tsx`). Logo sekolah tidak tertutup siswa di HP, tablet, dan laptop.
+- [x] 12E — Latihan Soal `/latihan-soal` (dirombak setelah masukan Maulana; gaya terinspirasi situs belajar UTBK, tema gelap ORBIDU, ikon lucide tanpa emoji) dan latihan di dashboard akun daftar mandiri.
+  - **Halaman pengenalan** (`app/LatihanSoalPage.tsx`, `components/latihan/`, teks `content/latihanSoal.ts`), terbuka untuk semua:
+    - Hero langit malam: maskot di tengah orbit, 8 ikon 3D buatan Gemini (`assets/latihan/`, tanpa ubin) yang keluar dari tengah planet saat halaman dibuka lalu melayang, simbol matematika samar, meteor. Tombol: tamu → Daftar (lalu ke Siap SNBT), sudah masuk → dashboard latihan.
+    - "Kenapa latihan di ORBIDU" berbentuk roadmap: jalur putus-putus meliuk yang mengalir, maskot tanpa latar dan tanpa nomor di tiap langkah dengan ekspresi berbeda (bingung, kaget, semangat, penasaran), dan contoh tampilan berlabel "Contoh tampilan" (soal + pembahasan, akurasi per subtes, tryout bertimer, peluang SNBP).
+    - Pilihan ujian: UTBK-SNBT dan Rasionalisasi SNBP terbuka; TKA, SKD, dan Ujian Mandiri "Segera hadir". Ajakan penutup navy tanpa pohon. Gelembung hero dan strip ringkasan dihapus atas masukan Maulana.
+  - **Latar doodle seragam** (`components/landing/DoodleLatar.tsx`, gambar `assets/doodle/`, prompt `docs/design/publik/PROMPT_DOODLE.md`): 24 doodle garis biru bertema antariksa dan belajar di tepi kiri-kanan, bergerak pelan (naik-turun, bergoyang, berputar; mati saat animasi dikurangi). Dipasang di section terang semua halaman publik (Beranda, Untuk Sekolah, Jurusan, Kampus, Latihan Soal, Tentang Kami, FAQ), tidak di auth dan portal.
+  - **Portal:** sidebar di laptop (`PortalSidebar.tsx`, dengan "Kembali ke beranda" dan Keluar), menu bawah di HP dan tablet; menu akun di header punya "Beranda".
+  - **Navbar publik setelah masuk:** menu akun (avatar dan nama) berisi Dashboard dan Keluar (`PublicAccountMenu.tsx`), menggantikan "Buka Portal".
+  - Beranda: tombol contoh soal "Ayo latihan" ke Siap SNBT di portal (tamu → Daftar lalu ke sana). Footer: "Latihan Soal".
+  - Hero Jurusan/Kampus: maskot, orbit, dan gelembung di kiri atas dihapus.
 - [ ] 12F — Rasionalisasi SNBP dan Akunku dengan layout publik, pilihan kampus/prodi dari data tim, navbar setelah login (menu akun), dan menu bawah HP gaya publik.
 - [ ] 12G — Sambungkan backend (API_CONTRACT bagian 19–20) begitu siap dari Naufal.
 - [ ] 12H — Finishing: cek 360px, 768px, 1440px; build `VITE_USE_MOCK=false` dan pastikan tidak ada file `src/mocks/` di hasil build.

@@ -14,6 +14,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import PageLoader from "@/components/ui/PageLoader";
 import { usePageTitle } from "@/lib/usePageTitle";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 /** Ringkasan, angka, dan catatan tabel sesuai jenis kampus. */
 function profil(kampus: Kampus) {
@@ -98,7 +99,8 @@ export default function KampusDetailPage() {
   const { kampus, prodi } = data;
   const info = profil(kampus);
   return (
-    <div className="bg-surface-soft pb-14 lg:pb-20">
+    <div className="relative isolate bg-surface-soft pb-14 lg:pb-20">
+      <DoodleLatar ubin={10} />
       <DetailHero
         back={{ label: T.back, to: ROUTES.kampus }}
         avatar={<KampusAvatar kampus={kampus} className="h-16 w-16 text-lg sm:h-20 sm:w-20 sm:text-xl" />}
