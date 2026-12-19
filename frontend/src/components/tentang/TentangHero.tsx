@@ -3,7 +3,6 @@ import { Compass, Footprints, Sparkles, type LucideIcon } from "lucide-react";
 import { TENTANG_HERO } from "@/content/tentangKami";
 import { usePauseOffscreen } from "@/lib/usePauseOffscreen";
 import { Meteors, Starfield, type MeteorSpec } from "@/components/landing/motion/Sky";
-import Cloud from "@/components/landing/motion/Cloud";
 import MascotFigure from "@/components/mascot/MascotFigure";
 import { PillButton } from "@/components/landing/primitives";
 import pohonKanan from "@/assets/publik/sekolah/sekolah-pohon-kanan.svg";
@@ -35,13 +34,10 @@ const STEP_STYLE: { pos: string; Icon: LucideIcon; tone: string; delay: string }
   { pos: "left-[2%] top-[66%]", Icon: Footprints, tone: "bg-tint-green-bg/20 text-night-positive", delay: "[animation-delay:-3.5s]" },
 ];
 
-/** Ilustrasi: pohon, awan, tanah, dan maskot di atas roket dengan tiga label perjalanan. */
+/** Ilustrasi: pohon, tanah, dan maskot di atas roket dengan tiga label perjalanan. */
 function HeroArt({ className }: { className: string }) {
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute aspect-[1730/836] ${className}`}>
-      <Cloud className="opacity-80" style={at(1560, 150, 420)} />
-      <Cloud className="opacity-70 [animation-direction:alternate-reverse] [animation-duration:16s]" style={at(1180, 760, 420)} />
-      <Cloud className="opacity-70 [animation-duration:20s]" style={at(160, 760, 380)} />
       <img src={pohonKanan} alt="" className={`${IMG} origin-bottom motion-safe:animate-ob-goyang`} style={at(1568, 278, 224)} />
 
       {/* Maskot dan roket bergerak bersama; api roket berkedip. Roket dan api berbagi viewBox yang sama. */}

@@ -20,15 +20,20 @@ import type { Role } from "@/types/backend";
 /** Semua URL aplikasi di satu tempat (sesuai peta halaman docs/SPEK_SISWA.md). */
 export const ROUTES = {
   landing: "/",
-  jurusan: "/jurusan",
-  untukSekolah: "/untuk-sekolah",
+  /** Eksplor: satu halaman untuk Jurusan dan Kampus, mode dipilih lewat ?mode=kampus. */
+  eksplor: "/eksplor",
+  jurusan: "/eksplor",
+  /** Halaman untuk sekolah, guru BK, dan wali kelas (Kemitraan Sekolah). */
+  untukSekolah: "/sekolah",
   tentangKami: "/tentang-kami",
-  faq: "/faq",
+  /** FAQ dan Hubungi Kami ada di bagian paling bawah beranda. */
+  faq: "/#faq",
+  kontak: "/#kontak",
   jurusanDetail: (id: string) => `/jurusan/${id}`,
   /** Daya tampung satu kelompok prodi di semua PTN, mis. /jurusan/prodi/informatika-s1. */
   prodiDayaTampung: (kunci: string) => `/jurusan/prodi/${kunci}`,
   /** Eksplor Kampus (SPEK bagian 13, 12D). */
-  kampus: "/kampus",
+  kampus: "/eksplor?mode=kampus",
   kampusDetail: (slug: string) => `/kampus/${slug}`,
   /**
    * Halaman pengenalan Latihan Soal (SPEK 12E), terbuka untuk semua. Latihannya sendiri
@@ -166,4 +171,4 @@ export const PUBLIC_PORTAL_PREFIXES: string[] = ["/portal/latihan/", "/portal/tr
  * Kampus, Rasionalisasi, Latihan Soal, dan Akunku ditambahkan di sini
  * bersama halamannya (12D–12F). Nama fiturnya ada di content/auth.ts (AUTH_GATE).
  */
-export const MEMBER_PATHS: string[] = [ROUTES.jurusan, ROUTES.kampus];
+export const MEMBER_PATHS: string[] = [ROUTES.eksplor, "/jurusan", "/kampus"];

@@ -17,6 +17,7 @@ import { getSnbpDraft } from "@/services/snbpService";
 import { CategoryChip } from "@/components/snbp/ChoiceResultCard";
 import DashboardHero from "./DashboardHero";
 import TimelineCard from "./TimelineCard";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 import { CardButton, CardError, CardLink, CardSkeleton, DashCard, EmptyPanel } from "./DashCard";
 
 type Next = NonNullable<Parameters<typeof DashboardHero>[0]["next"]>;
@@ -79,6 +80,9 @@ export default function PublicDashboard({ user }: { user: MeUser }) {
 
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
+      {/* Pembungkus setinggi isi supaya latar doodle ikut sepanjang halaman yang digulir. */}
+      <div className="relative isolate min-h-full">
+      <DoodleLatar ubin={6} />
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-8">
         <DashboardHero
           now={now}
@@ -168,6 +172,7 @@ export default function PublicDashboard({ user }: { user: MeUser }) {
             </Link>
           </section>
         </div>
+      </div>
       </div>
     </div>
   );

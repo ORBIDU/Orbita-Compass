@@ -8,7 +8,7 @@ import NavyCta from "@/components/landing/NavyCta";
 
 /**
  * Tentang Kami (/tentang-kami), desain docs/design/publik/TentangKami-Desktop.webp
- * tanpa bagian "Hubungi Kami" (sudah ada di /faq). Teks di src/content/tentangKami.ts.
+ * tanpa bagian "Hubungi Kami" (sudah ada di bagian bawah beranda). Teks di src/content/tentangKami.ts.
  */
 export default function TentangKamiPage() {
   usePageTitle(TENTANG_PAGE_TITLE);

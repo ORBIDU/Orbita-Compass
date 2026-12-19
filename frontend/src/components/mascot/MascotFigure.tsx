@@ -17,11 +17,11 @@ interface MascotFigureProps {
 }
 
 export type MascotMouth = "senyum" | "buka" | "lebar" | "o" | "gelombang";
-export type MascotEyes = "normal" | "kaget" | "pusing" | "api";
+export type MascotEyes = "normal" | "kaget" | "pusing" | "api" | "senang";
 
 const EYE_X = [277, 363];
 
-/** Mata selain bawaan: kaget (bulat besar), pusing (spiral berputar), api (semangat). */
+/** Mata selain bawaan: kaget (bulat besar), pusing (spiral berputar), api (semangat), senang (^-^). */
 function SpecialEyes({ shape }: { shape: Exclude<MascotEyes, "normal"> }) {
   if (shape === "kaget") {
     return (
@@ -48,6 +48,16 @@ function SpecialEyes({ shape }: { shape: Exclude<MascotEyes, "normal"> }) {
               className="stroke-space-2"
             />
           </g>
+        ))}
+      </g>
+    );
+  }
+  if (shape === "senang") {
+    // Mata melengkung ke atas seperti ^-^
+    return (
+      <g>
+        {EYE_X.map((x) => (
+          <path key={x} d={`M${x - 16} 264 Q${x} 238 ${x + 16} 264`} fill="none" strokeWidth="6" strokeLinecap="round" className="stroke-space-2" />
         ))}
       </g>
     );
@@ -135,7 +145,7 @@ export default function MascotFigure({ lookX = 0, lookY = 0, tilt = 0, animated 
           {/* Wajah dari desain maskot terbaru: mata hitam berkilau, pipi biru muda, senyum kecil. */}
           {eyes === "normal" ? (
             <g className={animated ? "origin-center [transform-box:fill-box] motion-safe:animate-ob-blink" : undefined}>
-              <g transform={`translate(${lookX * 0.6} ${lookY * 0.6})`}>
+              <g style={{ transform: `translate(${lookX * 0.6}px, ${lookY * 0.6}px)`, transition: "transform 0.5s ease" }}>
                 <circle cx="277" cy="258" r="17" className="fill-black" />
                 <circle cx="363" cy="258" r="17" className="fill-black" />
                 <circle cx="282" cy="251.5" r="6" className="fill-white" />

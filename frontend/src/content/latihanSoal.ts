@@ -22,7 +22,6 @@ export const LATIHAN_FITUR = {
   titleTop: "Kenapa latihan di",
   titleBottom: "bikin kamu lebih siap?",
   subtitle: "Satu tempat buat latihan, tryout, dan cek peluang SNBP.",
-  contoh: "Contoh tampilan",
   soal: {
     kicker: "Pembahasan",
     titleAccent: "Setiap soal",

@@ -161,8 +161,15 @@ export function MisiSection() {
           {M.items.map((item, i) => {
             const { Icon, tone } = MISI_ICON[item.icon];
             return (
-              <Reveal key={item.title} delay={(i % 3) * 100} className="flex flex-col rounded-card-lg bg-white p-6 shadow-card ring-1 ring-sun-2/30">
-                <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone}`}>
+              <Reveal
+                key={item.title}
+                delay={(i % 3) * 100}
+                className="group flex flex-col rounded-card-lg bg-white p-6 shadow-card ring-1 ring-sun-2/30 transition duration-300 hover:-translate-y-1.5 hover:shadow-lift"
+              >
+                <span
+                  className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 motion-safe:animate-ob-float ${tone}`}
+                  style={{ animationDelay: `-${i * 0.8}s` }}
+                >
                   <Icon size={22} strokeWidth={2} aria-hidden="true" />
                 </span>
                 <h3 className="mt-4 text-base font-bold text-space-2 lg:text-lg">{item.title}</h3>

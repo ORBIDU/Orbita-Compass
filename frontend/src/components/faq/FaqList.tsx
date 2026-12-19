@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { ChevronDown, GraduationCap, Info, Landmark, ListChecks, Rocket, School, type LucideIcon } from "lucide-react";
-import { FAQ_LIST, type FaqIcon } from "@/content/faq";
+import { FAQ_HEAD, FAQ_LIST, type FaqIcon } from "@/content/faq";
+import { SectionHead } from "@/components/landing/primitives";
 import DoodleLatar from "@/components/landing/DoodleLatar";
 
 const ICONS: Record<FaqIcon, LucideIcon> = {
@@ -66,8 +67,11 @@ export default function FaqList() {
   }
 
   return (
-    <section className="relative isolate bg-white">
+    <section id="faq" aria-label={FAQ_HEAD.kicker} className="relative isolate scroll-mt-16 bg-white pt-16 lg:scroll-mt-20 lg:pt-24">
       <DoodleLatar ubin={6} />
+      <div className="px-5 sm:px-8">
+        <SectionHead kicker={FAQ_HEAD.kicker} title={FAQ_HEAD.title} subtitle={FAQ_HEAD.body} />
+      </div>
       <div className="mx-auto w-full max-w-[1200px] px-5 py-10 sm:px-8 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 lg:px-12 lg:py-16 xl:gap-14">
         {/* Kategori */}
         <nav aria-label={FAQ_LIST.categoriesLabel} className="sticky top-16 z-10 -mx-5 bg-white/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8 lg:top-28 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:backdrop-blur-none">

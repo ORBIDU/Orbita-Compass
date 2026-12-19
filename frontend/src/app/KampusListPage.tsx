@@ -150,7 +150,8 @@ export default function KampusListPage() {
 
   function resetAll() {
     setSearch("");
-    setParams({}, { replace: true });
+    // Tetap di mode Kampus halaman Eksplor.
+    setParams({ mode: "kampus" }, { replace: true });
   }
 
   return (

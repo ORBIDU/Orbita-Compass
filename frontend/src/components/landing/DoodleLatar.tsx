@@ -17,9 +17,9 @@ type Nama =
 type Gerak = "ayun" | "goyang" | "putar";
 
 const GERAK: Record<Gerak, string> = {
-  ayun: "motion-safe:animate-ob-ayun",
-  goyang: "motion-safe:animate-ob-goyang",
-  putar: "motion-safe:animate-ob-putar-pelan",
+  ayun: "motion-safe:animate-ob-doodle-ayun",
+  goyang: "motion-safe:animate-ob-doodle-goyang",
+  putar: "motion-safe:animate-ob-doodle-putar",
 };
 
 interface Item {

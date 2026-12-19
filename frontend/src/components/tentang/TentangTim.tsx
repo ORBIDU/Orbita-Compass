@@ -1,93 +1,82 @@
-import { useRef, useState, type PointerEvent } from "react";
-import { ChevronLeft, ChevronRight, UserRound } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { TENTANG_TIM, type TeamMember } from "@/content/tentangKami";
 import { Badge, CONTAINER } from "@/components/landing/primitives";
+import Reveal from "@/components/landing/motion/Reveal";
 import DoodleLatar from "@/components/landing/DoodleLatar";
 
-/** Foto anggota; kalau belum ada, avatar bawaan. */
-function Avatar({ member, big }: { member: TeamMember; big: boolean }) {
-  const size = big ? "h-24 w-24 lg:h-28 lg:w-28" : "h-20 w-20 lg:h-24 lg:w-24";
+/** Dua huruf awal nama, tanpa gelar dan singkatan (mis. "Dr.", "M."). */
+function inisial(name: string): string {
+  const kata = name
+    .split(",")[0]
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !w.endsWith("."));
+  return (kata[0]?.[0] ?? "") + (kata[1]?.[0] ?? "");
+}
+
+/** Warna avatar bergantian supaya kartu tidak seragam. */
+const WARNA = ["bg-gradient-orbit", "bg-gradient-sun", "bg-gradient-to-br from-[#7C5CFF] to-[#B07CFF]", "bg-gradient-to-br from-[#0E9F6E] to-[#34C38F]"];
+
+function Kartu({ member, i, dosen }: { member: TeamMember; i: number; dosen?: boolean }) {
   return (
-    <span className={`relative flex items-center justify-center rounded-full border-2 border-dashed p-1.5 ${big ? "border-orbit-1/60" : "border-orbit-1/35"}`}>
-      {member.photo ? (
-        <img src={member.photo} alt="" className={`${size} rounded-full object-cover`} />
-      ) : (
-        <span aria-hidden="true" className={`${size} flex items-center justify-center rounded-full bg-gradient-orbit text-white`}>
-          <UserRound className="h-1/2 w-1/2" strokeWidth={1.8} />
+    <Reveal delay={(i % 4) * 80} className="h-full">
+      <article className="group relative flex h-full flex-col items-center rounded-[24px] bg-white px-4 pb-6 pt-7 text-center shadow-card ring-1 ring-rim-faint transition duration-300 hover:-translate-y-1.5 hover:shadow-lift">
+        <span className="relative">
+          {/* Cincin orbit putus-putus yang berputar pelan di sekitar avatar. */}
+          <span aria-hidden="true" className="absolute -inset-2 rounded-full border-2 border-dashed border-orbit-2/30 motion-safe:animate-ob-orbit" />
+          {member.photo ? (
+            <img src={member.photo} alt="" className="relative h-24 w-24 rounded-full object-cover lg:h-28 lg:w-28" />
+          ) : (
+            <span
+              aria-hidden="true"
+              className={`relative grid h-24 w-24 place-items-center rounded-full text-2xl font-bold text-white transition-transform duration-300 group-hover:scale-105 lg:h-28 lg:w-28 lg:text-3xl ${WARNA[i % WARNA.length]}`}
+            >
+              {inisial(member.name)}
+            </span>
+          )}
+          {dosen && (
+            <span aria-hidden="true" className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full bg-white text-sun-1 shadow-card">
+              <GraduationCap size={17} />
+            </span>
+          )}
         </span>
-      )}
-    </span>
+        <h4 className="mt-5 text-balance text-[15px] font-bold leading-snug text-space-2 lg:text-base">{member.name}</h4>
+        <p className="mt-1 text-[13px] text-prose">{member.role}</p>
+      </article>
+    </Reveal>
   );
 }
 
-function Card({ member, center, className = "" }: { member: TeamMember; center: boolean; className?: string }) {
-  return (
-    <article
-      className={`flex flex-col items-center rounded-card-lg bg-white px-5 text-center shadow-card ring-1 ring-rim-faint transition-all duration-300 ${
-        center ? "w-full max-w-[300px] py-8 lg:max-w-[320px]" : "w-full max-w-[260px] py-6 opacity-90"
-      } ${className}`}
-    >
-      <Avatar member={member} big={center} />
-      <h3 className={`mt-4 font-bold text-space-2 ${center ? "text-lg lg:text-xl" : "text-base"}`}>{member.name}</h3>
-      <p className="mt-0.5 text-xs font-semibold text-orbit-1">{member.role}</p>
-      <p className="mt-3 rounded-xl bg-surface-soft px-3 py-2.5 text-[13px] leading-relaxed text-prose">{member.body}</p>
-    </article>
-  );
-}
-
-/** Meet the Team: carousel; desktop/tablet tiga kartu (tengah lebih besar), HP satu kartu. Bisa digeser. */
+/** Meet the Team: dosen di baris pertama, lalu sembilan anggota tim dalam grid. */
 export default function TentangTim() {
   const T = TENTANG_TIM;
-  const n = T.members.length;
-  // Mulai dari anggota kedua supaya tiga kartu pertama tampil seperti desain (Dhiya di tengah).
-  const [i, setI] = useState(Math.min(1, n - 1));
-  const startX = useRef<number | null>(null);
-  const go = (d: number) => setI((v) => (v + d + n) % n);
-
-  function onPointerDown(e: PointerEvent) {
-    if (e.pointerType !== "mouse") startX.current = e.clientX;
-  }
-  function onPointerUp(e: PointerEvent) {
-    if (startX.current === null) return;
-    const dx = e.clientX - startX.current;
-    startX.current = null;
-    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-  }
-
-  const arrow =
-    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-space-2 shadow-card ring-1 ring-rim-faint transition hover:text-orbit-1 lg:h-14 lg:w-14";
-
   return (
-    <section className="relative isolate overflow-hidden bg-surface-blue/60 py-16 lg:py-24">
-      <DoodleLatar />
+    <section aria-labelledby="tentang-tim" className="relative isolate overflow-hidden bg-surface-blue/60 py-16 lg:py-24">
+      <DoodleLatar ubin={6} />
       <div className={`${CONTAINER} flex flex-col items-center xl:max-w-[1200px]`}>
         <Badge>{T.badge}</Badge>
-        <h2 className="mt-3 text-[26px] font-bold text-space-2 lg:text-[38px]">{T.title}</h2>
+        <h2 id="tentang-tim" className="mt-3 text-[26px] font-bold text-space-2 lg:text-[38px]">
+          {T.title}
+        </h2>
         <p className="mt-3 max-w-[720px] text-center text-base leading-[1.65] text-prose">{T.body}</p>
 
-        <div className="mt-10 flex w-full items-center justify-center gap-3 sm:gap-5 lg:mt-12">
-          <button type="button" onClick={() => go(-1)} aria-label={T.prev} className={arrow}>
-            <ChevronLeft size={22} strokeWidth={2.4} aria-hidden="true" />
-          </button>
+        <h3 className="mt-12 text-sm font-bold uppercase tracking-[0.1em] text-orbit-1">{T.dosenTitle}</h3>
+        <ul className="mt-5 grid w-full max-w-[860px] grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 lg:gap-6">
+          {T.dosen.map((m, i) => (
+            <li key={m.name}>
+              <Kartu member={m} i={i + 1} dosen />
+            </li>
+          ))}
+        </ul>
 
-          <div
-            className="flex flex-1 touch-pan-y items-center justify-center gap-4 lg:gap-6"
-            onPointerDown={onPointerDown}
-            onPointerUp={onPointerUp}
-            onPointerCancel={() => (startX.current = null)}
-            aria-live="polite"
-          >
-            {[-1, 0, 1].map((d) => {
-              const idx = (i + d + n) % n;
-              return <Card key={`${idx}-${d}`} member={T.members[idx]} center={d === 0} className={d === 0 ? "" : "hidden md:flex"} />;
-            })}
-          </div>
-
-          <button type="button" onClick={() => go(1)} aria-label={T.next} className={arrow}>
-            <ChevronRight size={22} strokeWidth={2.4} aria-hidden="true" />
-          </button>
-        </div>
-        <p className="mt-6 text-sm font-semibold text-prose-dim">{T.position(i + 1, n)}</p>
+        <h3 className="mt-14 text-sm font-bold uppercase tracking-[0.1em] text-orbit-1">{T.timTitle}</h3>
+        <ul className="mt-5 grid w-full max-w-[860px] grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-6">
+          {T.members.map((m, i) => (
+            // HP (2 kolom): anggota terakhir di tengah supaya tidak sendirian di kiri.
+            <li key={m.name} className="max-sm:last:col-span-2 max-sm:last:mx-auto max-sm:last:w-[calc(50%-8px)]">
+              <Kartu member={m} i={i} />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

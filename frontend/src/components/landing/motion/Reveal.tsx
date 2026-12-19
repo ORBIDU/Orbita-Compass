@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ElementType, type ReactNode } from "r
 
 /**
  * Isi muncul halus (naik + memudar masuk) saat pertama kali terlihat ketika
- * di-scroll. Tanpa JavaScript atau kalau pengguna meminta animasi dikurangi,
+ * di-scroll. Setelah terlihat, elemen diberi atribut data-shown supaya isinya bisa
+ * ikut bergerak (mis. `group/tampil` + `group-data-[shown]/tampil:animate-...`). Tanpa JavaScript atau kalau pengguna meminta animasi dikurangi,
  * isi langsung tampil seperti biasa.
  */
 export default function Reveal({
@@ -42,6 +43,7 @@ export default function Reveal({
   return (
     <Tag
       ref={ref}
+      data-shown={shown ? "" : undefined}
       className={`${className} ${shown ? "motion-safe:animate-ob-muncul" : "motion-safe:opacity-0"}`}
       style={shown && delay ? { animationDelay: `${delay}ms` } : undefined}
     >

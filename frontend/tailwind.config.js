@@ -206,8 +206,8 @@ export default {
         // Animasi landing dan auth (mati otomatis lewat motion-safe / prefers-reduced-motion)
         "ob-float": { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-12px)" } },
         // Doodle latar: naik-turun pelan dan bergoyang kiri-kanan.
-        "ob-ayun": { "0%, 100%": { transform: "translateY(0) rotate(0deg)" }, "50%": { transform: "translateY(-10px) rotate(4deg)" } },
-        "ob-goyang": { "0%, 100%": { transform: "rotate(-10deg)" }, "50%": { transform: "rotate(10deg)" } },
+        "ob-doodle-ayun": { "0%, 100%": { transform: "translateY(0) rotate(0deg)" }, "50%": { transform: "translateY(-10px) rotate(4deg)" } },
+        "ob-doodle-goyang": { "0%, 100%": { transform: "rotate(-10deg)" }, "50%": { transform: "rotate(10deg)" } },
         // Titik-titik jalur roadmap mengalir pelan ke bawah.
         "ob-jalur": { to: { strokeDashoffset: "-28" } },
         "ob-blink": { "0%, 92%, 100%": { transform: "scaleY(1)" }, "94%": { transform: "scaleY(0.08)" }, "96%": { transform: "scaleY(1)" } },
@@ -249,15 +249,17 @@ export default {
         "ob-guncang": { "0%, 100%": { transform: "translateX(0)" }, "20%": { transform: "translateX(-14px) rotate(-6deg)" }, "40%": { transform: "translateX(12px) rotate(5deg)" }, "60%": { transform: "translateX(-8px) rotate(-3deg)" }, "80%": { transform: "translateX(5px)" } },
         "ob-turun": { from: { transform: "translateY(-160px)", opacity: "0" }, to: { transform: "translateY(0)", opacity: "1" } },
         "ob-naik-pergi": { from: { transform: "translateY(0)", opacity: "1" }, to: { transform: "translateY(-160px)", opacity: "0" } },
+        "ob-gores": { from: { strokeDashoffset: "1" }, to: { strokeDashoffset: "0" } },
+        "ob-isi": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
         "ob-pop": { from: { transform: "scale(0)", opacity: "0" }, "70%": { transform: "scale(1.15)", opacity: "1" }, to: { transform: "scale(1)", opacity: "1" } },
         // Burung dan satelit melintasi langit hero Eksplor (components/eksplor/SkyLife.tsx).
         "ob-ayun": { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-14px)" } },
       },
       animation: {
         "ob-float": "ob-float 6s ease-in-out infinite",
-        "ob-ayun": "ob-ayun 7s ease-in-out infinite",
-        "ob-goyang": "ob-goyang 5s ease-in-out infinite",
-        "ob-putar-pelan": "ob-orbit 28s linear infinite",
+        "ob-doodle-ayun": "ob-doodle-ayun 7s ease-in-out infinite",
+        "ob-doodle-goyang": "ob-doodle-goyang 5s ease-in-out infinite",
+        "ob-doodle-putar": "ob-orbit 28s linear infinite",
         "ob-jalur": "ob-jalur 1.6s linear infinite",
         "ob-blink": "ob-blink 5.5s infinite",
         "ob-flow": "ob-flow 18s linear infinite",
@@ -283,6 +285,8 @@ export default {
         "ob-guncang": "ob-guncang 0.6s ease-in-out both",
         "ob-turun": "ob-turun 0.8s cubic-bezier(.22,.8,.3,1) both",
         "ob-naik-pergi": "ob-naik-pergi 0.7s ease-in both",
+        "ob-gores": "ob-gores 1.2s cubic-bezier(.6,.1,.3,1) 0.5s both",
+        "ob-isi": "ob-isi 1.1s cubic-bezier(.22,.8,.3,1) both",
         "ob-pop": "ob-pop 0.45s cubic-bezier(.22,.8,.3,1) both",
         "ob-ayun": "ob-ayun 7s ease-in-out infinite",
       },

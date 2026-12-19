@@ -30,6 +30,7 @@ export const AUTH_MASUK = {
 export const AUTH_GATE = {
   note: (fitur: string) => `${fitur} khusus untuk pengguna terdaftar. Daftar gratis atau masuk dulu, nanti kamu langsung dibawa ke sana.`,
   features: {
+    "/eksplor": "Eksplor Jurusan & Kampus",
     "/jurusan": "Eksplor Jurusan",
     "/kampus": "Eksplor Kampus",
   } as Record<string, string>,

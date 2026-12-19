@@ -2,7 +2,7 @@ import { BRAND } from "@/config/brand";
 
 // Teks halaman Tentang Kami (/tentang-kami), mengikuti desain dari tim (pratinjau
 // docs/design/publik/TentangKami-Desktop.webp). Bagian "Hubungi Kami" dari desain
-// tidak dipakai karena sudah ada di /faq. Teks yang tidak terbaca di pratinjau
+// tidak dipakai karena sudah ada di bagian bawah beranda. Teks yang tidak terbaca di pratinjau
 // ditulis ulang sesuai fitur yang benar-benar ada; ganti di sini kalau teks resminya ada.
 
 const B = BRAND.name;
@@ -74,28 +74,35 @@ export const TENTANG_MISI = {
 
 export interface TeamMember {
   name: string;
+  /** Keterangan di bawah nama (sementara asal kampus; peran menyusul bersama foto). */
   role: string;
-  body: string;
-  /** URL foto. Kosong = avatar bawaan. */
+  /** URL foto. Kosong = avatar inisial. Foto dari Maulana menyusul. */
   photo?: string;
 }
 
-// BELUM DIPASTIKAN: hanya tiga nama yang terbaca dari desain dan semua foto belum ada.
-// Lengkapi nama, peran, deskripsi, dan foto 8 anggota lainnya di sini.
-const PLACEHOLDER: TeamMember = { name: "Anggota Tim", role: "Peran menyusul", body: "Profil anggota tim ini akan segera dilengkapi." };
+const UNSRI = "Universitas Sriwijaya";
 
 export const TENTANG_TIM = {
   badge: "Our Team",
   title: "Meet the Team!",
-  body: `${B} dibangun oleh tim yang peduli pada pendidikan, teknologi, dan perjalanan siswa. Kami bekerja bersama supaya merencanakan masa depan terasa lebih personal, jelas, dan mudah dipahami.`,
-  prev: "Anggota tim sebelumnya",
-  next: "Anggota tim berikutnya",
-  position: (current: number, total: number) => `${current} dari ${total}`,
+  body: `${B} dibangun oleh mahasiswa ${UNSRI} yang peduli pada pendidikan, teknologi, dan perjalanan siswa, bersama dosen yang mendampingi kami.`,
+  dosenTitle: "Dosen",
+  timTitle: "Tim",
+  dosen: [
+    { name: "Apriansyah Putra, S.Kom., M.Kom.", role: UNSRI },
+    { name: "Ari Wedhasmara, S.Kom., M.TI.", role: UNSRI },
+    { name: "Dr. Rahmat Izwan Heroza, S.T., M.T.", role: UNSRI },
+  ] satisfies TeamMember[],
   members: [
-    { name: "Alya Fahira", role: "UX Researcher", body: "Memahami kebutuhan siswa dan sekolah lewat riset pengguna." },
-    { name: "Dhiya Rizki Ramadhani", role: "Product Lead", body: "Menyelaraskan strategi produk, prioritas fitur, dan kebutuhan pengguna di setiap tahapan." },
-    { name: "Naufal Raffi Pratama", role: "Backend & AI Engineer", body: `Membangun sistem backend, basis data, API, dan integrasi AI ${B}.` },
-    ...Array.from({ length: 8 }, () => PLACEHOLDER),
+    { name: "Dhiya Rizki Ramadhani", role: UNSRI },
+    { name: "Riza Aqilah Nashifah", role: UNSRI },
+    { name: "Maulana Adiatma", role: UNSRI },
+    { name: "M. Naufal Rafif Pratama", role: UNSRI },
+    { name: "Syawaluddin Boy Rambe", role: UNSRI },
+    { name: "Azalea Afifah", role: UNSRI },
+    { name: "Dwi Putri Ramadhani", role: UNSRI },
+    { name: "Tiur Rizki Sitinjak", role: UNSRI },
+    { name: "Alya Fahira", role: UNSRI },
   ] satisfies TeamMember[],
 };
 

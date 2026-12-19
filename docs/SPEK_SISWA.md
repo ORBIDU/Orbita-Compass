@@ -60,7 +60,7 @@ Acuan desain: `docs/design/publik/` (Beranda, Untuk Sekolah, Eksplor Jurusan, La
   - [x] Untuk Sekolah: hero bergerak (siswa di roket), kartu peran Siswa/Guru BK/Wali Kelas, "Apa yang Didapat Sekolah?", linimasa lima langkah dengan lanskap sekolah, CTA ke WhatsApp. Teks di `frontend/src/content/untukSekolah.ts`.
   - [x] Latihan Soal (dikerjakan di 12E).
 - [x] Tentang Kami (`/tentang-kami`, desain dari tim: `docs/design/publik/TentangKami-Desktop.webp`, tanpa bagian "Hubungi Kami" karena sudah ada di `/faq`): hero navy dengan maskot di roket dan label Potensi/Arah/Langkah, Our Story, "Your journey, Your orbit" dengan diagram cabang pilihan, enam pilar misi, carousel Meet the Team (3 kartu, geser kiri/kanan, HP 1 kartu), ekosistem kolaborasi, CTA "Ready to find your orbit". Teks di `frontend/src/content/tentangKami.ts`.
-  - [ ] Data tim (BELUM DIPASTIKAN): baru 3 dari 11 nama yang diketahui, semua foto belum ada (memakai avatar bawaan).
+  - [ ] Foto tim: 9 anggota dan 3 dosen sudah tercantum, fotonya belum ada (memakai avatar inisial).
   - [ ] Ganti teks yang tidak terbaca di pratinjau desain dengan teks resmi, dan ilustrasi "Kebingungan Setelah SMA?" (sementara memakai siswa bingung dari beranda).
 - [x] 10E — FAQ (`/faq`) dan Hubungi Kami: hero malam dengan ilustrasi desain dan bola tanda tanya, kategori di kiri (HP: tombol geser) dengan pertanyaan accordion per kategori, kartu Kontak Resmi, form "Kirim Pesan Langsung" yang membuka WhatsApp dengan pesan terisi. Teks di `frontend/src/content/faq.ts`. Menu FAQ dan link footer "Hubungi Kami" (`/faq#kontak`) mengarah ke sini.
 
@@ -405,6 +405,17 @@ Sambil menunggu instrumen dari tim, ORBIDU dikenalkan ke umum sebelum dijual ke 
   - **Navbar publik setelah masuk:** menu akun (avatar dan nama) berisi Dashboard dan Keluar (`PublicAccountMenu.tsx`), menggantikan "Buka Portal".
   - Beranda: tombol contoh soal "Ayo latihan" ke Siap SNBT di portal (tamu → Daftar lalu ke sana). Footer: "Latihan Soal".
   - Hero Jurusan/Kampus: maskot, orbit, dan gelembung di kiri atas dihapus.
+- [x] 12E+ — Penataan ulang situs publik (masukan Maulana):
+  - Navbar: Beranda, Eksplor, Latihan Soal, Kemitraan Sekolah, Tentang Kami.
+  - **Eksplor** (`/eksplor`, `app/EksplorPage.tsx`): Jurusan dan Kampus satu halaman, mode lewat saklar di hero (`?mode=kampus`). `/jurusan` dan `/kampus` dialihkan ke sini; halaman detail tetap di `/jurusan/:slug` dan `/kampus/:slug`.
+  - **FAQ** pindah ke bagian paling bawah beranda (`/#faq`, `/#kontak`); `/faq` dialihkan, menu FAQ dihapus.
+  - **Kemitraan Sekolah** (`/sekolah`, dulu Untuk Sekolah), dirombak total:
+    - Hero luar angkasa setinggi layar: astronot pelajar naik roket (video Gemini dipotong jadi `roket-lambai.webp` dan `roket-melesat.webp` transparan) datang dari kanan, melambai dengan gelembung ajakan, lalu melesat ke kiri atas; maskot bereaksi (":0" lalu "^-^", mata baru `senang`). Planet, bulan, dan maskot hanya di laptop; di HP/tablet astronot di tengah dan lewat di belakang teks. Pita berjalan di bawah hero.
+    - Peran (Siswa, Guru BK, Wali Kelas) berganti sendiri dengan garis waktu; empat fitur dengan contoh tampilan yang bergerak saat di-scroll (`SekolahFitur.tsx`); manfaat di langit navy; cara kerja berupa roadmap maskot tanpa nomor (`CaraKerjaSection.tsx`).
+    - Roadmap maskot jadi komponen bersama Latihan Soal dan Kemitraan (`components/landing/RoadmapMaskot.tsx`). Aset lama (roket/siswa kaku, lanskap, gelombang) dihapus.
+  - **Tentang Kami**: kartu tim berupa grid (3 dosen + 9 anggota, Universitas Sriwijaya, avatar inisial sampai foto ada), kartu misi lebih hidup, awan hero dihapus.
+  - **Dashboard**: hero dengan langit bergerak, maskot, dan ikon 3D; kartu muncul halus; latar doodle.
+  - Bahan bersama contoh tampilan: `components/landing/ContohTampilan.tsx`.
 - [ ] 12F — Rasionalisasi SNBP dan Akunku dengan layout publik, pilihan kampus/prodi dari data tim, navbar setelah login (menu akun), dan menu bawah HP gaya publik.
 - [ ] 12G — Sambungkan backend (API_CONTRACT bagian 19–20) begitu siap dari Naufal.
 - [ ] 12H — Finishing: cek 360px, 768px, 1440px; build `VITE_USE_MOCK=false` dan pastikan tidak ada file `src/mocks/` di hasil build.

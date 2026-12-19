@@ -18,7 +18,7 @@ export function DashCard({ id, title, aside, children, className = "" }: DashCar
   return (
     <section
       aria-labelledby={id}
-      className={`relative flex min-w-0 flex-col gap-3.5 rounded-card border border-rim-soft bg-white p-5 lg:gap-[18px] lg:p-6 ${className}`}
+      className={`relative flex min-w-0 flex-col gap-3.5 rounded-card border border-rim-soft bg-white p-5 transition-shadow duration-300 hover:shadow-lift motion-safe:animate-ob-muncul lg:gap-[18px] lg:p-6 ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id={id} className="text-[17px] font-bold text-space-2 lg:text-lg">

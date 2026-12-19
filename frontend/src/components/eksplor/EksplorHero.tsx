@@ -21,7 +21,7 @@ interface EksplorHeroProps {
   stats: KampusStats | null;
 }
 
-/** Tombol pindah antara /jurusan dan /kampus, di atas angka ringkas. */
+/** Tombol pindah mode Jurusan/Kampus di halaman Eksplor (/eksplor dan /eksplor?mode=kampus). */
 function ModeTabs({ mode }: { mode: EksplorMode }) {
   const T = EKSPLOR_HERO.tabs;
   const tab = (active: boolean) =>

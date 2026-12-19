@@ -1,15 +1,15 @@
 import { BRAND, CONTACT } from "@/config/brand";
 
-// Teks halaman FAQ (/faq), mengikuti desain docs/design/publik/FAQ-Desktop.jpg.
+// Teks FAQ dan Hubungi Kami di bagian bawah beranda (dulu halaman /faq).
 // Jawaban hanya berisi hal yang benar-benar ada di produk; ubah di sini, bukan di komponen.
 
 const B = BRAND.name;
 const HI = BRAND.audience;
 
-export const FAQ_PAGE_TITLE = "FAQ";
-
-export const FAQ_HERO = {
-  title: "Temukan Jawabanmu di Sini",
+/** Judul section FAQ di beranda. */
+export const FAQ_HEAD = {
+  kicker: "FAQ",
+  title: "Temukan jawabanmu di sini",
   body: `Pelajari lebih lanjut bagaimana ${B} bekerja untuk membantumu menggapai impian.`,
 };
 

@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { Navigate, createBrowserRouter } from "react-router-dom";
+import { ROUTES } from "@/config/navigation";
 import PortalLayout from "@/layouts/PortalLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 import AdaptiveLayout from "@/layouts/AdaptiveLayout";
@@ -12,7 +13,6 @@ import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireMember, Require
 const LandingPage = lazy(() => import("@/app/LandingPage"));
 const UntukSekolahPage = lazy(() => import("@/app/UntukSekolahPage"));
 const TentangKamiPage = lazy(() => import("@/app/TentangKamiPage"));
-const FaqPage = lazy(() => import("@/app/FaqPage"));
 const ProfilPage = lazy(() => import("@/app/ProfilPage"));
 
 const AuthPage = lazy(() => import("@/app/AuthPage"));
@@ -31,10 +31,10 @@ const TryoutRunPage = lazy(() => import("@/app/TryoutRunPage"));
 const LatihanHasilPage = lazy(() => import("@/app/LatihanHasilPage"));
 const LaporanPage = lazy(() => import("@/app/LaporanPage"));
 const NotFoundPage = lazy(() => import("@/app/NotFoundPage"));
-const JurusanListPage = lazy(() => import("@/app/JurusanListPage"));
+const EksplorPage = lazy(() => import("@/app/EksplorPage"));
+const KeEksplor = lazy(() => import("@/app/EksplorPage").then((m) => ({ default: m.KeEksplor })));
 const JurusanDetailPage = lazy(() => import("@/app/JurusanDetailPage"));
 const ProdiDayaTampungPage = lazy(() => import("@/app/ProdiDayaTampungPage"));
-const KampusListPage = lazy(() => import("@/app/KampusListPage"));
 const KampusDetailPage = lazy(() => import("@/app/KampusDetailPage"));
 const LatihanSoalPage = lazy(() => import("@/app/LatihanSoalPage"));
 
@@ -76,9 +76,11 @@ export const router = createBrowserRouter([
             errorElement: <ErrorPage inLayout />,
             children: [
               { path: "/", element: <LandingPage /> },
-              { path: "/untuk-sekolah", element: <UntukSekolahPage /> },
+              { path: "/sekolah", element: <UntukSekolahPage /> },
+              { path: "/untuk-sekolah", element: <Navigate to={ROUTES.untukSekolah} replace /> },
               { path: "/tentang-kami", element: <TentangKamiPage /> },
-              { path: "/faq", element: <FaqPage /> },
+              // FAQ pindah ke bagian bawah beranda.
+              { path: "/faq", element: <Navigate to={ROUTES.faq} replace /> },
               // Pengenalan Latihan Soal (12E): terbuka untuk semua, tombolnya ke dashboard atau Daftar.
               { path: "/latihan-soal", element: <LatihanSoalPage /> },
             ],
@@ -92,6 +94,12 @@ export const router = createBrowserRouter([
         element: <RequireMember />,
         children: [
           {
+            // Eksplor Jurusan & Kampus dalam satu halaman (?mode=kampus).
+            path: "/eksplor",
+            element: <PublicLayout />,
+            children: [{ errorElement: <ErrorPage inLayout />, children: [{ index: true, element: <EksplorPage /> }] }],
+          },
+          {
             // Selalu tampil sebagai situs publik (juga untuk siswa yang sudah masuk),
             // sama seperti beranda; siswa kembali ke portal lewat "Buka Portal" di navbar.
             path: "/jurusan",
@@ -100,7 +108,7 @@ export const router = createBrowserRouter([
               {
                 errorElement: <ErrorPage inLayout />,
                 children: [
-                  { index: true, element: <JurusanListPage /> },
+                  { index: true, element: <KeEksplor mode="jurusan" /> },
                   { path: "prodi/:kunci", element: <ProdiDayaTampungPage /> },
                   { path: ":slug", element: <JurusanDetailPage /> },
                 ],
@@ -115,7 +123,7 @@ export const router = createBrowserRouter([
               {
                 errorElement: <ErrorPage inLayout />,
                 children: [
-                  { index: true, element: <KampusListPage /> },
+                  { index: true, element: <KeEksplor mode="kampus" /> },
                   { path: ":slug", element: <KampusDetailPage /> },
                 ],
               },

@@ -28,13 +28,11 @@ export const NAV = {
   close: "Tutup menu",
   items: [
     { label: "Beranda", to: ROUTES.landing },
-    { label: "Untuk Sekolah", to: ROUTES.untukSekolah },
-    // Label pendek (rencana navbar di RENCANA_PELUNCURAN_PUBLIK.md bagian 4) supaya 7 menu muat di laptop 1024px.
-    { label: "Jurusan", to: ROUTES.jurusan },
-    { label: "Kampus", to: ROUTES.kampus },
+    // Jurusan dan Kampus satu halaman (Eksplor); FAQ ada di bagian bawah beranda.
+    { label: "Eksplor", to: ROUTES.eksplor },
     { label: "Latihan Soal", to: ROUTES.latihanSoal },
+    { label: "Kemitraan Sekolah", to: ROUTES.untukSekolah },
     { label: "Tentang Kami", to: ROUTES.tentangKami },
-    { label: "FAQ", to: ROUTES.faq },
   ],
 };
 
@@ -233,10 +231,10 @@ export const FOOTER = {
     {
       title: "Kolaborasi",
       links: [
-        { label: "Untuk Sekolah", to: ROUTES.untukSekolah },
+        { label: "Kemitraan Sekolah", to: ROUTES.untukSekolah },
         { label: "Tentang Kami", to: ROUTES.tentangKami },
         { label: "FAQ", to: ROUTES.faq },
-        { label: "Hubungi Kami", to: `${ROUTES.faq}#kontak` },
+        { label: "Hubungi Kami", to: ROUTES.kontak },
       ],
     },
   ] satisfies { title: string; links: FooterLink[] }[],

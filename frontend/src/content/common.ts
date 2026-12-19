@@ -8,6 +8,9 @@ export const RETRY = "Coba lagi";
 /** Label kecil yang selalu tampil di mode dummy (VITE_USE_MOCK=true). */
 export const DEMO_LABEL = "Versi demo, data contoh";
 
+/** Label kartu contoh UI di situs publik, supaya tidak dikira data sungguhan. */
+export const CONTOH_TAMPILAN = "Contoh tampilan";
+
 /** Halaman error (errorElement router) saat komponen crash atau file halaman gagal dimuat. */
 export const ERROR_PAGE = {
   title: "Ada yang tidak beres di halaman ini",
