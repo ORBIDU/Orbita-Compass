@@ -90,7 +90,8 @@ export default function EksplorHero({ mode, stats }: EksplorHeroProps) {
   ];
 
   return (
-    <section ref={ref} className="relative overflow-hidden bg-eksplor-malam">
+    // Laptop: setinggi layar (dikurangi header 80px) supaya tidak ada bagian putih yang terlihat; isi di tengah.
+    <section ref={ref} className="relative overflow-hidden bg-eksplor-malam lg:flex lg:min-h-[calc(100svh-5rem)] lg:flex-col lg:justify-center">
       <SkyLife />
       <Meteors
         meteors={[
