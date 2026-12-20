@@ -127,30 +127,27 @@ export function ConsentCheckbox({
   );
 }
 
-/** Langkah 2: dua persetujuan terpisah, keduanya wajib. Waktunya dicatat server. */
-export function ConsentForm({ onSubmit }: { onSubmit: (consent: { parent: boolean; terms: boolean }) => Promise<void> }) {
-  const [parent, setParent] = useState(false);
+/** Langkah 2: persetujuan Syarat & Ketentuan dan Kebijakan Privasi (wajib). Waktunya dicatat server. */
+export function ConsentForm({ onSubmit }: { onSubmit: (consent: { terms: boolean }) => Promise<void> }) {
   const [terms, setTerms] = useState(false);
-  const [errors, setErrors] = useState<{ parent?: string; terms?: string }>({});
+  const [errors, setErrors] = useState<{ terms?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const inFlight = useRef(false);
-  const parentRef = useRef<HTMLInputElement>(null);
   const termsRef = useRef<HTMLInputElement>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (inFlight.current) return;
     setServerError(null);
-    const found = { parent: parent ? undefined : E.parentEmpty, terms: terms ? undefined : E.termsEmpty };
+    const found = { terms: terms ? undefined : E.termsEmpty };
     setErrors(found);
-    if (found.parent) return parentRef.current?.focus();
     if (found.terms) return termsRef.current?.focus();
 
     inFlight.current = true;
     setSubmitting(true);
     try {
-      await onSubmit({ parent, terms });
+      await onSubmit({ terms });
     } catch (err) {
       setServerError(serverMessage(err));
       setSubmitting(false);
@@ -162,17 +159,6 @@ export function ConsentForm({ onSubmit }: { onSubmit: (consent: { parent: boolea
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
       {serverError && <AuthAlert>{serverError}</AuthAlert>}
-      <ConsentCheckbox
-        inputRef={parentRef}
-        checked={parent}
-        onChange={(v) => {
-          setParent(v);
-          setErrors((x) => ({ ...x, parent: undefined }));
-        }}
-        error={errors.parent}
-      >
-        {C.parent}
-      </ConsentCheckbox>
       <ConsentCheckbox
         inputRef={termsRef}
         checked={terms}

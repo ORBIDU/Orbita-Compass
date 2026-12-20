@@ -19,8 +19,8 @@ export const HEADER = {
 
 /**
  * Menu navbar halaman publik (desain docs/design/publik).
- * Menu hanya ditambahkan setelah halamannya ada: Berita (12C), Kampus (12D),
- * Latihan Soal (12E), Rasionalisasi SNBP (12F). SPEK bagian 13.
+ * Menu hanya ditambahkan setelah halamannya ada: Kampus (12D), Latihan Soal (12E),
+ * Rasionalisasi SNBP (12F). Berita (12C) dibatalkan. SPEK bagian 13.
  */
 export const NAV = {
   label: "Menu utama",

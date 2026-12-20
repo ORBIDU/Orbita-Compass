@@ -81,7 +81,6 @@ export const FAQ_LIST = {
         { q: "Apakah hasilnya pasti?", a: "Tidak. Hasilnya estimasi untuk membantu kamu menyusun pilihan, bukan jaminan lolos. Kelulusan SNBP tetap mengikuti ketentuan resmi SNPMB." },
         { q: "Aku belum tahu masuk siswa eligible atau belum. Boleh coba?", a: "Boleh. Status eligible ditentukan sekolah. Sambil menunggu pengumuman, kamu tetap bisa melihat posisimu dan menyiapkan pilihan prodi." },
         { q: "Kenapa harus daftar dulu?", a: "Supaya isian dan hasilmu tersimpan, jadi kamu bisa membukanya lagi dan memperbaruinya kapan saja tanpa mengisi ulang." },
-        { q: "Kenapa ada persetujuan orang tua/wali?", a: `Sebagian besar pengguna masih di bawah umur, jadi ${B} meminta kamu memastikan orang tua/wali sudah tahu kamu memakai layanan ini.` },
       ],
     },
     {

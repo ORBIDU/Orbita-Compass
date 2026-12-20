@@ -110,7 +110,6 @@ export default function ProfilPage() {
           <AccountCard
             email={v.email}
             canChangePassword={v.canChangePassword}
-            parentConsentAt={v.parentConsentAt}
             onChangePassword={() => {
               setPwSaved(false);
               setPwOpen(true);

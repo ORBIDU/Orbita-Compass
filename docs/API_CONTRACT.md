@@ -38,6 +38,7 @@ diberi catatan lain. Detail tiap baris ada di bagian yang disebut.
 | 19 | Siap SNBP publik: masuk/daftar Google, jenis akun, rapor diisi sendiri, rasionalisasi data Dwi, CORS dan OAuth | 🔴 🟡 | Naufal; 19.1 dan 19.7 diperbarui di bagian 20 |
 | 20 | Peluncuran publik `orbidu.com`: data kampus tim, daftar/detail kampus, riwayat latihan, berita, keamanan, Better Auth (ditunda) | 🔴 | Naufal |
 | 21 | Scan foto rapor: baca nilai pengetahuan dari foto rapor (Gemini Vision lewat ai-engine) | 🔴 | Naufal |
+| 22 | Soal latihan dari server: acak, tidak mengulang, soal AI kalau stok habis, saringan soal rusak | 🟢 sudah dibuat di `frontend-siswa` | Maulana; perlu dicek Naufal |
 
 ---
 
@@ -145,6 +146,8 @@ Dibutuhkan oleh `/portal/profil` (SPEK bagian 11) dan sapaan Dashboard.
 - **Alasan:** SPEK memisahkan data yang diisi sekolah (terkunci) dan data yang diisi siswa.
 
 ### 2.4 Persetujuan orang tua/wali dan Syarat & Ketentuan 🔴
+
+> **Diubah Des 2026:** persetujuan orang tua/wali **tidak lagi diminta** (keputusan tim). Hanya Syarat & Ketentuan yang wajib: frontend mengirim `{ termsAccepted: true }`, backend (`authController.ts`) tidak lagi mewajibkan `parentConsent`, dan aktivasi hanya melihat `termsAcceptedAt`. Field `parentConsentAt` tetap ada di database tetapi tidak dipakai. Isian sekolah/kelas/kota juga dihapus dari form Daftar (kelas diisi di langkah aktivasi).
 Pengguna ORBIDU siswa SMA yang sebagian besar belum dewasa, jadi persetujuan perlu bisa dibuktikan. Karena akun dibuat admin (bagian 14), persetujuan **tidak lagi diberikan saat daftar**, melainkan saat **login pertama** di halaman Aktivasi (`/aktivasi`, SPEK bagian 3). Ada **dua persetujuan terpisah, keduanya wajib**:
 1. "Orang tua/wali sudah mengetahui dan menyetujui aku memakai ORBIDU."
 2. "Aku setuju dengan Syarat & Ketentuan dan Kebijakan Privasi ORBIDU."
@@ -781,7 +784,7 @@ PUT  /auth/password      ← { "currentPassword": "…", "newPassword": "…" }
 - Password baru: min. 8 karakter, berisi huruf dan angka, berbeda dari password lama. Server **wajib** mengecek password lama dan memberi batas percobaan.
 - `nickname` dikirim di `GET /auth/me` dan `GET /profile` (dipakai sapaan Dashboard); `avatarUrl` sudah ada di `User`.
 - **Sementara:** mode dummy menyimpan di data dummy. Mode backend menyimpan nama panggilan dan foto (gambar 256 px) di browser per akun (`orbita_profil_<userId>`, digabung ke data user saat `/auth/me` dibaca) dengan catatan "Tersimpan di perangkat ini"; ganti password dinonaktifkan dengan catatan.
-- Status persetujuan orang tua/wali di kartu Akun membaca `parentConsentAt` (bagian 2.4); dengan backend asli ditulis "belum bisa ditampilkan".
+- ~~Status persetujuan orang tua/wali di kartu Akun~~: dihapus (bagian 2.4).
 
 ### 13.4 Kondisi keluarga dan kondisi khusus: syarat sebelum diisi data asli 🔴
 Data ini sensitif (kondisi ekonomi, kebutuhan khusus, buta warna) dan hanya boleh terlihat oleh siswa itu sendiri, guru BK, dan wali kelas. **Jangan isi dengan data asli siswa sebelum:**
@@ -1165,3 +1168,38 @@ Aturan yang dibutuhkan:
 **Jangan pakai `POST /rapor/upload-pdf` yang sekarang:** isinya palsu dan **menimpa nilai asli** dengan 5 nilai karangan (BACKEND_MAP bagian 6 nomor 9). Sebaiknya dihapus atau diganti endpoint ini.
 
 **Menyalakan di frontend mode backend:** setelah endpoint siap, isi `VITE_RAPOR_SCAN=true` di `.env`. Selama belum, panel scan tidak tampil di mode backend.
+
+---
+
+## 22. Soal latihan dari server (sudah dibuat) 🟢
+
+Dikerjakan langsung di `backend-api/` (branch `frontend-siswa`) atas permintaan Maulana. **Naufal perlu meninjau sebelum digabung ke `main`.** Tidak ada perubahan tabel database.
+
+**Masalah sebelumnya:** latihan memakai bank contoh di frontend (5 soal per subtes, selalu sama); `GET /ptn/practice/questions` selalu mengambil soal terlama; `POST /ptn/practice/generate-ai` bisa dipanggil siapa saja (menghabiskan kuota Gemini) dan mengirim kunci jawaban; submit menghitung jawaban `null` sebagai pilihan A.
+
+**Endpoint baru / diubah** (`ptnRoutes.ts`, `ptnController.ts`, `services/practiceDrawService.ts`, `services/aiQuestionService.ts`):
+
+| Method | URL | Login | Isi |
+|---|---|---|---|
+| POST | `/ptn/practice/start` | 🔒 | Body `{ category: "snbt"\|"tka"\|"skd", subtest, count? (maks. 20) }`. Balikan `{ category, subtest, questions: [{ id, subtest, topic?, question, options }], fresh, generated, repeated }`. Tanpa kunci. |
+| POST | `/ptn/practice/check` | 🔒 | Body `{ questionId, choice }`. Balikan `{ questionId, choice, correct, answerIndex, explanation }` untuk soal itu saja. 400 kalau pilihan di luar rentang. |
+| POST | `/ptn/practice/submit` | 🔒 | Dipakai juga untuk latihan dengan `type: "LATIHAN_SNBT" \| "LATIHAN_TKA" \| "LATIHAN_SKD"`. Jawaban `null` = tidak dijawab (tidak lagi terbaca 0). |
+| POST | `/ptn/practice/generate-ai` | 🔒 ADMIN | Khusus admin. |
+| GET | `/ptn/practice/questions` | 🔒 | Sekarang diacak. |
+
+**Aturan `start`:**
+1. Nama subtes dicocokkan tanpa huruf besar dan kata "dalam" (frontend "Literasi dalam Bahasa Indonesia" = arsip "Literasi Bahasa Indonesia"; "PPKn" = "PPKN"; SKD memakai kode TWK/TIU/TKP).
+2. Soal diacak dan diutamakan yang **belum pernah dijawab** siswa itu (dibaca dari `TryoutSession` bertipe `LATIHAN_*`; soal yang dilewati boleh muncul lagi).
+3. Kalau stok habis: soal baru dibuat Gemini, divalidasi, disimpan ke bank (`source` "ORBIDU AI (...)"), lalu dipakai. Kuota `AI_DAILY_LIMIT` soal per hari untuk seluruh aplikasi (bawaan 100). Model bisa diganti lewat `GEMINI_MODEL` (bawaan `gemini-2.0-flash`).
+4. Kalau masih kurang, soal lama diulang supaya sesi tetap terisi.
+5. **Soal rusak disaring:** pilihan kosong/ganda, kurang dari 3 pilihan, atau bergantung pada gambar/tabel yang tidak ikut terbawa dari PDF. Dari arsip 1.051 soal, ±223 tersaring (sisa ±828; TKA Matematika tinggal 31 dari 70, Matematika Tingkat Lanjut 16 dari 36).
+
+**Perlu tindak lanjut tim data:**
+- Perbaiki atau buang soal arsip yang rusak (pilihan kosong, gambar hilang) di `prisma/data/master_questions.json`.
+- 20 soal SNBT pembahasannya hanya "Jawaban yang tepat untuk nomor X adalah opsi Y".
+- Hak pakai arsip (sumber "UTBK Asli BPPP Kemdikbud 2024", "Alternatifa Project", "CAT SKD Kedinasan BKN") dicek sebelum rilis.
+- SKD TKP di arsip memakai satu jawaban benar, bukan poin 1–5 per pilihan.
+
+**Frontend:** `soalService.ts` (sumber soal server) dan `data/practiceServer.ts` (sesi menyimpan soal dari server; kunci baru masuk setelah dicek). Aktif dengan `VITE_LATIHAN_SERVER=true` di mode backend. Tryout tetap memakai paket lokal sampai paket resmi dari tim ada.
+
+**Sudah diuji** dengan database PostgreSQL lokal sementara (seed + 1.051 soal): tanpa login 401, `generate-ai` oleh siswa 403, soal acak tanpa kunci, check/submit benar, soal yang dijawab tidak diulang sampai stok habis, 600 soal acak dari subtes rawan tanpa soal rusak, dan alur latihan di browser (mulai, cek, selesai, hasil, latihan lagi). **Belum diuji:** pembuatan soal oleh Gemini (tidak ada kunci API di lingkungan lokal).

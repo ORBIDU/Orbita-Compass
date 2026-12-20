@@ -47,12 +47,6 @@ export const AKUN = {
   password: "Password",
   change: "Ganti password",
   changeUnavailable: "Ganti password belum tersedia. Hubungi admin sekolah kalau perlu mengganti password.",
-  consentOk: "Persetujuan orang tua/wali tercatat",
-  consentOkDate: (date: string) => `Diberikan saat pertama masuk, ${date}`,
-  consentMissing: "Persetujuan orang tua/wali belum tercatat",
-  consentMissingBody: "Hubungi wali kelas supaya persetujuan orang tua/wali dicatat.",
-  consentUnknown: "Status persetujuan orang tua/wali belum bisa ditampilkan",
-  consentUnknownBody: "Server belum menyimpan data persetujuan.",
   shortcutTitle: "Prestasi dan nilai rapor",
   shortcutBody: "Ada di Analisis Potensi",
 };

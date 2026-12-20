@@ -1,12 +1,13 @@
 import type { ExamId, PracticeLog } from "@/types/practice";
 import type { CheckedAnswer, PracticeResultView, PracticeSessionView, TryoutReport, TryoutView } from "@/types/soal";
 import * as server from "@/data/practiceServer";
-import type { PracticeSession, PracticeStore, TryoutAttempt } from "@/data/practiceServer";
+import type { PracticeSession, PracticeStore, QuestionKey, QuestionSource, TryoutAttempt } from "@/data/practiceServer";
 import type { PlanState } from "@/data/actionPlanEngine";
 import { readLocal, writeLocal } from "@/lib/localStore";
 import { getActionPlan, getPlanSettings, planKey } from "./actionPlanService";
 import { logKey } from "./practiceLog";
-import { getToken } from "./http";
+import { getToken, request } from "./http";
+import { LATIHAN_DARI_SERVER } from "./config";
 
 // Latihan dan tryout (API_CONTRACT 12.5–12.6). Logika penilaian ada di
 // data/practiceServer.ts ("server" simulasi) dan dipakai di kedua mode:
@@ -29,8 +30,37 @@ function localStore(userId: string): PracticeStore {
     saveAttempts: async (a) => writeLocal(attemptsKey, a),
     // Status siswa di backend diturunkan dari data backend (studentService).
     markActive: async () => undefined,
+    ...(LATIHAN_DARI_SERVER ? { questions: serverQuestions } : {}),
   };
 }
+
+/** Nama subtes yang dikirim ke server: SNBT nama lengkap, SKD kode (TWK/TIU/TKP), TKA nama mapel. */
+const subtestForServer = (exam: ExamId, subject: string) => (exam === "snbt" ? server.subjectName(exam, subject) : subject);
+
+/** Soal latihan dari backend (API_CONTRACT bagian 22). Kunci hanya datang dari check/submit. */
+const serverQuestions: QuestionSource = {
+  async draw(exam, subject, count) {
+    const r = await request<{ questions: { id: string; question: string; options: string[] }[] }>("/ptn/practice/start", {
+      method: "POST",
+      body: { category: exam, subtest: subtestForServer(exam, subject), count },
+    });
+    return r.questions.map((q) => ({ id: q.id, subject, text: q.question, options: q.options }));
+  },
+  async check(questionId, choice) {
+    const r = await request<{ answerIndex: number; explanation: string }>("/ptn/practice/check", { method: "POST", body: { questionId, choice } });
+    return { answer: r.answerIndex, explanation: r.explanation };
+  },
+  async record(exam, questionIds, answers) {
+    const r = await request<{ result: { answers: { questionId: string; answerIndex: number; explanation: string }[] } }>("/ptn/practice/submit", {
+      method: "POST",
+      // Soal yang dilewati dikirim null: tidak dihitung benar dan boleh muncul lagi nanti.
+      body: { type: `LATIHAN_${exam.toUpperCase()}`, userAnswers: Object.fromEntries(questionIds.map((id) => [id, answers[id] ?? null])) },
+    });
+    const keys: Record<string, QuestionKey> = {};
+    for (const a of r.result.answers) keys[a.questionId] = { answer: a.answerIndex, explanation: a.explanation };
+    return keys;
+  },
+};
 
 // Mode dummy: dimuat hanya di cabang USE_MOCK, jadi tidak ikut di build mode backend.
 const mock = () => import("@/mocks/practiceMock");

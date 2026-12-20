@@ -18,8 +18,8 @@ const KampusPreviewSection = lazy(() => import("@/components/landing/sections/Ka
 /**
  * Beranda ORBIDU (docs/design/publik/Beranda-Desktop.jpg, SPEK bagian 1).
  * Setelah Tenang ada preview fitur gratis (SPEK bagian 13): Rasionalisasi SNBP,
- * Eksplor Jurusan, Eksplor Kampus, contoh soal, ajakan penutup, lalu FAQ dan Hubungi Kami. Preview Berita ditambahkan di
- * tahap 12C. Semua teks ada di src/content/landing.ts. Header, footer, dan
+ * Eksplor Jurusan, Eksplor Kampus, contoh soal, ajakan penutup, lalu FAQ dan Hubungi Kami.
+ * Semua teks ada di src/content/landing.ts. Header, footer, dan
  * tombol konsultasi dari PublicLayout.
  */
 export default function LandingPage() {

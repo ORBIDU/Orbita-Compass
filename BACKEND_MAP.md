@@ -125,7 +125,10 @@ AI Engine (`ai-engine/`, port 8000) hanya punya dua endpoint: `GET /health` dan 
 | GET | `/ptn/universities` | 🌐 | Daftar kampus dengan pagination | Query: `city?, type?, page=1, limit=30` (maks. 100) | `{ universities: [... + majors], pagination{ page, limit, totalCount, totalPages, hasMore } }` |
 | GET | `/ptn/majors` | 🌐 | Daftar prodi dengan pagination | Query: `category?, search?, page=1, limit=25` | `{ majors: [... + university], pagination }` |
 | GET | `/ptn/rationalization` | 🔒 | Hitung peluang SNBP dari rata-rata rapor + bonus prestasi | – | `{ averageScore, achievementBonus, totalSNBPScore, chanceCategory, targetPtn, targetMajor, advice }` |
-| GET | `/ptn/practice/questions` | 🌐 | Ambil soal latihan | Query: `category=utbk\|skd\|tka\|mandiri, campus?` | `{ category, campus, questions: [{ id, subtest, question, options, answerIndex, ... }] }` |
+| GET | `/ptn/practice/questions` | 🔒 | Ambil soal latihan (acak, tanpa kunci) | Query: `category=utbk\|skd\|tka\|mandiri, campus?, subtest?, limit?` | `{ category, campus, questions: [{ id, subtest, question, options, difficultyWeight }] }` |
+| POST | `/ptn/practice/start` | 🔒 | Soal latihan acak yang belum dijawab siswa, ditambah soal AI kalau stok habis (API_CONTRACT 22) | `{ category, subtest, count? }` | `{ subtest, questions[], fresh, generated, repeated }` |
+| POST | `/ptn/practice/check` | 🔒 | Periksa satu jawaban latihan | `{ questionId, choice }` | `{ correct, answerIndex, explanation }` |
+| POST | `/ptn/practice/generate-ai` | 🔒 ADMIN | Buat soal dengan Gemini | `{ category, subtest?, count?, saveToBank? }` | `{ source, questions[] }` |
 | POST | `/ptn/practice/submit` | 🔒 | Kirim jawaban tryout dan simpan skor | `{ type: "UTBK"\|"SKD", userAnswers: { ... } }` | `{ message, result{ session, totalScore, maxScore, correctCount, totalQuestions } }` |
 
 ### Konsultasi Guru BK (`/api/v1/bk`)
@@ -243,7 +246,7 @@ Untuk perbandingan, data lain: User 4 · StudentProfile 2 · CompassAnalysis 2 (
    - `DELETE /achievements/:id`
    - `PATCH/DELETE /action-plans/:id`
    - `PATCH/DELETE /bk/bookings/:id`
-4. **Kunci jawaban ikut terkirim.** `GET /ptn/practice/questions` mengirim `answerIndex` ke browser, sehingga siswa bisa melihat jawaban benar.
+4. ~~**Kunci jawaban ikut terkirim.**~~ Sudah diperbaiki: soal latihan dikirim tanpa kunci, kunci hanya lewat `/ptn/practice/check` dan submit (API_CONTRACT 22).
 5. **Import Excel bisa dipakai siapa saja yang login** untuk membuat akun baru dengan password bawaan `password123`.
 6. **JWT secret bawaan tertulis di kode dan di `.env.example`.** Jika `.env` lupa diisi, token bisa dipalsukan.
 7. Belum ada validasi input (zod terpasang tetapi tidak dipakai), dan `status` booking bisa diisi teks apa pun.

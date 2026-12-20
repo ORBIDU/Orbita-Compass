@@ -91,7 +91,8 @@ export const registerPublic = async (req: Request, res: Response) => {
     const parsedGrade = grade ? Number(grade) : null;
     const validGrade = parsedGrade && [10, 11, 12].includes(parsedGrade) ? parsedGrade : null;
     const now = new Date();
-    const hasConsents = parentConsent === true && termsAccepted === true;
+    // Persetujuan orang tua/wali tidak lagi diminta (keputusan tim, Des 2026); cukup Syarat & Ketentuan.
+    const hasConsents = termsAccepted === true;
 
     const user = await prisma.user.create({
       data: {
@@ -100,7 +101,7 @@ export const registerPublic = async (req: Request, res: Response) => {
         name: trimmedName,
         role: 'STUDENT',
         mustChangePassword: false,
-        parentConsentAt: hasConsents ? now : null,
+        parentConsentAt: parentConsent === true ? now : null,
         termsAcceptedAt: hasConsents ? now : null,
         termsVersion: hasConsents ? '2026-1' : null,
         profile: {
@@ -264,8 +265,9 @@ export const saveConsent = async (req: AuthRequest, res: Response) => {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
     const { parentConsent, termsAccepted, termsVersion } = req.body;
 
-    if (!parentConsent || !termsAccepted) {
-      return res.status(400).json({ error: 'Both consents are required', code: 'CONSENT_REQUIRED' });
+    // Hanya Syarat & Ketentuan yang wajib; persetujuan orang tua/wali tidak lagi diminta.
+    if (!termsAccepted) {
+      return res.status(400).json({ error: 'Terms must be accepted', code: 'CONSENT_REQUIRED' });
     }
 
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
@@ -275,7 +277,7 @@ export const saveConsent = async (req: AuthRequest, res: Response) => {
     await prisma.user.update({
       where: { id: req.user.id },
       data: {
-        parentConsentAt: user.parentConsentAt || now,
+        parentConsentAt: user.parentConsentAt || (parentConsent ? now : null),
         termsAcceptedAt: user.termsAcceptedAt || now,
         termsVersion: termsVersion || '2026-10'
       }

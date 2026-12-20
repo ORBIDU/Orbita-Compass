@@ -16,7 +16,7 @@ import { ROUTES, STAFF_HOME } from "@/config/navigation";
 /**
  * Aktivasi akun saat pertama masuk (/aktivasi, SPEK bagian 3): akun dibuat
  * admin dengan password awal, jadi siswa wajib (1) mengganti password lalu
- * (2) mencentang dua persetujuan sebelum bisa membuka portal. Langkah yang
+ * (2) mencentang persetujuan Syarat & Ketentuan sebelum bisa membuka portal. Langkah yang
  * sudah beres dilewati. Mode backend: penandanya belum ada, jadi halaman ini
  * tidak pernah tampil (lib/activation.ts).
  */
@@ -51,7 +51,7 @@ export default function AktivasiPage() {
   // Akun sekolah: ganti password lalu persetujuan (2 langkah). Akun publik: lengkapi data lalu persetujuan.
   const stepNo = step === "consent" ? 2 : 1;
   // Daftar dengan email sudah mencentang persetujuan; kalau hanya kurang kelas, cukup satu langkah (tanpa label).
-  const totalSteps = step === "profile" && user?.parentConsentAt && user.termsAcceptedAt ? 1 : 2;
+  const totalSteps = step === "profile" && user?.termsAcceptedAt ? 1 : 2;
 
   return (
     <div className="flex flex-col gap-4">

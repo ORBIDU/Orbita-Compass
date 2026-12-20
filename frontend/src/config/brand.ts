@@ -1,7 +1,5 @@
 // Identitas brand ORBIDU. Semua nama, tagline, dan kontak yang terlihat
 // pengguna diambil dari sini, jangan ditulis ulang di komponen.
-//
-// ⚠️ Nilai bertanda "BELUM DIPASTIKAN" wajib dicek sebelum rilis.
 
 export const BRAND = {
   name: "ORBIDU",
@@ -28,11 +26,6 @@ export const CONTACT = {
   instagram: {
     handle: "@orbidu.official",
     url: "https://instagram.com/orbidu.official",
-  },
-  linkedin: {
-    label: "ORBIDU",
-    // BELUM DIPASTIKAN: URL LinkedIn belum ada (placeholder).
-    url: "https://www.linkedin.com/company/orbidu",
   },
 } as const;
 

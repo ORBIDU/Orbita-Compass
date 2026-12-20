@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
   /** "true" → tombol scan foto rapor tampil di mode backend (butuh POST /rapor/scan). */
   readonly VITE_RAPOR_SCAN?: string;
+  /** "true" → soal latihan mode backend diambil dari server (POST /ptn/practice/start, API_CONTRACT bagian 22). */
+  readonly VITE_LATIHAN_SERVER?: string;
 }
 
 interface ImportMeta {

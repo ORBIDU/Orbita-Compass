@@ -3,13 +3,13 @@ import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/services/http";
 import { passwordProblem } from "@/lib/password";
 import { AKTIVASI, AUTH_DAFTAR, AUTH_ERRORS, AUTH_FIELDS } from "@/content/auth";
-import { SelectField, TextField } from "@/components/ui/FormField";
+import { TextField } from "@/components/ui/FormField";
 import { ConsentCheckbox } from "./ActivationForms";
 import AuthAlert from "./AuthAlert";
 import SubmitButton from "./SubmitButton";
 import { compact, emailError } from "./validation";
 
-type Field = "name" | "email" | "password" | "repeat" | "parent" | "terms";
+type Field = "name" | "email" | "password" | "repeat" | "terms";
 type Errors = Partial<Record<Field, string>>;
 
 const PROBLEM_TEXT = {
@@ -18,24 +18,14 @@ const PROBLEM_TEXT = {
   same: AKTIVASI.errors.sameAsInitial,
 };
 
-const GRADE_OPTIONS = [
-  { value: "10", label: "Kelas 10" },
-  { value: "11", label: "Kelas 11" },
-  { value: "12", label: "Kelas 12" },
-];
-
-/** Form pendaftaran mandiri siswa: langsung masuk ke portal setelah daftar. */
+/** Form pendaftaran mandiri siswa: nama, email, password, dan persetujuan Syarat & Ketentuan. Kelas diisi di langkah berikutnya. */
 export default function DaftarForm() {
   const { signup } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [schoolName, setSchoolName] = useState("");
-  const [grade, setGrade] = useState("");
-  const [city, setCity] = useState("");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
-  const [parent, setParent] = useState(false);
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -46,7 +36,6 @@ export default function DaftarForm() {
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const repeatRef = useRef<HTMLInputElement>(null);
-  const parentRef = useRef<HTMLInputElement>(null);
   const termsRef = useRef<HTMLInputElement>(null);
 
   function clearFeedback(field: Field) {
@@ -65,7 +54,6 @@ export default function DaftarForm() {
       email: emailError(email),
       password: !password ? AUTH_ERRORS.passwordEmpty : problem ? PROBLEM_TEXT[problem] : undefined,
       repeat: password && !problem && repeat !== password ? AKTIVASI.errors.mismatch : undefined,
-      parent: parent ? undefined : AKTIVASI.errors.parentEmpty,
       terms: terms ? undefined : AKTIVASI.errors.termsEmpty,
     });
     setErrors(found);
@@ -74,7 +62,6 @@ export default function DaftarForm() {
     if (found.email) return emailRef.current?.focus();
     if (found.password) return passwordRef.current?.focus();
     if (found.repeat) return repeatRef.current?.focus();
-    if (found.parent) return parentRef.current?.focus();
     if (found.terms) return termsRef.current?.focus();
 
     inFlight.current = true;
@@ -84,10 +71,6 @@ export default function DaftarForm() {
         name: name.trim(),
         email: email.trim(),
         password,
-        schoolName: schoolName.trim() || undefined,
-        grade: grade ? Number(grade) : null,
-        city: city.trim() || undefined,
-        parentConsent: parent,
         termsAccepted: terms,
       });
     } catch (err) {
@@ -134,33 +117,6 @@ export default function DaftarForm() {
         error={errors.email}
       />
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        <TextField
-          label={F.schoolName.label}
-          name="schoolName"
-          placeholder={F.schoolName.placeholder}
-          value={schoolName}
-          onChange={(e) => setSchoolName(e.target.value)}
-        />
-        <SelectField
-          label={F.grade.label}
-          name="grade"
-          placeholder={F.grade.empty}
-          options={GRADE_OPTIONS}
-          value={grade}
-          onChange={(e) => setGrade(e.target.value)}
-        />
-      </div>
-
-      <TextField
-        label={F.city.label}
-        name="city"
-        autoComplete="address-level2"
-        placeholder={F.city.placeholder}
-        value={city}
-        onChange={(e) => setCity(e.target.value)}
-      />
-
       <TextField
         ref={passwordRef}
         label={AUTH_FIELDS.password.label}
@@ -191,18 +147,6 @@ export default function DaftarForm() {
         }}
         error={errors.repeat}
       />
-
-      <ConsentCheckbox
-        inputRef={parentRef}
-        checked={parent}
-        onChange={(v) => {
-          setParent(v);
-          clearFeedback("parent");
-        }}
-        error={errors.parent}
-      >
-        {C.parent}
-      </ConsentCheckbox>
 
       <ConsentCheckbox
         inputRef={termsRef}

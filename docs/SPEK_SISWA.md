@@ -53,20 +53,20 @@ Acuan desain: `docs/design/publik/` (Beranda, Untuk Sekolah, Eksplor Jurusan, La
 ### Tahapan
 - [x] 10A — Fondasi: desain disimpan, navbar + menu HP, footer baru, beranda masuk `PublicLayout`.
 - [x] 10B — Beranda sesuai desain baru (hero angkasa + meteor, Masalah, "Tenang Bifriends, ada ORBIDU", 3 kartu Perjalanan, CTA penutup). Section FAQ di beranda dihapus setelah `/faq` jadi. Carousel jurusan dan section Kenali/Compass/Action Plan lama dihapus.
-- [ ] 10C — Eksplor Jurusan (`/jurusan`) sesuai desain.
+- [x] 10C — Eksplor Jurusan (`/jurusan`) sesuai desain (digabung dengan Kampus di Eksplor, berhalaman 16 per halaman).
   - [x] Hero bergerak (dibuat ringkas, ±50% tinggi desain), tab PTN & PTS / Kedinasan, pencarian, ajakan Compass; `/jurusan` selalu memakai layout publik.
-  - [ ] Kartu jurusan dan pengelompokan per bidang sesuai desain (sementara memakai kartu versi sekarang).
+  - [x] Kartu jurusan dan pengelompokan per bidang (satu baris bidang yang bisa digeser, default Teknologi & Informatika).
 - [x] 10D — Untuk Sekolah (`/untuk-sekolah`) dan Latihan Soal (`/latihan-soal`).
   - [x] Untuk Sekolah: hero bergerak (siswa di roket), kartu peran Siswa/Guru BK/Wali Kelas, "Apa yang Didapat Sekolah?", linimasa lima langkah dengan lanskap sekolah, CTA ke WhatsApp. Teks di `frontend/src/content/untukSekolah.ts`.
   - [x] Latihan Soal (dikerjakan di 12E).
 - [x] Tentang Kami (`/tentang-kami`, desain dari tim: `docs/design/publik/TentangKami-Desktop.webp`, tanpa bagian "Hubungi Kami" karena sudah ada di `/faq`): hero navy dengan maskot di roket dan label Potensi/Arah/Langkah, Our Story, "Your journey, Your orbit" dengan diagram cabang pilihan, enam pilar misi, carousel Meet the Team (3 kartu, geser kiri/kanan, HP 1 kartu), ekosistem kolaborasi, CTA "Ready to find your orbit". Teks di `frontend/src/content/tentangKami.ts`.
-  - [ ] Foto tim: 9 anggota dan 3 dosen sudah tercantum, fotonya belum ada (memakai avatar inisial).
-  - [ ] Ganti teks yang tidak terbaca di pratinjau desain dengan teks resmi, dan ilustrasi "Kebingungan Setelah SMA?" (sementara memakai siswa bingung dari beranda).
+  - [x] Foto tim: 9 anggota dan 3 dosen sudah berfoto (`assets/publik/tim`).
+  - [x] Teks dan ilustrasi: diganti total saat Tentang Kami dirombak (hero manifesto, ilustrasi flat dari Gemini).
 - [x] 10E — FAQ (`/faq`) dan Hubungi Kami: hero malam dengan ilustrasi desain dan bola tanda tanya, kategori di kiri (HP: tombol geser) dengan pertanyaan accordion per kategori, kartu Kontak Resmi, form "Kirim Pesan Langsung" yang membuka WhatsApp dengan pesan terisi. Teks di `frontend/src/content/faq.ts`. Menu FAQ dan link footer "Hubungi Kami" (`/faq#kontak`) mengarah ke sini.
 
 ### Aturan lama yang tetap berlaku
 - **MascotSlot** (hero beranda): maskot versi SVG. Desktop: mata mengikuti kursor. HP: menoleh ke titik sentuhan. Nanti diganti model 3D tanpa mengubah halaman.
-- Nomor WhatsApp, email, Instagram, LinkedIn, dan lokasi bertanda "BELUM DIPASTIKAN" di `brand.ts` wajib dicek sebelum rilis.
+- Kontak dan lokasi di `brand.ts` sudah resmi. LinkedIn tidak dipakai.
 - "Bagaimana cara mendapatkan akun ORBIDU?" dijawab dengan teks `ACCOUNT_ACCESS` yang sama dengan halaman Masuk.
 
 ## 2. Explore Jurusan (`/jurusan`, publik) dan Detail Jurusan (`/jurusan/:slug`)
@@ -256,7 +256,7 @@ Acuan desain: `docs/design/portal/Portal-Profil.dc.html`. Teks di `frontend/src/
   - nama panggilan (maks. 20 karakter, tidak boleh kosong; dipakai sapaan Dashboard; "Nama panggilan disimpan" baru tampil setelah tersimpan),
   - foto profil (JPG/PNG, maks. 2 MB; dikecilkan ke 256 px; ikut tampil di avatar header),
   - password, lewat jendela Ganti password (password sekarang dicek, password baru min. 8 karakter campuran huruf dan angka dan berbeda dari yang lama, ulangi harus sama).
-- **Kolom kiri** (sticky di laptop, paling atas di HP): kartu identitas (foto, nama, kelas · sekolah, nama panggilan), Akun ORBIDU (email akun saja, ganti password, status persetujuan orang tua/wali), pintasan "Prestasi dan nilai rapor" ke Analisis Potensi.
+- **Kolom kiri** (sticky di laptop, paling atas di HP): kartu identitas (foto, nama, kelas · sekolah, nama panggilan), Akun ORBIDU (email akun saja, ganti password), pintasan "Prestasi dan nilai rapor" ke Analisis Potensi.
 - **Kolom kanan:**
   - Data diri: nama lengkap, jenis kelamin, tempat dan tanggal lahir, NIS, NISN, agama, kelas, sekolah (SMA).
   - Alamat tempat tinggal: alamat lengkap, RT/RW, kelurahan/desa, kecamatan, kota/kabupaten, provinsi (salah satu dari 38 provinsi), kode pos.
@@ -320,13 +320,13 @@ Sambil menunggu kerja sama dengan sekolah/dinas, rasionalisasi SNBP dibuka untuk
   - Akun sekolah tidak berubah (dicek dengan `siswa@orbidu.id`).
 - [x] 11E — Rapor diisi sendiri di Siap SNBP untuk akun publik.
   - Jenis akun `accountType` (`SCHOOL`/`PUBLIC`) di `MeUser`; kosong dianggap akun sekolah (`lib/account.ts`, `isPublicAccount`). Akun demo mode dummy: `publik@orbidu.id`.
-  - Kartu A berlabel "Diisi sendiri" dengan tombol "Isi nilai rapor" / "Ubah nilai rapor" yang membuka isian per semester 1–5 (`components/snbp/RaporEditor.tsx`): daftar mapel Kurikulum Merdeka sudah terisi (`data/mapel.ts`, kelas X semua mapel umum, kelas XI–XII mapel wajib), saran nama mapel, tambah/hapus mapel, salin daftar mapel dari semester sebelumnya, simpan per semester. Semua nilai kosong = semester dikosongkan.
+  - Kartu A berlabel "Diisi sendiri" dengan tombol "Isi nilai rapor" / "Ubah nilai rapor" yang membuka isian per semester 1–5 (`components/snbp/RaporEditor.tsx`): isian awal 3 mapel inti (Bahasa Indonesia, Matematika, Bahasa Inggris; `data/mapel.ts`), scan foto rapor yang mengisi nilai pengetahuan otomatis (`RaporScanPanel.tsx`, API_CONTRACT bagian 21), saran nama mapel, tambah/hapus mapel, salin daftar mapel dari semester sebelumnya, simpan per semester. Semua nilai kosong = semester dikosongkan.
   - Validasi: nilai 0–100 (koma boleh), mapel bernama wajib bernilai, nama mapel tidak boleh dobel; fokus pindah ke isian salah pertama. Di HP nama mapel satu baris penuh dan nilainya di bawahnya.
   - Akun sekolah tidak berubah (rapor dari sekolah, label "Otomatis dari Analisis Potensi").
   - Mode backend: form ini baru muncul setelah `/auth/me` mengirim `accountType: "PUBLIC"` (API_CONTRACT 19.3) dan memanggil `PUT /rapor/semesters/:semester` (19.5).
   - Tautan "Tambah prestasi" masih menuju Analisis Potensi; untuk akun publik disesuaikan di 11D.
 - [ ] 11F — Sambungkan rasionalisasi data Dwi dan isian SNBP di server begitu endpoint dari Naufal ada; simulasi `frontend/src/data/snbpEngine.ts` tidak dipakai lagi di mode backend.
-- [ ] 11G — Finishing: cek 360px, 768px, 1440px; build `VITE_USE_MOCK=false` dan pastikan tidak ada file `src/mocks/` di hasil build.
+- [x] 11G — Finishing: cek 360px, 768px, 1440px; build `VITE_USE_MOCK=false` dan pastikan tidak ada file `src/mocks/` di hasil build.
 
 ### Pertanyaan terbuka
 - Siapa yang mengatur subdomain `siap-snbp.orbidu.com` dan OAuth Client ID Google?
@@ -377,7 +377,7 @@ Sambil menunggu instrumen dari tim, ORBIDU dikenalkan ke umum sebelum dijual ke 
     - Akun daftar mandiri diajak ke Rasionalisasi SNBP, bukan Compass. Ajakan di hero dan kartu "Cocok nggak sih buatku?" ikut menyesuaikan.
     - Guru dan admin tidak diberi kartu itu.
   - FAQ "Bisakah aku melihat daftar jurusan tanpa akun?" diubah. Tombol langkah persetujuan aktivasi menjadi "Setuju dan lanjut", karena tujuannya tidak selalu portal.
-- [ ] 12C — Berita & Info: `/berita`, `/berita/:slug`, 3–5 artikel awal, preview berita terbaru di beranda, menu Berita.
+- [x] ~~12C — Berita & Info~~: dibatalkan, tidak jadi dibuat.
 - [x] 12D — Eksplor Kampus (baru): spreadsheet tim jadi JSON (dirapikan), daftar dan detail per jenis kampus, Jurusan terhubung ke Kampus, preview 6 kampus di beranda, menu Kampus.
   - **Sudah (PTN):**
     - Data: `frontend/scripts/import-kampus.mjs` mengambil sheet PTN, Prodi PTN Akademik, Vokasi, dan PTKIN, merapikan nama (huruf besar/kecil, singkatan, salah ketik), lalu menulis `src/data/kampus/ptn.json` dan `prodi.json` (146 PTN, 5.147 prodi, 189.109 kursi SNBP 2026). JSON dimuat terpisah, hanya di halaman yang memakainya. Jalankan ulang dengan `node scripts/import-kampus.mjs` kalau spreadsheet berubah.
@@ -416,9 +416,9 @@ Sambil menunggu instrumen dari tim, ORBIDU dikenalkan ke umum sebelum dijual ke 
   - **Tentang Kami** dirombak jadi singkat: hero manifesto setinggi layar (kata muncul satu per satu, cincin orbit dengan planet di kata "orbit", aurora), cerita satu kalimat yang menyala per kata saat di-scroll, tiga nilai dengan mini animasi, grid 12 kartu tim berfoto (dosen dan mahasiswa setara, tanpa label peran; foto 320px di assets/publik/tim). Ilustrasi Gemini (latar hijau dibuang): 3 siswa melayang di hero, siswa di persimpangan di Cerita, lalu ajakan navy. Latar doodle di section terang. Bagian Journey, Misi 6 pilar, dan Ekosistem dihapus.
   - **Dashboard**: hero dengan langit bergerak, maskot, dan ikon 3D; kartu muncul halus; latar doodle.
   - Bahan bersama contoh tampilan: `components/landing/ContohTampilan.tsx`.
-- [ ] 12F — Rasionalisasi SNBP dan Akunku dengan layout publik, pilihan kampus/prodi dari data tim, navbar setelah login (menu akun), dan menu bawah HP gaya publik.
+- [x] 12F — Rasionalisasi SNBP dan Akunku dengan layout publik, pilihan kampus/prodi dari data tim, navbar setelah login (menu akun), dan menu bawah HP gaya publik.
 - [ ] 12G — Sambungkan backend (API_CONTRACT bagian 19–20) begitu siap dari Naufal.
-- [ ] 12H — Finishing: cek 360px, 768px, 1440px; build `VITE_USE_MOCK=false` dan pastikan tidak ada file `src/mocks/` di hasil build.
+- [x] 12H — Finishing: cek 360px, 768px, 1440px; build `VITE_USE_MOCK=false` dan pastikan tidak ada file `src/mocks/` di hasil build.
 
 ### Ditunda (bukan penghalang Fase 12)
 - Setup Better Auth (daftar dengan Google, lupa password, verifikasi email).
@@ -435,9 +435,9 @@ Sambil menunggu instrumen dari tim, ORBIDU dikenalkan ke umum sebelum dijual ke 
 - [x] Fase 7 — Persiapan
 - [x] Fase 8 — Profil
 - [x] Fase 9 — Finishing: cek tampilan HP, empty state, konsistensi angka antarhalaman, rapikan API_CONTRACT.md (Tahap 9A: build backend bersih, halaman error, sesi berakhir, kontras, judul tab; Tahap 9B: konsistensi teks, aset, bersih-bersih kode)
-- [ ] Fase 10 — Situs publik baru (lihat bagian 1, Tahapan)
-- [ ] Fase 11 — Siap SNBP publik (lihat bagian 12, Tahapan; dilanjutkan di Fase 12)
-- [ ] Fase 12 — Peluncuran publik `orbidu.com` (lihat bagian 13, Tahapan)
+- [x] Fase 10 — Situs publik baru (lihat bagian 1, Tahapan)
+- [ ] Fase 11 — Siap SNBP publik (lihat bagian 12, Tahapan; dilanjutkan di Fase 12). Frontend selesai, tinggal 11F (sambung backend).
+- [ ] Fase 12 — Peluncuran publik `orbidu.com` (lihat bagian 13, Tahapan). Frontend selesai, tinggal 12G (sambung backend).
 
 ## Sebelum rilis
 Hal yang sengaja ditunda dan wajib dibereskan sebelum ORBIDU dipakai siswa:
@@ -448,11 +448,10 @@ Hal yang sengaja ditunda dan wajib dibereskan sebelum ORBIDU dipakai siswa:
   - Hak pakai bank soal dicek.
   - Celah keamanan di `BACKEND_MAP.md` bagian 6 ditutup.
   - Rate limit di endpoint daftar/masuk (`docs/API_CONTRACT.md` bagian 19–20).
-  - `og:image` dan `og:url` diisi (artikel berita akan dibagikan).
+  - `og:image` dan `og:url` diisi.
 - Halaman **Syarat & Ketentuan** dan **Kebijakan Privasi** wajib dibuat. Setelah itu, teks keduanya di kotak persetujuan halaman Aktivasi (`AKTIVASI.consent.terms` di `frontend/src/content/auth.ts`, sekarang teks tebal biasa) diubah menjadi link.
-- Nomor WhatsApp resmi wajib diisi di `brand.ts` sebelum tombol **Berlangganan** bisa dipakai (sekarang masih nomor contoh).
 - Backend: register khusus admin, endpoint admin membuat akun siswa (satuan dan massal), penanda `mustChangePassword`, dan penyimpanan dua persetujuan (`docs/API_CONTRACT.md` bagian 1.2, 2.4, 14). Setelah itu alur Aktivasi juga berjalan di mode backend.
-- Nomor WhatsApp, email, Instagram, dan LinkedIn bertanda "BELUM DIPASTIKAN" di `frontend/src/config/brand.ts` wajib dicek (dipakai juga oleh "Lupa password?").
+- Kontak di `frontend/src/config/brand.ts` sudah resmi: WhatsApp (+62 882-7218-9577), email, dan Instagram. LinkedIn tidak dipakai.
 - Backend menyimpan persetujuan orang tua/wali beserta waktunya (`docs/API_CONTRACT.md` bagian 2.4).
 - Ganti soal placeholder di `frontend/src/data/asesmen.json` dengan 42 soal final dari Bu Putri (ubah `status` menjadi `"final"`), lalu pastikan jumlah bagian/soal yang disebut di beranda (`frontend/src/content/landing.ts`), FAQ, dan Dashboard ("7 bagian, bisa dicicil") sesuai.
 - Penilaian skor 5 dimensi dipindah ke backend dan disetujui Bu Putri (`docs/API_CONTRACT.md` bagian 3.4). Sebelum itu, rekomendasi Compass dari tes hanya untuk demo.

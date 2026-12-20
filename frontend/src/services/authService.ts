@@ -12,7 +12,6 @@ export interface SignupInput {
   schoolName?: string;
   grade?: number | null;
   city?: string;
-  parentConsent: boolean;
   termsAccepted: boolean;
 }
 
@@ -61,12 +60,12 @@ export async function setFirstPassword(newPassword: string): Promise<void> {
 }
 
 /**
- * Simpan persetujuan orang tua/wali serta Syarat & Ketentuan (API_CONTRACT
- * 2.4). Waktunya dicatat server.
+ * Simpan persetujuan Syarat & Ketentuan dan Kebijakan Privasi (API_CONTRACT 2.4).
+ * Persetujuan orang tua/wali tidak lagi diminta. Waktunya dicatat server.
  */
-export async function saveConsents(consent: { parent: boolean; terms: boolean }): Promise<void> {
+export async function saveConsents(consent: { terms: boolean }): Promise<void> {
   if (USE_MOCK) return (await mock()).mockSaveConsents(getToken(), consent);
-  await request("/auth/consent", { method: "POST", body: { parentConsent: consent.parent, termsAccepted: consent.terms } });
+  await request("/auth/consent", { method: "POST", body: { termsAccepted: consent.terms } });
 }
 
 /** Data user yang sedang login, beserta profil lengkapnya. */

@@ -17,7 +17,7 @@ export function activationStep(user: MeUser | null): ActivationStep | null {
   if (user.mustChangePassword === true) return "password";
   // Akun publik (mis. daftar lewat Google) yang belum mengisi kelas: lengkapi data dulu (SPEK bagian 12).
   if (isPublicAccount(user) && !user.profile?.grade) return "profile";
-  if (user.parentConsentAt === null || user.termsAcceptedAt === null) return "consent";
+  if (user.termsAcceptedAt === null) return "consent";
   return null;
 }
 

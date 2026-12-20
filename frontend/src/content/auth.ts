@@ -56,9 +56,6 @@ export const AUTH_DAFTAR = {
   loginCta: "Masuk",
   fields: {
     name: { label: "Nama lengkap", placeholder: "Contoh: Nadia Putri" },
-    schoolName: { label: "Asal sekolah (opsional)", placeholder: "Contoh: SMAN 1 Jakarta" },
-    grade: { label: "Kelas (opsional)", empty: "Pilih kelas" },
-    city: { label: "Kota/kabupaten (opsional)", placeholder: "Contoh: Palembang" },
     repeatPassword: { label: "Ulangi password", placeholder: "Ketik ulang password" },
   },
   errors: {
@@ -88,7 +85,7 @@ export const AUTH_FORGOT = {
 
 /**
  * Aktivasi akun saat pertama masuk (/aktivasi): ganti password awal dari admin,
- * lalu dua persetujuan. Syarat & Ketentuan dan Kebijakan Privasi belum punya
+ * lalu persetujuan Syarat & Ketentuan. Syarat & Ketentuan dan Kebijakan Privasi belum punya
  * halaman, jadi sementara tampil sebagai teks tebal. Ubah jadi link setelah
  * halamannya dibuat (lihat SPEK_SISWA.md bagian "Sebelum rilis").
  */
@@ -127,8 +124,7 @@ export const AKTIVASI = {
   },
   consent: {
     title: "Satu langkah lagi",
-    subtitle: `Baca dan centang dua persetujuan ini sebelum mulai memakai ${BRAND.name}.`,
-    parent: `Orang tua/wali sudah mengetahui dan menyetujui aku memakai ${BRAND.name}.`,
+    subtitle: `Baca dan centang persetujuan ini sebelum mulai memakai ${BRAND.name}.`,
     terms: {
       before: "Aku setuju dengan ",
       terms: "Syarat & Ketentuan",
@@ -145,7 +141,6 @@ export const AKTIVASI = {
     needMix: "Gunakan campuran huruf dan angka.",
     mismatch: "Password tidak sama. Coba ketik ulang.",
     sameAsInitial: "Password baru harus berbeda dari password awal.",
-    parentEmpty: "Centang persetujuan orang tua/wali untuk melanjutkan.",
     termsEmpty: "Centang persetujuan Syarat & Ketentuan untuk melanjutkan.",
     fallback: "Gagal menyimpan. Coba lagi.",
   },

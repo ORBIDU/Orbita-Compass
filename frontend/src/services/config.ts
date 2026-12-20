@@ -21,3 +21,9 @@ export const TOKEN_KEY = "orbidu_token";
  * kalau VITE_RAPOR_SCAN=true, yaitu setelah endpoint POST /rapor/scan tersedia.
  */
 export const RAPOR_SCAN_TERSEDIA: boolean = USE_MOCK || import.meta.env.VITE_RAPOR_SCAN === "true";
+
+/**
+ * Soal latihan dari server (API_CONTRACT bagian 22): acak, tidak mengulang soal yang sudah
+ * dijawab, ditambah soal AI kalau stok habis. Hanya mode backend, setelah endpoint-nya terpasang.
+ */
+export const LATIHAN_DARI_SERVER: boolean = !USE_MOCK && import.meta.env.VITE_LATIHAN_SERVER === "true";

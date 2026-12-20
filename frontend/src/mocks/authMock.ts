@@ -33,7 +33,6 @@ export async function mockSignup(input: {
   schoolName?: string;
   grade?: number | null;
   city?: string;
-  parentConsent: boolean;
   termsAccepted: boolean;
 }): Promise<LoginResponse> {
   await delay(500);
@@ -41,7 +40,7 @@ export async function mockSignup(input: {
   const name = input.name.trim();
   if (!name || !email || !input.password) throw new ApiError(400, "Nama, email, dan password wajib diisi.");
   if (findAccountByEmail(email)) throw new ApiError(409, "Email ini sudah dipakai akun lain.");
-  if (!input.parentConsent || !input.termsAccepted) throw new ApiError(400, "Kedua persetujuan wajib dicentang.");
+  if (!input.termsAccepted) throw new ApiError(400, "Centang persetujuan Syarat & Ketentuan dulu.");
   const now = new Date().toISOString();
   const account = addStudentAccount({
     name,
@@ -51,7 +50,7 @@ export async function mockSignup(input: {
     grade: input.grade ?? null,
     city: input.city?.trim() || null,
     mustChangePassword: false,
-    parentConsentAt: now,
+    parentConsentAt: null,
     termsAcceptedAt: now,
     // Daftar sendiri = akun publik Siap SNBP (API_CONTRACT 19.2–19.3): portal ringan, rapor diisi sendiri.
     accountType: "PUBLIC",
@@ -128,13 +127,12 @@ export async function mockSetFirstPassword(token: string | null, newPassword: st
  * Tiruan POST /auth/consent (API_CONTRACT 2.4). Waktu tiap persetujuan diisi
  * "server", bukan dikirim browser. Persetujuan yang sudah ada tidak ditimpa.
  */
-export async function mockSaveConsents(token: string | null, consent: { parent: boolean; terms: boolean }): Promise<void> {
+export async function mockSaveConsents(token: string | null, consent: { terms: boolean }): Promise<void> {
   await delay(400);
   const account = requireAccount(token);
-  if (!consent.parent || !consent.terms) throw new ApiError(400, "Kedua persetujuan wajib dicentang.");
+  if (!consent.terms) throw new ApiError(400, "Centang persetujuan Syarat & Ketentuan dulu.");
   const now = new Date().toISOString();
   updateAccount(account.id, (a) => {
-    a.parentConsentAt = a.parentConsentAt ?? now;
     a.termsAcceptedAt = a.termsAcceptedAt ?? now;
   });
 }
