@@ -1,6 +1,6 @@
 import type { LoginResponse, MeResponse, MeUser } from "@/types/backend";
 import { withLocalProfil } from "./profileService";
-import { clearToken, getToken, request, setToken } from "./http";
+import { clearToken, getToken, request, SESSION_MARKER, setToken } from "./http";
 
 // Mode dummy: dimuat hanya di cabang USE_MOCK, jadi tidak ikut di build mode backend.
 const mock = () => import("@/mocks/authMock");
@@ -15,11 +15,16 @@ export interface SignupInput {
   termsAccepted: boolean;
 }
 
+/** Mode dummy menyimpan token tiruan; mode backend hanya penanda karena sesinya cookie httpOnly. */
+function rememberSession(data: LoginResponse): void {
+  setToken(USE_MOCK && data.token ? data.token : SESSION_MARKER);
+}
+
 export async function login(email: string, password: string): Promise<LoginResponse> {
   const data = USE_MOCK
     ? await (await mock()).mockLogin(email, password)
     : await request<LoginResponse>("/auth/login", { method: "POST", body: { email, password } });
-  setToken(data.token);
+  rememberSession(data);
   return data;
 }
 
@@ -27,7 +32,7 @@ export async function signup(input: SignupInput): Promise<LoginResponse> {
   const data = USE_MOCK
     ? await (await mock()).mockSignup(input)
     : await request<LoginResponse>("/auth/signup", { method: "POST", body: input });
-  setToken(data.token);
+  rememberSession(data);
   return data;
 }
 
@@ -46,7 +51,7 @@ export async function googleLogin(idToken: string): Promise<LoginResponse> {
   const data = USE_MOCK
     ? await (await mock()).mockGoogleLogin(idToken)
     : await request<LoginResponse>("/auth/google", { method: "POST", body: { idToken } });
-  setToken(data.token);
+  rememberSession(data);
   return data;
 }
 
@@ -81,6 +86,11 @@ export function hasToken(): boolean {
   return getToken() !== null;
 }
 
+/**
+ * Keluar. Penanda di browser dihapus dulu supaya tampilan langsung keluar; mode backend juga
+ * menghapus sesi di server (Better Auth) beserta cookie-nya.
+ */
 export function logout(): void {
   clearToken();
+  if (!USE_MOCK) request("/auth/logout", { method: "POST" }).catch(() => {});
 }

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import { fromNodeHeaders } from 'better-auth/node';
+import { auth } from '../config/auth';
 
 export interface AuthRequest<P = any, ResBody = any, ReqBody = any, ReqQuery = any> extends Request<P, ResBody, ReqBody, ReqQuery> {
   user?: {
@@ -7,26 +8,37 @@ export interface AuthRequest<P = any, ResBody = any, ReqBody = any, ReqQuery = a
     email: string;
     role: string;
   };
+  /** Token sesi Better Auth yang sedang dipakai (untuk mencabut sesi lain saat ganti password). */
+  sessionToken?: string;
 }
 
-export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+/** Teruskan cookie dari Better Auth (masuk, perpanjang sesi, keluar) ke respons Express. */
+export function forwardCookies(from: Headers | null | undefined, res: Response) {
+  const cookies = from?.getSetCookie?.() ?? [];
+  if (cookies.length) res.append('Set-Cookie', cookies);
+}
 
-  if (!token) {
-    return res.status(401).json({ error: 'Access token required', code: 'TOKEN_REQUIRED' });
-  }
-
-  const jwtSecret = process.env.JWT_SECRET || 'orbidu_compass_super_secret_jwt_key_2026';
-
-  jwt.verify(token, jwtSecret, (err, decoded) => {
-    if (err) {
-      // Return 401 Unauthorized for expired or invalid token (Contract 2.6)
+/**
+ * Cek sesi Better Auth dari cookie (dulu: JWT di header Authorization).
+ * Namanya tetap authenticateToken supaya file route lain tidak perlu diubah.
+ * Bentuk req.user sama seperti dulu: { id, email, role }.
+ */
+export const authenticateToken = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { headers, response: session } = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers),
+      returnHeaders: true,
+    });
+    if (!session) {
       return res.status(401).json({ error: 'Invalid or expired token', code: 'INVALID_TOKEN' });
     }
-    req.user = decoded as { id: string; email: string; role: string };
+    forwardCookies(headers, res);
+    req.user = { id: session.user.id, email: session.user.email, role: String(session.user.role) };
+    req.sessionToken = session.session.token;
     next();
-  });
+  } catch (error) {
+    next(error);
+  }
 };
 
 export const requireRole = (...allowedRoles: string[]) => {
@@ -45,3 +57,24 @@ export const requireRole = (...allowedRoles: string[]) => {
     next();
   };
 };
+
+/** Batas percobaan sederhana per IP (login/daftar), disimpan di memori server. */
+export function rateLimit(name: string, max: number, windowMs: number) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+  return (req: Request, res: Response, next: NextFunction) => {
+    const now = Date.now();
+    const key = `${name}:${req.ip}`;
+    const entry = hits.get(key);
+    if (!entry || entry.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + windowMs });
+      if (hits.size > 10_000) for (const [k, v] of hits) if (v.resetAt <= now) hits.delete(k);
+      return next();
+    }
+    entry.count += 1;
+    if (entry.count > max) {
+      res.setHeader('Retry-After', Math.ceil((entry.resetAt - now) / 1000));
+      return res.status(429).json({ error: 'Too many attempts', code: 'RATE_LIMITED' });
+    }
+    next();
+  };
+}

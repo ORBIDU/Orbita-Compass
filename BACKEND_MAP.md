@@ -15,7 +15,7 @@
 | Bahasa | TypeScript 5 (dijalankan dengan `ts-node`) | |
 | Server HTTP | Express 4 | Semua rute ada di bawah `/api/v1` |
 | Database | SQLite (`prisma/dev.db`) lewat Prisma ORM 6 | Skema di `prisma/schema.prisma`. Belum ada folder `migrations/` |
-| Login | JWT (`jsonwebtoken`), berlaku 7 hari | Password di-hash dengan `bcryptjs` |
+| Login | Better Auth, sesi cookie httpOnly 7 hari (API_CONTRACT 20.7) | Password di-hash dengan `bcryptjs` |
 | Dokumentasi API | Swagger UI di `http://localhost:5000/api-docs` | Ditulis manual di `src/config/swaggerConfig.ts` |
 | Koneksi ke AI | `axios` ke AI Engine (Python FastAPI, port 8000) | Lihat `src/utils/aiClient.ts` |
 | Validasi | `zod` terpasang, **tetapi tidak dipakai di mana pun** | |
@@ -27,7 +27,7 @@ backend-api/
 ├── src/
 │   ├── server.ts            ← titik awal: pasang middleware & semua rute
 │   ├── config/              ← koneksi Prisma + definisi Swagger
-│   ├── middleware/auth.ts   ← cek token JWT (authenticateToken)
+│   ├── middleware/auth.ts   ← cek sesi Better Auth (authenticateToken)
 │   ├── routes/              ← daftar URL → fungsi controller
 │   ├── controllers/         ← logika tiap fitur
 │   ├── services/            ← notifikasi WhatsApp/Email (belum dipakai)
@@ -46,7 +46,7 @@ cd backend-api
 npm install
 
 # 2. Siapkan environment
-cp .env.example .env        # isi: PORT, DATABASE_URL, JWT_SECRET, AI_ENGINE_URL
+cp .env.example .env        # isi: PORT, DATABASE_URL, BETTER_AUTH_SECRET, CORS_ORIGINS, AI_ENGINE_URL
 
 # 3. Buat database & isi data awal
 npx prisma generate
@@ -77,7 +77,7 @@ Semua layanan (frontend, backend, dan AI) juga bisa dijalankan sekaligus dari ro
 Base URL: `http://localhost:5000`
 
 Keterangan kolom **Login**:
-- 🔒 wajib mengirim header `Authorization: Bearer <token>`
+- 🔒 wajib login (cookie sesi `orbidu.session_token` dari Better Auth)
 - 🌐 terbuka tanpa login
 
 ### Sistem
@@ -92,7 +92,7 @@ Keterangan kolom **Login**:
 | Method | URL | Login | Fungsi | Kirim | Terima |
 |---|---|---|---|---|---|
 | POST | `/auth/register` | 🌐 | Daftar akun baru. Jika role STUDENT, profil siswa langsung dibuat | `{ email, password, name, role?, schoolName?, grade?, majorTrack?, city? }` | `{ message, token, user{ id, email, name, role, profile } }` |
-| POST | `/auth/login` | 🌐 | Login | `{ email, password }` | `{ message, token, user{ ... , profile } }` |
+| POST | `/auth/login` | 🌐 | Login | `{ email, password }` | `{ message, user{ ... , profile } }` + cookie sesi |
 | GET | `/auth/me` | 🔒 | Data user yang sedang login beserta profil lengkap | – | `{ user }` + profile (rapor, prestasi, refleksi, asesmen, target PTN/prodi) |
 
 ### Profil, rapor, prestasi, asesmen (`/api/v1`)
@@ -248,7 +248,7 @@ Untuk perbandingan, data lain: User 4 · StudentProfile 2 · CompassAnalysis 2 (
    - `PATCH/DELETE /bk/bookings/:id`
 4. ~~**Kunci jawaban ikut terkirim.**~~ Sudah diperbaiki: soal latihan dikirim tanpa kunci, kunci hanya lewat `/ptn/practice/check` dan submit (API_CONTRACT 22).
 5. **Import Excel bisa dipakai siapa saja yang login** untuk membuat akun baru dengan password bawaan `password123`.
-6. **JWT secret bawaan tertulis di kode dan di `.env.example`.** Jika `.env` lupa diisi, token bisa dipalsukan.
+6. ~~**JWT secret bawaan tertulis di kode.**~~ Sudah diganti Better Auth; `BETTER_AUTH_SECRET` wajib diisi dan tidak punya nilai cadangan.
 7. Belum ada validasi input (zod terpasang tetapi tidak dipakai), dan `status` booking bisa diisi teks apa pun.
 
 ### 🟠 Logika yang salah atau masih palsu

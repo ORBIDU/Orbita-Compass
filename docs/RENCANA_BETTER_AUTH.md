@@ -1,6 +1,6 @@
 # Rencana pindah login ke Better Auth
 
-Status: **usulan, menunggu persetujuan Maulana** (17 Desember 2026). Naufal menyerahkan pengerjaan backend login ke Maulana.
+Status: **sudah dipasang** (20 Desember 2026), menunggu tinjauan Naufal. Ringkasan hasil dan bedanya dengan rencana ada di `API_CONTRACT.md` 20.7 (antara lain: backend tetap CommonJS, handler `/api/auth/*` belum dipasang, password lama dipindah otomatis saat login).
 Menggantikan catatan "ditunda" di `API_CONTRACT.md` 20.7.
 
 ## Kondisi sekarang

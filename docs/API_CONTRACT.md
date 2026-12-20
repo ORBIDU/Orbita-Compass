@@ -948,7 +948,7 @@ POST /auth/google   ← { "idToken": "…" }
 - `PublicUser` sama dengan bagian 1.1 (tanpa `passwordHash`), ditambah `accountType`, `mustChangePassword`, `parentConsentAt`, `termsAcceptedAt`.
 - Endpoint ini dan 19.2 diberi **pembatas jumlah permintaan** (rate limit) per IP.
 - **Frontend (Fase 11C):** `authService.googleLogin(idToken)` → `POST /auth/google`, tombol "Lanjut dengan Google" di Masuk dan Daftar (`components/auth/GoogleButton.tsx`). Di mode dummy disimulasikan (`mockGoogleLogin`, akun contoh tanpa kelas dan persetujuan). Di mode backend tombolnya belum tampil (`GOOGLE_LOGIN_READY`) sampai endpoint ini ada dan script Google Identity Services disetujui untuk dipasang.
-- **Better Auth** sempat ditanyakan (16 Desember 2026) dan tidak dipakai: login JWT yang sudah jalan cukup ditambah satu endpoint ini, tanpa mengganti sistem sesi.
+- **Better Auth** sudah dipasang (20.7). Endpoint ini nanti cukup memakai login Google bawaan Better Auth (`socialProviders.google`) setelah Client ID dari tim ada.
 
 ### 19.2 Daftar dengan email dan password 🟡 (sudah ada, perlu tambahan)
 **Update 16 Desember 2026:** sudah dibuat Naufal di `main` (`registerPublic`, commit 30a8579), beserta halaman `/daftar`. Yang ada: `{ name, email, password, schoolName?, grade?, city?, parentConsent, termsAccepted }` → `201 { token, user }`, role selalu STUDENT, `mustChangePassword: false`, persetujuan dicatat kalau keduanya `true`.
@@ -1116,16 +1116,19 @@ GET /news/:slug            → { "slug": "…", "title": "…", "body": "…(mar
 - `/bk/*` wajib peran `BK_TEACHER`. Sekarang hanya mengecek login, jadi siswa pun bisa mengubah status booking.
 - Rate limit di `POST /auth/signup` dan `POST /auth/login` (lanjutan 19.1–19.2).
 
-### 20.7 Better Auth (ditunda) 🔴
-- Maulana mengusulkan Better Auth untuk login Google, daftar email, lupa password, verifikasi email, dan rate limit sekaligus. Ini mengubah keputusan di 19.1 (16 Desember: tidak dipakai).
-- **Setup ditunda.** Sementara daftar dan masuk memakai `POST /auth/signup` dan `POST /auth/login`.
-- Kalau nanti dipasang:
-  - Sesi memakai cookie, cocok karena frontend dan backend satu alamat.
-  - Tabel `Session`, `Account`, dan `Verification` ditambahkan.
-  - Hash bcrypt yang ada dipertahankan supaya akun lama dan akun demo tetap bisa masuk.
-  - `role` dan `accountType` tetap di `User`.
-  - Middleware `authenticateToken` diganti pengecekan sesi.
-  - Waktu termurah untuk pindah adalah sebelum ada pengguna asli. Perlu persetujuan Naufal.
+### 20.7 Better Auth 🟢 (sudah dipasang, Des 2026)
+Login tidak lagi memakai JWT. Rincian di `docs/RENCANA_BETTER_AUTH.md`. **Naufal perlu meninjau sebelum digabung ke `main`.**
+- **Sesi = cookie httpOnly** `orbidu.session_token` (SameSite=Lax, 7 hari, diperpanjang sekali sehari). Tidak ada `token` di respons login/daftar; frontend mengirim `credentials: "include"` dan tidak lagi memakai header `Authorization`.
+- **Endpoint frontend tetap** `/api/v1/auth/login|signup|me|first-password|consent|password`, ditambah `POST /api/v1/auth/logout` (hapus sesi di server). Handler bawaan Better Auth `/api/auth/*` **belum** dipasang (baru perlu untuk Google/lupa password).
+- **Database** (`prisma db push`, tidak menghapus data): tabel `Session`, `Account`, `Verification`; `User.emailVerified` baru; `User.passwordHash` jadi opsional (kolom lama).
+- **Password tetap bcrypt.** Saat login, hash di `User.passwordHash` dipindah ke `Account` ("credential") lalu dikosongkan. Jadi seed, import Excel, dan akun buatan admin yang masih menulis `passwordHash` tetap jalan tanpa diubah. Akun demo tetap bisa masuk dengan password yang sama.
+- **Ganti password** (pertama atau biasa): sesi di perangkat lain dicabut, sesi yang sedang dipakai tetap.
+- **Batas percobaan** per IP: login 20/15 menit, daftar 10/jam (memori server; `trust proxy` = 1).
+- **Env baru:** `BETTER_AUTH_SECRET` (wajib, ≥32 karakter, server menolak jalan tanpanya), `BETTER_AUTH_URL`, `CORS_ORIGINS` (alamat frontend yang boleh mengirim cookie). `JWT_SECRET` dan `jsonwebtoken` dihapus.
+- **Syarat deploy:** frontend dan backend satu situs (mis. orbidu.com, atau Vercel/Docker yang sudah menyajikan keduanya). Frontend di domain lain (mis. Cloudflare Pages + Render) **tidak bisa** memakai cookie ini tanpa pengaturan tambahan.
+- **Dev:** `VITE_API_BASE_URL=/api/v1` dan Vite meneruskan `/api` ke `VITE_DEV_API_PROXY` (bawaan `http://localhost:5000`).
+- Backend tetap CommonJS (`tsconfig` `module: node20`); Node 20.19+ bisa memuat Better Auth (ESM). Konversi ke ESM di rencana awal tidak diperlukan.
+- **Sudah diuji** (database lokal sementara): 4 akun seed masuk dengan password lama, cookie httpOnly, token JWT lama ditolak, salah password 401, keluar mencabut sesi, ganti password mencabut sesi lain, akun buatan admin wajib ganti password, daftar baru, `role` dari body diabaikan, batas percobaan 429, server menolak jalan tanpa secret, build `dist` jalan dengan `node`, alur di browser lewat proxy Vite.
 
 ### 20.8 Konfigurasi deploy 🔴
 Menggantikan 19.7:

@@ -165,7 +165,8 @@ export interface MeUser extends UserBase {
 
 export interface LoginResponse {
   message: string;
-  token: string;
+  /** Hanya mode dummy. Backend (Better Auth) mengirim sesi lewat cookie httpOnly, tanpa token. */
+  token?: string;
   user: LoginUser;
 }
 

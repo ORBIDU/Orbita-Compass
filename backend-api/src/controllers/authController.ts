@@ -1,12 +1,47 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { fromNodeHeaders } from 'better-auth/node';
 import { prisma } from '../config/prisma';
-import { AuthRequest } from '../middleware/auth';
+import { auth, credentialHash, PASSWORD_MIN, setPassword, syncLegacyPassword } from '../config/auth';
+import { AuthRequest, forwardCookies } from '../middleware/auth';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'orbidu_compass_super_secret_jwt_key_2026';
+/*
+ * Login lewat Better Auth (docs/RENCANA_BETTER_AUTH.md). Tidak ada lagi JWT: sesi dikirim sebagai
+ * cookie httpOnly, jadi respons tidak berisi `token`. Alamat dan bentuk respons lain tetap sama.
+ */
+
+type UserWithProfile = NonNullable<Awaited<ReturnType<typeof findUserWithProfile>>>;
+
+function findUserWithProfile(id: string) {
+  return prisma.user.findUnique({ where: { id }, include: { profile: true } });
+}
+
+function publicUser(user: UserWithProfile) {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    avatarUrl: user.avatarUrl,
+    mustChangePassword: user.mustChangePassword,
+    parentConsentAt: user.parentConsentAt,
+    termsAcceptedAt: user.termsAcceptedAt,
+    createdAt: user.createdAt,
+    profile: user.profile,
+  };
+}
+
+/** Status HTTP dari error Better Auth (APIError), atau null kalau bukan error Better Auth. */
+function betterAuthStatus(error: unknown): number | null {
+  const status = (error as { statusCode?: unknown } | null)?.statusCode;
+  return typeof status === 'number' ? status : null;
+}
+
+const validPassword = (password: unknown): password is string =>
+  typeof password === 'string' && password.length >= PASSWORD_MIN && /[a-zA-Z]/.test(password) && /\d/.test(password);
 
 // 1. Admin-Only Registration (Contract 1.2 & 14)
+// Akun dibuat dengan password awal di kolom lama; dipindah ke Better Auth saat siswa pertama login.
 export const register = async (req: AuthRequest, res: Response) => {
   try {
     const { email, password, name, schoolName, grade, city } = req.body;
@@ -43,24 +78,8 @@ export const register = async (req: AuthRequest, res: Response) => {
       include: { profile: true }
     });
 
-    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-
-    return res.status(201).json({
-      message: 'Registration successful',
-      token,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        avatarUrl: user.avatarUrl,
-        mustChangePassword: user.mustChangePassword,
-        parentConsentAt: user.parentConsentAt,
-        termsAcceptedAt: user.termsAcceptedAt,
-        createdAt: user.createdAt,
-        profile: user.profile
-      }
-    });
+    // Admin tidak ikut login sebagai siswa baru, jadi tidak ada sesi yang dibuat di sini.
+    return res.status(201).json({ message: 'Registration successful', user: publicUser(user) });
   } catch (error) {
     console.error('Register error:', error);
     return res.status(500).json({ error: 'Failed to register user' });
@@ -78,7 +97,7 @@ export const registerPublic = async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Email, password, and name are required' });
     }
 
-    if (typeof password !== 'string' || password.length < 8 || !/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
+    if (!validPassword(password)) {
       return res.status(400).json({ error: 'Password minimal 8 karakter dan mengandung huruf serta angka' });
     }
 
@@ -87,18 +106,22 @@ export const registerPublic = async (req: Request, res: Response) => {
       return res.status(409).json({ error: 'User with this email already exists' });
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    // Better Auth membuat User + Account "credential" + sesi (cookie) sekaligus.
+    const { headers, response } = await auth.api.signUpEmail({
+      body: { email: normalizedEmail, password, name: trimmedName },
+      headers: fromNodeHeaders(req.headers),
+      returnHeaders: true,
+    });
+
     const parsedGrade = grade ? Number(grade) : null;
     const validGrade = parsedGrade && [10, 11, 12].includes(parsedGrade) ? parsedGrade : null;
     const now = new Date();
     // Persetujuan orang tua/wali tidak lagi diminta (keputusan tim, Des 2026); cukup Syarat & Ketentuan.
     const hasConsents = termsAccepted === true;
 
-    const user = await prisma.user.create({
+    await prisma.user.update({
+      where: { id: response.user.id },
       data: {
-        email: normalizedEmail,
-        passwordHash,
-        name: trimmedName,
         role: 'STUDENT',
         mustChangePassword: false,
         parentConsentAt: parentConsent === true ? now : null,
@@ -113,28 +136,15 @@ export const registerPublic = async (req: Request, res: Response) => {
           }
         }
       },
-      include: { profile: true }
     });
 
-    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-
-    return res.status(201).json({
-      message: 'Registration successful',
-      token,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        avatarUrl: user.avatarUrl,
-        mustChangePassword: user.mustChangePassword,
-        parentConsentAt: user.parentConsentAt,
-        termsAcceptedAt: user.termsAcceptedAt,
-        createdAt: user.createdAt,
-        profile: user.profile
-      }
-    });
+    const user = await findUserWithProfile(response.user.id);
+    forwardCookies(headers, res);
+    return res.status(201).json({ message: 'Registration successful', user: publicUser(user!) });
   } catch (error) {
+    if (betterAuthStatus(error) === 422 || betterAuthStatus(error) === 409) {
+      return res.status(409).json({ error: 'User with this email already exists' });
+    }
     console.error('Public register error:', error);
     return res.status(500).json({ error: 'Failed to register user' });
   }
@@ -146,49 +156,48 @@ export const login = async (req: Request, res: Response) => {
     const { email, password } = req.body;
     const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!normalizedEmail || !password) {
+    if (!normalizedEmail || !password || typeof password !== 'string') {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const user = await prisma.user.findUnique({
-      where: { email: normalizedEmail },
-      include: { profile: true }
-    });
-
-    if (!user) {
+    const existing = await prisma.user.findUnique({ where: { email: normalizedEmail }, select: { id: true } });
+    if (!existing) {
       return res.status(401).json({ error: 'Email atau password salah', code: 'INVALID_CREDENTIALS' });
     }
+    await syncLegacyPassword(existing.id);
 
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) {
-      return res.status(401).json({ error: 'Email atau password salah', code: 'INVALID_CREDENTIALS' });
-    }
-
-    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-
-    return res.json({
-      message: 'Login successful',
-      token,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        avatarUrl: user.avatarUrl,
-        mustChangePassword: user.mustChangePassword,
-        parentConsentAt: user.parentConsentAt,
-        termsAcceptedAt: user.termsAcceptedAt,
-        createdAt: user.createdAt,
-        profile: user.profile
-      }
+    const { headers } = await auth.api.signInEmail({
+      body: { email: normalizedEmail, password },
+      headers: fromNodeHeaders(req.headers),
+      returnHeaders: true,
     });
+
+    const user = await findUserWithProfile(existing.id);
+    forwardCookies(headers, res);
+    return res.json({ message: 'Login successful', user: publicUser(user!) });
   } catch (error) {
+    const status = betterAuthStatus(error);
+    if (status === 401 || status === 400) {
+      return res.status(401).json({ error: 'Email atau password salah', code: 'INVALID_CREDENTIALS' });
+    }
     console.error('Login error:', error);
     return res.status(500).json({ error: 'Failed to login' });
   }
 };
 
-// 3. Get Current User (/auth/me - passwordHash NEVER returned, Contract 1.1)
+// 2b. Logout: hapus sesi di server dan cookie di browser.
+export const logout = async (req: Request, res: Response) => {
+  try {
+    const { headers } = await auth.api.signOut({ headers: fromNodeHeaders(req.headers), returnHeaders: true });
+    forwardCookies(headers, res);
+    return res.status(204).send();
+  } catch {
+    // Tidak ada sesi pun dianggap sudah keluar.
+    return res.status(204).send();
+  }
+};
+
+// 3. Get Current User (/auth/me - password tidak pernah dikirim, Contract 1.1)
 export const getMe = async (req: AuthRequest, res: Response) => {
   try {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
@@ -211,8 +220,7 @@ export const getMe = async (req: AuthRequest, res: Response) => {
 
     if (!user) return res.status(404).json({ error: 'User not found', code: 'NOT_FOUND' });
 
-    // Exclude passwordHash completely
-    const { passwordHash: _, ...safeUser } = user;
+    const { passwordHash: _hash, emailVerified: _verified, ...safeUser } = user;
 
     return res.json({ user: safeUser });
   } catch (error) {
@@ -227,7 +235,7 @@ export const setFirstPassword = async (req: AuthRequest, res: Response) => {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
     const { newPassword } = req.body;
 
-    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 8) {
+    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < PASSWORD_MIN) {
       return res.status(400).json({ error: 'Password minimal 8 karakter', code: 'PASSWORD_TOO_SHORT' });
     }
 
@@ -238,19 +246,13 @@ export const setFirstPassword = async (req: AuthRequest, res: Response) => {
       return res.status(409).json({ error: 'Password already changed', code: 'PASSWORD_ALREADY_CHANGED' });
     }
 
-    const isSame = await bcrypt.compare(newPassword, user.passwordHash);
-    if (isSame) {
+    const hash = await credentialHash(user.id);
+    if (hash && (await bcrypt.compare(newPassword, hash))) {
       return res.status(400).json({ error: 'New password must differ from the initial password', code: 'PASSWORD_MUST_DIFFER' });
     }
 
-    const newHash = await bcrypt.hash(newPassword, 10);
-    await prisma.user.update({
-      where: { id: req.user.id },
-      data: {
-        passwordHash: newHash,
-        mustChangePassword: false
-      }
-    });
+    await setPassword(user.id, newPassword, req.sessionToken);
+    await prisma.user.update({ where: { id: user.id }, data: { mustChangePassword: false } });
 
     return res.status(204).send();
   } catch (error) {
@@ -296,32 +298,25 @@ export const changePassword = async (req: AuthRequest, res: Response) => {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
     const { currentPassword, newPassword } = req.body;
 
-    if (!currentPassword || !newPassword) {
+    if (!currentPassword || !newPassword || typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
       return res.status(400).json({ error: 'Current password and new password are required' });
     }
 
-    if (newPassword.length < 8) {
+    if (newPassword.length < PASSWORD_MIN) {
       return res.status(400).json({ error: 'Password baru minimal 8 karakter', code: 'PASSWORD_TOO_SHORT' });
     }
 
-    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    if (!user) return res.status(404).json({ error: 'User not found' });
-
-    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!isMatch) {
+    const hash = await credentialHash(req.user.id);
+    if (!hash || !(await bcrypt.compare(currentPassword, hash))) {
       return res.status(400).json({ error: 'Password sekarang salah', code: 'INVALID_CURRENT_PASSWORD' });
     }
 
-    const isSame = await bcrypt.compare(newPassword, user.passwordHash);
-    if (isSame) {
+    if (await bcrypt.compare(newPassword, hash)) {
       return res.status(400).json({ error: 'Password baru tidak boleh sama dengan password lama', code: 'PASSWORD_SAME_AS_OLD' });
     }
 
-    const newHash = await bcrypt.hash(newPassword, 10);
-    await prisma.user.update({
-      where: { id: req.user.id },
-      data: { passwordHash: newHash }
-    });
+    // Sesi di perangkat lain dicabut; sesi yang sedang dipakai tetap jalan.
+    await setPassword(req.user.id, newPassword, req.sessionToken);
 
     return res.status(204).send();
   } catch (error) {

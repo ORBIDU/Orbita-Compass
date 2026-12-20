@@ -1,8 +1,13 @@
 import { API_BASE_URL, TOKEN_KEY } from "./config";
 
 // ─── Token ───────────────────────────────────────────────────────────────────
+// Mode backend: sesi ada di cookie httpOnly (Better Auth) yang dikirim browser
+// otomatis. localStorage hanya menyimpan SESSION_MARKER sebagai penanda "sudah
+// masuk" (supaya sesi dicek ulang saat halaman dibuka). Mode dummy: token tiruan.
 // localStorage bisa gagal (mode private, penyimpanan diblokir), jadi selalu
 // dibungkus try/catch. Kalau gagal, pengguna cukup login ulang.
+
+export const SESSION_MARKER = "cookie";
 
 export function getToken(): string | null {
   try {
@@ -131,7 +136,7 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
 async function send<T>(endpoint: string, { method = "GET", body }: RequestOptions): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (token && USE_MOCK) headers.Authorization = `Bearer ${token}`;
 
   let response: Response;
   try {
@@ -139,6 +144,8 @@ async function send<T>(endpoint: string, { method = "GET", body }: RequestOption
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      // Kirim cookie sesi Better Auth (juga saat frontend dan backend beda port di dev).
+      credentials: "include",
     });
   } catch {
     throw new ApiError(0, "Tidak bisa terhubung ke server. Periksa koneksimu atau coba lagi nanti.");
@@ -153,8 +160,8 @@ async function send<T>(endpoint: string, { method = "GET", body }: RequestOption
 
   if (!response.ok) {
     const raw = (data as { error?: string } | null)?.error ?? "";
-    // Sesi berakhir hanya kalau tadi ada token yang dikirim (login dengan
-    // password salah juga 401, tetapi tanpa token).
+    // Sesi berakhir hanya kalau tadi sudah masuk (login dengan password
+    // salah juga 401, tetapi belum ada penanda masuk).
     if (token && (response.status === 401 || EXPIRED_TOKEN_ERRORS.has(raw))) {
       clearToken();
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
