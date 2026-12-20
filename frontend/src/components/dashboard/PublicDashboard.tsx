@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { BarChart3, Check, Circle, School } from "lucide-react";
+import { BarChart3, Check, Circle } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
-import { PUBLIC_CHECKLIST, PUBLIC_HERO, PUBLIC_RESULT, PUBLIC_SCHOOL_CARD } from "@/content/dashboardPublik";
+import { PUBLIC_CHECKLIST, PUBLIC_HERO, PUBLIC_RESULT } from "@/content/dashboardPublik";
 import type { MeUser } from "@/types/backend";
 import type { SnbpDraft } from "@/types/snbp";
 import { formatDate } from "@/lib/datetime";
@@ -11,13 +10,12 @@ import { summarizeRapor, type RaporSummary } from "@/lib/snbp";
 import { useAsync } from "@/lib/useAsync";
 import { toDisplayUser } from "@/lib/user";
 import { listAchievements } from "@/services/achievementService";
-import { getSelectionTimeline } from "@/services/dashboardService";
 import { getRapor } from "@/services/raporService";
 import { getSnbpDraft } from "@/services/snbpService";
 import { CategoryChip } from "@/components/snbp/ChoiceResultCard";
 import DashboardHero from "./DashboardHero";
-import TimelineCard from "./TimelineCard";
 import DoodleLatar from "@/components/landing/DoodleLatar";
+import SnbpKampusLogo from "@/components/snbp/SnbpKampusLogo";
 import { CardButton, CardError, CardLink, CardSkeleton, DashCard, EmptyPanel } from "./DashCard";
 
 type Next = NonNullable<Parameters<typeof DashboardHero>[0]["next"]>;
@@ -55,7 +53,7 @@ function CheckRow({ label, value, state }: { label: string; value: string; state
 
 /**
  * Dashboard ringan akun publik Siap SNBP (SPEK bagian 12): langkah berikutnya,
- * kelengkapan isian, hasil rasionalisasi terakhir, dan linimasa seleksi.
+ * kelengkapan isian, dan hasil rasionalisasi terakhir.
  * Semua dari data asli; yang kosong tampil kosong.
  */
 export default function PublicDashboard({ user }: { user: MeUser }) {
@@ -64,7 +62,6 @@ export default function PublicDashboard({ user }: { user: MeUser }) {
   const rapor = useAsync(() => getRapor(grade, now), [user.id, grade]);
   const achievements = useAsync(listAchievements, [user.id]);
   const draft = useAsync(() => getSnbpDraft(user.id), [user.id]);
-  const timeline = useAsync(() => getSelectionTimeline(now), []);
   const display = toDisplayUser(user);
 
   const summary = useMemo(() => summarizeRapor(rapor.data ?? null), [rapor.data]);
@@ -77,13 +74,20 @@ export default function PublicDashboard({ user }: { user: MeUser }) {
   const choiceCount = saved?.choices.filter(Boolean).length ?? 0;
   const achievementCount = achievements.data?.length ?? 0;
   const result = saved?.result ?? null;
+  // Belum ada hasil: di laptop isi dibuat pas satu layar (tanpa scroll), kartu memanjang sampai bawah.
+  const kosong = !loading && !failed && !result;
+  const kartuPendek = kosong ? "lg:[@media(max-height:760px)]:p-5" : "";
 
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
       {/* Pembungkus setinggi isi supaya latar doodle ikut sepanjang halaman yang digulir. */}
-      <div className="relative isolate min-h-full">
+      <div className={`relative isolate min-h-full ${kosong ? "lg:h-full" : ""}`}>
       <DoodleLatar ubin={6} />
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-8">
+      <div
+        className={`mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:px-10 ${
+          kosong ? "lg:h-full lg:gap-5 lg:py-6 lg:[@media(max-height:760px)]:gap-4 lg:[@media(max-height:760px)]:py-4" : "lg:gap-6 lg:pb-12 lg:pt-8"
+        }`}
+      >
         <DashboardHero
           now={now}
           nickname={display.nickname}
@@ -93,8 +97,8 @@ export default function PublicDashboard({ user }: { user: MeUser }) {
           next={loading || failed ? { body: "", cta: null } : { ...nextStep(summary, saved), chips: [display.kelas] }}
         />
 
-        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
-          <DashCard id="pd-check" title={PUBLIC_CHECKLIST.title} aside={<CardLink to={ROUTES.persiapanSnbp}>{PUBLIC_CHECKLIST.link}</CardLink>}>
+        <div className={`grid gap-4 lg:grid-cols-2 ${kosong ? "lg:min-h-0 lg:flex-1 lg:gap-5 lg:[@media(max-height:760px)]:gap-4" : "lg:gap-6"}`}>
+          <DashCard id="pd-check" className={kartuPendek} title={PUBLIC_CHECKLIST.title} aside={<CardLink to={ROUTES.persiapanSnbp}>{PUBLIC_CHECKLIST.link}</CardLink>}>
             {failed ? (
               <CardError onRetry={retry} />
             ) : loading ? (
@@ -122,6 +126,7 @@ export default function PublicDashboard({ user }: { user: MeUser }) {
 
           <DashCard
             id="pd-result"
+            className={kartuPendek}
             title={PUBLIC_RESULT.title}
             aside={result ? <CardLink to={ROUTES.persiapanSnbp}>{PUBLIC_RESULT.link}</CardLink> : undefined}
           >
@@ -135,6 +140,7 @@ export default function PublicDashboard({ user }: { user: MeUser }) {
                 <ul className="flex flex-col gap-2">
                   {result.choices.map((c, i) => (
                     <li key={`${c.universityId}-${c.majorId}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] border border-rim-soft p-3.5">
+                      <SnbpKampusLogo id={c.universityId} nama={c.universityName} className="h-11 w-11" />
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-xs font-semibold text-prose-dim">{PUBLIC_RESULT.choice(i + 1)}</span>
                         <span className="text-[15px] font-bold leading-snug text-space-2">{c.majorName}</span>
@@ -157,21 +163,6 @@ export default function PublicDashboard({ user }: { user: MeUser }) {
           </DashCard>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-6">
-          <TimelineCard state={timeline} />
-          <section aria-labelledby="pd-school" className="flex flex-col gap-3 self-start rounded-card border border-rim-soft bg-white p-5 lg:p-6">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint-blue-bg text-orbit-1">
-              <School size={22} aria-hidden="true" />
-            </span>
-            <h2 id="pd-school" className="text-[17px] font-bold text-space-2">
-              {PUBLIC_SCHOOL_CARD.title}
-            </h2>
-            <p className="text-sm leading-relaxed text-prose">{PUBLIC_SCHOOL_CARD.body}</p>
-            <Link to={ROUTES.untukSekolah} className="flex min-h-10 items-center gap-1.5 self-start text-sm font-semibold text-orbit-1 hover:underline">
-              {PUBLIC_SCHOOL_CARD.cta}
-            </Link>
-          </section>
-        </div>
       </div>
       </div>
     </div>

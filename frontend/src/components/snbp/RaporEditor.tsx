@@ -1,11 +1,13 @@
 import { useId, useMemo, useRef, useState } from "react";
-import { Check, Copy, Loader2, Plus, X } from "lucide-react";
+import { AlertTriangle, Check, Copy, Loader2, Plus, X } from "lucide-react";
 import { SNBP_RAPOR_SELF } from "@/content/siapSnbp";
 import { SARAN_MAPEL, defaultMapel } from "@/data/mapel";
 import { gradeOfSemester, parseScore } from "@/lib/rapor";
 import { saveRaporSemester } from "@/services/raporService";
 import type { RaporData } from "@/types/analisis";
 import { SNBP_SEMESTERS } from "@/lib/snbp";
+import { RAPOR_SCAN_TERSEDIA } from "@/services/config";
+import RaporScanPanel from "./RaporScanPanel";
 
 const T = SNBP_RAPOR_SELF.editor;
 
@@ -25,7 +27,7 @@ function initialRows(rapor: RaporData | null): Record<number, Row[]> {
     const saved = (rapor?.semesters.find((s) => s.semester === sem)?.subjects ?? []).filter((s) => s.score > 0);
     rows[sem] = saved.length
       ? saved.map((s) => newRow(s.subject, String(s.score).replace(".", ",")))
-      : defaultMapel(sem).map((name) => newRow(name));
+      : defaultMapel().map((name) => newRow(name));
   }
   return rows;
 }
@@ -73,6 +75,8 @@ export default function RaporEditor({ rapor, onSaved, onClose }: { rapor: RaporD
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  // Baris hasil scan yang angkanya kurang jelas; tanda hilang begitu siswa mengubah barisnya.
+  const [ragu, setRagu] = useState<Set<string>>(new Set());
 
   const current = rows[active];
   const errors: RowError[] = showErrors ? validate(current) : current.map(() => ({}));
@@ -85,9 +89,17 @@ export default function RaporEditor({ rapor, onSaved, onClose }: { rapor: RaporD
   }
   function updateRow(key: string, change: Partial<Row>) {
     setCurrent(current.map((r) => (r.key === key ? { ...r, ...change } : r)));
+    if (ragu.has(key)) setRagu((s) => new Set([...s].filter((k) => k !== key)));
+  }
+  function isiDariScan(hasil: { subject: string; score: number; yakin: boolean }[]) {
+    const baru = hasil.map((h) => newRow(h.subject, String(h.score).replace(".", ",")));
+    setCurrent(baru);
+    setRagu(new Set(baru.filter((_, i) => !hasil[i].yakin).map((r) => r.key)));
+    setShowErrors(false);
   }
   function switchTo(sem: number) {
     setActive(sem);
+    setRagu(new Set());
     setShowErrors(false);
     setStatus(null);
   }
@@ -183,6 +195,8 @@ export default function RaporEditor({ rapor, onSaved, onClose }: { rapor: RaporD
           )}
         </div>
 
+        {RAPOR_SCAN_TERSEDIA && <RaporScanPanel semester={active} onResult={isiDariScan} />}
+
         {filledCount(savedRows[active]) === 0 && <p className="text-[13px] leading-normal text-prose-dim">{T.emptySemester}</p>}
 
         <datalist id={listId}>
@@ -200,6 +214,7 @@ export default function RaporEditor({ rapor, onSaved, onClose }: { rapor: RaporD
             const err: RowError = errors[i] ?? {};
             const subjId = `${baseId}-s-${r.key}`;
             const scoreId = `${baseId}-n-${r.key}`;
+            const cek = ragu.has(r.key);
             return (
               <div key={r.key} className="flex flex-col gap-1 border-b border-rim-soft pb-2 last:border-b-0 sm:border-b-0 sm:pb-0">
                 {/* HP: nama mapel satu baris penuh, nilai di bawahnya. Layar lebar: satu baris. */}
@@ -226,9 +241,13 @@ export default function RaporEditor({ rapor, onSaved, onClose }: { rapor: RaporD
                     placeholder={T.placeholderScore}
                     aria-label={T.scoreLabel(r.subject.trim(), i + 1)}
                     aria-invalid={err.score ? true : undefined}
-                    aria-describedby={err.score ? `${scoreId}-err` : undefined}
-                    className={`order-3 h-11 w-full min-w-0 max-w-[140px] rounded-xl border-[1.5px] bg-field-bg px-3 text-center text-base tabular-nums sm:order-2 sm:max-w-none text-space-2 placeholder:text-field-hint focus:outline-none focus:ring-2 sm:text-sm ${
-                      err.score ? "border-alert-rim focus:ring-alert-rim/20" : "border-field-rim focus:border-orbit-1 focus:ring-orbit-1/20"
+                    aria-describedby={err.score ? `${scoreId}-err` : cek ? `${scoreId}-cek` : undefined}
+                    className={`order-3 h-11 w-full min-w-0 max-w-[140px] rounded-xl border-[1.5px] px-3 text-center text-base tabular-nums sm:order-2 sm:max-w-none text-space-2 placeholder:text-field-hint focus:outline-none focus:ring-2 sm:text-sm ${
+                      err.score
+                        ? "border-alert-rim bg-field-bg focus:ring-alert-rim/20"
+                        : cek
+                          ? "border-sun-1 bg-sun-2/15 focus:ring-sun-1/30"
+                          : "border-field-rim bg-field-bg focus:border-orbit-1 focus:ring-orbit-1/20"
                     }`}
                   />
                   <button
@@ -250,12 +269,19 @@ export default function RaporEditor({ rapor, onSaved, onClose }: { rapor: RaporD
                     {err.score}
                   </span>
                 )}
+                {!err.score && cek && (
+                  <span id={`${scoreId}-cek`} className="flex items-center gap-1 px-1 text-xs font-semibold text-tint-orange-fg">
+                    <AlertTriangle size={12} aria-hidden="true" />
+                    <span aria-hidden="true">{T.unsure}</span>
+                    <span className="sr-only">{T.unsureLabel(r.subject.trim())}</span>
+                  </span>
+                )}
               </div>
             );
           })}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setCurrent([...current, newRow()])}
@@ -267,30 +293,30 @@ export default function RaporEditor({ rapor, onSaved, onClose }: { rapor: RaporD
           {current.length === 0 && (
             <button
               type="button"
-              onClick={() => setCurrent(defaultMapel(active).map((name) => newRow(name)))}
+              onClick={() => setCurrent(defaultMapel().map((name) => newRow(name)))}
               className="flex min-h-10 items-center rounded-xl px-3 text-[13px] font-semibold text-orbit-1 hover:bg-surface-sky"
             >
               {T.resetDefault}
             </button>
           )}
+          {/* Simpan sejajar dengan Tambah mapel supaya tidak makan tempat. */}
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving}
+            aria-busy={saving}
+            aria-label={T.save(active)}
+            className="ml-auto flex min-h-10 items-center justify-center gap-2 rounded-xl bg-orbit-1 px-5 text-[13px] font-semibold text-white hover:brightness-95 disabled:cursor-wait disabled:opacity-70"
+          >
+            {saving && <Loader2 size={16} aria-hidden="true" className="animate-spin" />}
+            {saving ? T.saving : T.saveShort}
+          </button>
         </div>
-      </div>
-
-      <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p role="status" className={`text-[13px] ${status?.tone === "error" ? "text-alert-fg" : "text-tint-green-fg"}`}>
+        <p role="status" className={`-mt-1 min-h-0 text-[13px] ${status?.tone === "error" ? "text-alert-fg" : "text-tint-green-fg"}`}>
           {status?.text}
         </p>
-        <button
-          type="button"
-          onClick={save}
-          disabled={saving}
-          aria-busy={saving}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl bg-orbit-1 px-5 text-sm font-semibold text-white hover:brightness-95 disabled:cursor-wait disabled:opacity-70"
-        >
-          {saving && <Loader2 size={16} aria-hidden="true" className="animate-spin" />}
-          {saving ? T.saving : T.save(active)}
-        </button>
       </div>
+
     </div>
   );
 }

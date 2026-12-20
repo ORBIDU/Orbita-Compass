@@ -2,7 +2,6 @@
 // halaman Prestasi. Akun sekolah memakai content/dashboard.ts.
 // Nama brand diambil dari config/brand.ts.
 
-import { BRAND } from "@/config/brand";
 
 /** Langkah berikutnya di hero Dashboard, dipilih dari data yang benar-benar ada. */
 export const PUBLIC_HERO = {
@@ -57,12 +56,6 @@ export const PUBLIC_RESULT = {
 };
 
 /** Kartu kecil: fitur lengkap ORBIDU tersedia lewat sekolah. Tidak ada gembok di tempat lain. */
-export const PUBLIC_SCHOOL_CARD = {
-  title: `Mau pakai ${BRAND.name} lengkap?`,
-  body: `Tes gambaran minat bakat, ${BRAND.compassName}, Action Plan, dan latihan soal tersedia kalau sekolahmu bekerja sama dengan ${BRAND.name}.`,
-  cta: "Kenalkan ke sekolahmu",
-};
-
 export const PUBLIC_PRESTASI = {
   title: "Prestasi",
   breadcrumbHome: "Dashboard",

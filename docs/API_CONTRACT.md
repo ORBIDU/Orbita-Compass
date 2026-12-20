@@ -37,6 +37,7 @@ diberi catatan lain. Detail tiap baris ada di bagian yang disebut.
 | 18 | Portal Admin: reset password, nonaktifkan akun, ubah data, akun guru | 🔴 | Naufal |
 | 19 | Siap SNBP publik: masuk/daftar Google, jenis akun, rapor diisi sendiri, rasionalisasi data Dwi, CORS dan OAuth | 🔴 🟡 | Naufal; 19.1 dan 19.7 diperbarui di bagian 20 |
 | 20 | Peluncuran publik `orbidu.com`: data kampus tim, daftar/detail kampus, riwayat latihan, berita, keamanan, Better Auth (ditunda) | 🔴 | Naufal |
+| 21 | Scan foto rapor: baca nilai pengetahuan dari foto rapor (Gemini Vision lewat ai-engine) | 🔴 | Naufal |
 
 ---
 
@@ -1127,3 +1128,40 @@ GET /news/:slug            → { "slug": "…", "title": "…", "body": "…(mar
 Menggantikan 19.7:
 - Tidak ada subdomain. CORS cukup domain utama dan `http://localhost:5173` untuk pengembangan.
 - Kalau login Google dipasang: Authorized JavaScript origins dan redirect URI di Google Cloud Console memakai `https://orbidu.com`.
+
+---
+
+## 21. Scan foto rapor (Siap SNBP, isian rapor mandiri) 🔴
+
+Siswa memfoto halaman nilai rapor satu semester, lalu nilai **pengetahuan** tiap mapel dibaca otomatis dan diisikan ke tabel isian rapor. Hasilnya **hanya usulan**: tidak disimpan sampai siswa mengecek dan menekan "Simpan semester" (memakai `PUT /rapor/semesters/:semester`, bagian 19.5). Frontend sudah siap (`RaporScanPanel`, `raporService.scanRaporPhoto`); mode dummy memakai simulasi `src/mocks/raporScanMock.ts`.
+
+**Endpoint baru:** `POST /rapor/scan` 🔒 (siswa)
+
+Request (foto sudah diperkecil frontend ke sisi terpanjang 1600 px, JPEG, biasanya < 600 KB):
+```json
+{ "semester": 3, "imageBase64": "<JPEG base64 tanpa awalan data:>", "mimeType": "image/jpeg" }
+```
+
+Response 200:
+```json
+{
+  "subjects": [
+    { "subject": "Matematika", "score": 87, "yakin": true },
+    { "subject": "Bahasa Inggris", "score": 86, "yakin": false }
+  ],
+  "catatan": "Foto agak miring, 1 angka kurang jelas."
+}
+```
+
+Aturan yang dibutuhkan:
+- Ambil kolom **nilai pengetahuan** (atau "nilai akhir" untuk rapor Kurikulum Merdeka yang hanya punya satu kolom). Kolom keterampilan **diabaikan**.
+- Nama mapel dirapikan ke nama baku di `frontend/src/data/mapel.ts` kalau cocok (mis. "PAI dan Budi Pekerti" → "Pendidikan Agama dan Budi Pekerti", "PJOK"), selain itu biarkan apa adanya.
+- `score` angka 0–100. `yakin: false` kalau angka kurang terbaca; jangan menebak tanpa menandai.
+- **Tidak menyimpan apa pun ke database** dan tidak menyimpan fotonya (data pribadi siswa: nama, NISN). Foto cukup diproses lalu dibuang.
+- Kalau gambar bukan rapor atau tidak ada nilai terbaca: 200 dengan `subjects: []`, atau 422 dengan `{ "message": "..." }` berbahasa Indonesia.
+- Batasi ukuran body (mis. 5 MB) dan kuota per siswa per hari, karena setiap panggilan memakai kuota Gemini.
+- Saran implementasi: backend meneruskan ke ai-engine (Gemini Vision) dengan prompt yang meminta keluaran JSON sesuai bentuk di atas.
+
+**Jangan pakai `POST /rapor/upload-pdf` yang sekarang:** isinya palsu dan **menimpa nilai asli** dengan 5 nilai karangan (BACKEND_MAP bagian 6 nomor 9). Sebaiknya dihapus atau diganti endpoint ini.
+
+**Menyalakan di frontend mode backend:** setelah endpoint siap, isi `VITE_RAPOR_SCAN=true` di `.env`. Selama belum, panel scan tidak tampil di mode backend.

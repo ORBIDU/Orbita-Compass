@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CheckCircle2, Info, Trophy } from "lucide-react";
+import { CheckCircle2, Info, KeyRound, Trophy } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { AKUN } from "@/content/profil";
 import { formatDate } from "@/lib/datetime";
@@ -30,8 +30,11 @@ export default function AccountCard({
         : { ok: true, title: AKUN.consentOk, body: AKUN.consentOkDate(formatDate(parentConsentAt)) };
   return (
     <>
-      <section aria-labelledby="pf-akun" className="flex flex-col gap-3.5 rounded-card border border-rim-soft bg-white p-5">
-        <h2 id="pf-akun" className="text-base font-bold text-space-2">
+      <section aria-labelledby="pf-akun" className="flex flex-col gap-3.5 rounded-card border border-rim-soft bg-white p-5 shadow-card sm:px-6">
+        <h2 id="pf-akun" className="flex items-center gap-2.5 text-[17px] font-bold text-space-2">
+          <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-orbit text-white shadow-card">
+            <KeyRound size={17} />
+          </span>
           {AKUN.title}
         </h2>
         <div className="flex flex-col gap-0.5">
@@ -77,9 +80,9 @@ export default function AccountCard({
 
       <Link
         to={shortcut.to}
-        className="flex items-center gap-3.5 rounded-[18px] border border-rim-soft bg-white px-[18px] py-4 text-space-2 hover:bg-surface-soft"
+        className="group flex items-center gap-3.5 rounded-[18px] border border-sun-2/40 bg-gradient-to-r from-sun-2/10 to-white px-[18px] py-4 text-space-2 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
       >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint-orange-bg text-tint-orange-fg">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-sun text-space-2 shadow-sun">
           <Trophy size={20} strokeWidth={1.9} aria-hidden="true" />
         </span>
         <span className="flex flex-1 flex-col">

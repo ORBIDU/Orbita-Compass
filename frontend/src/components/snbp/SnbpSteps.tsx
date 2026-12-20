@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
-import { AlertTriangle, Check, Flag, Info, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, Flag, Info, Lightbulb, Loader2, Sparkles } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { SNBP_CHECK, SNBP_RESULT, SNBP_REVIEW } from "@/content/siapSnbp";
 import type { SnbpResult } from "@/types/snbp";
 import ChoiceResultCard from "./ChoiceResultCard";
+import SnbpKampusLogo from "./SnbpKampusLogo";
 
 // ─── Kelengkapan data (samping input) ────────────────────────────────────────
 
@@ -13,54 +14,143 @@ export interface CheckRow {
   state: "done" | "optional" | "missing";
 }
 
+/** Satu pilihan kampus yang tampil di kartu "Pilihanmu" (sudah dipilih kampusnya, prodi boleh belum). */
+export interface PilihanRingkas {
+  kampusId: string;
+  kampus: string;
+  prodi: string | null;
+}
+
+/** Cincin progres kecil: berapa bagian yang sudah terisi. */
+function CincinProgres({ done, total }: { done: number; total: number }) {
+  const r = 26;
+  const k = 2 * Math.PI * r;
+  const pct = total ? done / total : 0;
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" className="h-16 w-16 shrink-0 -rotate-90">
+      <circle cx="32" cy="32" r={r} fill="none" strokeWidth="7" className="stroke-white/15" />
+      <circle cx="32" cy="32" r={r} fill="none" strokeWidth="7" strokeLinecap="round" stroke="url(#sn-cincin)" strokeDasharray={k} strokeDashoffset={k * (1 - pct)} className="transition-[stroke-dashoffset] duration-500" />
+      <defs>
+        <linearGradient id="sn-cincin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FF7000" />
+          <stop offset="1" stopColor="#F1AD00" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 export function CompletenessCard({
   rows,
   blocker,
   onNext,
+  pilihan,
 }: {
   rows: CheckRow[];
   /** Alasan tombol lanjut nonaktif. null = boleh lanjut. */
   blocker: string | null;
   onNext: () => void;
+  /** Kampus yang sudah dipilih di bagian D. */
+  pilihan: PilihanRingkas[];
 }) {
+  const done = rows.filter((r) => r.state === "done").length;
   return (
-    <aside className="flex flex-col gap-3.5 rounded-card border border-rim-soft bg-white p-4 sm:p-[22px] lg:sticky lg:top-4">
-      <h2 className="text-base font-bold text-space-2">{SNBP_CHECK.title}</h2>
-      <ul className="flex flex-col gap-3">
-        {rows.map((r) => (
-          <li key={r.label} className="flex items-center gap-2.5 text-sm">
-            <span
-              aria-hidden="true"
-              className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] ${
-                r.state === "done"
-                  ? "border-tint-green-fg bg-tint-green-fg text-white"
-                  : r.state === "missing"
-                    ? "border-alert-rim/40 bg-alert-bg text-alert-fg"
-                    : "border-rim-box bg-white text-prose-dim"
-              }`}
-            >
-              {r.state === "done" ? <Check size={12} strokeWidth={3.2} /> : r.state === "missing" ? "!" : "·"}
+    <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+      <aside className="overflow-hidden rounded-card border border-rim-soft bg-white shadow-card">
+        {/* Kepala navy: progres pengisian. */}
+        <div className="relative isolate flex items-center gap-4 overflow-hidden bg-gradient-navy px-5 py-5 text-white sm:px-[22px]">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 -z-10 h-32 w-32 rounded-full border-2 border-white/10" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-12 left-10 -z-10 h-28 w-28 rounded-full bg-orbit-2/25 blur-2xl" />
+          <div className="relative grid place-items-center">
+            <CincinProgres done={done} total={rows.length} />
+            <span className="absolute text-sm font-bold tabular-nums">
+              {done}/{rows.length}
             </span>
-            <span className="flex-1 text-space-1">{r.label}</span>
-            <span className="text-xs tabular-nums text-prose-dim">{r.note}</span>
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        onClick={onNext}
-        disabled={blocker !== null}
-        aria-describedby={blocker ? "sn-blocker" : undefined}
-        className="mt-1.5 flex h-[50px] items-center justify-center gap-2 rounded-xl bg-orbit-1 text-[15px] font-semibold text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45"
-      >
-        {SNBP_CHECK.next}
-      </button>
-      {blocker && (
-        <span id="sn-blocker" className="text-xs text-alert-fg">
-          {blocker}
-        </span>
-      )}
-    </aside>
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <h2 className="text-base font-bold">{SNBP_CHECK.title}</h2>
+            <span className="text-xs text-night-sub">{SNBP_CHECK.progress(done, rows.length)}</span>
+            <span className={`mt-1.5 self-start rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${blocker ? "bg-white/10 text-sun-2" : "bg-tint-green-fg text-white"}`}>
+              {blocker ? SNBP_CHECK.belum : SNBP_CHECK.siap}
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3.5 p-4 sm:p-[22px]">
+          <ul className="flex flex-col gap-3">
+            {rows.map((r) => (
+              <li key={r.label} className="flex items-center gap-2.5 text-sm">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                    r.state === "done"
+                      ? "border-tint-green-fg bg-tint-green-fg text-white"
+                      : r.state === "missing"
+                        ? "border-alert-rim/40 bg-alert-bg text-alert-fg"
+                        : "border-rim-box bg-white text-prose-dim"
+                  }`}
+                >
+                  {r.state === "done" ? <Check size={12} strokeWidth={3.2} /> : r.state === "missing" ? "!" : "·"}
+                </span>
+                <span className="flex-1 text-space-1">{r.label}</span>
+                <span className="text-xs tabular-nums text-prose-dim">{r.note}</span>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={blocker !== null}
+            aria-describedby={blocker ? "sn-blocker" : undefined}
+            className="mt-1.5 flex h-[50px] items-center justify-center gap-2 rounded-xl bg-gradient-orbit text-[15px] font-semibold text-white shadow-lift hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+          >
+            {SNBP_CHECK.next}
+          </button>
+          {blocker && (
+            <span id="sn-blocker" className="text-xs text-alert-fg">
+              {blocker}
+            </span>
+          )}
+        </div>
+      </aside>
+
+      {/* Pilihanmu: logo kampus yang sudah dipilih. */}
+      <section aria-labelledby="sn-pilihanmu" className="rounded-card border border-rim-soft bg-white p-4 shadow-card sm:p-[22px]">
+        <h2 id="sn-pilihanmu" className="text-base font-bold text-space-2">
+          {SNBP_CHECK.pilihanTitle}
+        </h2>
+        {pilihan.length ? (
+          <ul className="mt-3 flex flex-col gap-2.5">
+            {pilihan.map((p, i) => (
+              <li key={i} className="flex items-center gap-3 rounded-2xl bg-surface-soft p-2.5">
+                <SnbpKampusLogo id={p.kampusId} nama={p.kampus} className="h-11 w-11" />
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-bold text-space-2">{p.prodi ?? SNBP_CHECK.prodiBelum}</span>
+                  <span className="truncate text-xs text-prose">{p.kampus}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-[13px] leading-relaxed text-prose">{SNBP_CHECK.pilihanKosong}</p>
+        )}
+      </section>
+
+      {/* Tips singkat */}
+      <section aria-labelledby="sn-tips" className="rounded-card border border-sun-2/40 bg-gradient-to-br from-sun-2/10 to-white p-4 sm:p-[22px]">
+        <h2 id="sn-tips" className="flex items-center gap-2 text-base font-bold text-space-2">
+          <Lightbulb size={18} aria-hidden="true" className="text-sun-1" />
+          {SNBP_CHECK.tipsTitle}
+        </h2>
+        <ul className="mt-3 flex flex-col gap-2">
+          {SNBP_CHECK.tips.map((t) => (
+            <li key={t} className="flex gap-2 text-[13px] leading-relaxed text-space-1">
+              <Sparkles size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-sun-1" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 

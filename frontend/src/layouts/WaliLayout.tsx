@@ -36,9 +36,9 @@ export default function WaliLayout() {
   }, [user, profile]);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-page">
+    <div className="relative flex h-dvh flex-col overflow-clip bg-page">
       <WaliHeader wali={waliProfile} onLogout={handleLogout} />
-      <main className={`flex min-h-0 flex-1 flex-col overflow-hidden ${BOTTOM_NAV_SPACE}`}>
+      <main className={`flex min-h-0 flex-1 flex-col overflow-clip ${BOTTOM_NAV_SPACE}`}>
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>

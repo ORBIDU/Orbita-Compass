@@ -17,7 +17,8 @@ const DemoModePanel = USE_MOCK ? lazy(() => import("@/components/dev/DemoModePan
  * Kerangka semua halaman portal: laptop (≥1024px) memakai sidebar kiri dengan
  * tombol ke beranda, header tipis berisi notifikasi dan akun. HP/tablet: header
  * dengan logo, menu bawah.
- * Setiap halaman mengatur scroll-nya sendiri di dalam <main>.
+ * Setiap halaman mengatur scroll-nya sendiri di dalam <main>. Kerangka memakai
+ * overflow-clip (bukan hidden) supaya tidak bisa ikut tergulir oleh scrollIntoView/fokus.
  */
 export default function PortalLayout() {
   const { user, logout } = useAuth();
@@ -32,14 +33,16 @@ export default function PortalLayout() {
   if (!user) return <PageLoader fullscreen />;
 
   return (
-    <div className="portal-site flex h-dvh overflow-hidden bg-page">
+    // `relative` wajib: tanpa itu elemen absolute (mis. teks sr-only) diposisikan terhadap
+    // halaman, bukan kerangka ini, sehingga dokumen ikut memanjang dan bisa digulir ke area kosong.
+    <div className="portal-site relative flex h-dvh overflow-clip bg-page">
       <PortalSidebar onLogout={handleLogout} />
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-clip">
       <header className="z-40 shrink-0 border-b border-rim-soft bg-white">
         <PortalHeader user={toDisplayUser(user)} onLogout={handleLogout} />
       </header>
       {/* Ruang bawah di HP supaya isi halaman tidak tertutup menu bawah. */}
-      <main className={`flex min-h-0 flex-1 flex-col overflow-hidden ${BOTTOM_NAV_SPACE}`}>
+      <main className={`flex min-h-0 flex-1 flex-col overflow-clip ${BOTTOM_NAV_SPACE}`}>
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>

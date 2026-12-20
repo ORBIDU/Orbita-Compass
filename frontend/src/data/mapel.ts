@@ -53,9 +53,16 @@ export const MAPEL_PILIHAN = [
   "Sejarah Tingkat Lanjut",
 ];
 
-/** Mapel awal yang disarankan untuk semester tertentu. */
-export function defaultMapel(semester: number): string[] {
-  return semester <= 2 ? MAPEL_KELAS_X : MAPEL_WAJIB_XI_XII;
+/**
+ * Mapel awal di isian rapor: cukup tiga mapel inti yang ada di semua semester.
+ * Mapel lain ditambah sendiri lewat "Tambah mapel" (saran nama dari SARAN_MAPEL),
+ * atau terisi otomatis dari scan foto rapor.
+ */
+export const MAPEL_AWAL = ["Bahasa Indonesia", "Matematika", "Bahasa Inggris"];
+
+/** Mapel awal yang disarankan untuk semester tertentu (sama untuk semester 1 sampai 5). */
+export function defaultMapel(): string[] {
+  return MAPEL_AWAL;
 }
 
 /** Semua saran nama mapel (tanpa duplikat), untuk isian nama mapel. */

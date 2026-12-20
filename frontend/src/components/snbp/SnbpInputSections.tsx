@@ -11,6 +11,7 @@ import { MAX_SNBP_ACHIEVEMENTS, type SnbpCampus, type SnbpChoice } from "@/types
 import { SectionCard } from "./SnbpShared";
 import RaporEditor from "./RaporEditor";
 import { PUBLIC_SNBP_ACHIEVEMENTS, PUBLIC_SNBP_TKA } from "@/content/dashboardPublik";
+import SnbpKampusLogo from "./SnbpKampusLogo";
 
 // ─── A. Nilai rapor ──────────────────────────────────────────────────────────
 
@@ -297,26 +298,43 @@ function ChoiceCard({
   value,
   onChange,
   source,
+  locked = false,
 }: {
   index: number;
   campuses: SnbpCampus[];
   value: SnbpChoice | null;
   onChange: (c: SnbpChoice | null) => void;
   source: ChoiceSource | null;
+  /** Pilihan 2 terkunci sampai Pilihan 1 lengkap (kampus + prodi). */
+  locked?: boolean;
 }) {
   const campus = campuses.find((c) => c.id === value?.universityId) ?? null;
+  const hintId = `sn-locked-${index}`;
   const campusId = `sn-campus-${index}`;
   const prodiId = `sn-prodi-${index}`;
   return (
-    <div className="flex flex-col gap-2.5 rounded-2xl border border-rim-soft bg-surface-soft p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-bold text-space-2">{SNBP_CHOICES.choice(index + 1)}</span>
+    <div
+      className={`flex flex-col gap-3 rounded-[20px] border p-4 transition ${
+        locked ? "border-dashed border-rim-box bg-surface-soft/60 opacity-70" : campus ? "border-orbit-2/30 bg-gradient-to-b from-surface-blue/70 to-white" : "border-rim-soft bg-surface-soft"
+      }`}
+    >
+      <div className="flex items-center gap-3">
+        <SnbpKampusLogo id={campus?.id} nama={campus?.name} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="text-sm font-bold text-space-2">{SNBP_CHOICES.choice(index + 1)}</span>
+          {campus && !locked && <span className="truncate text-xs text-prose">{campus.name}</span>}
+          {locked && (
+            <span id={hintId} className="text-xs text-prose">
+              {SNBP_CHOICES.locked}
+            </span>
+          )}
+        </div>
         {source ? (
           <span className="rounded-full bg-tint-blue-bg px-2 py-0.5 text-[11px] font-semibold text-tint-blue-fg">
             {source === "profile" ? SNBP_CHOICES.fromProfile : SNBP_CHOICES.fromCompass}
           </span>
         ) : index === 1 ? (
-          <span className="text-[11px] text-prose-dim">{SNBP_CHOICES.optional}</span>
+          <span className="shrink-0 text-[11px] text-prose-dim">{SNBP_CHOICES.optional}</span>
         ) : null}
       </div>
       <label htmlFor={campusId} className="flex flex-col gap-1.5 text-[13px] font-semibold text-space-1">
@@ -324,6 +342,8 @@ function ChoiceCard({
         <select
           id={campusId}
           value={value?.universityId ?? ""}
+          disabled={locked}
+          aria-describedby={locked ? hintId : undefined}
           onChange={(e) => {
             const next = campuses.find((c) => c.id === e.target.value);
             onChange(next ? { universityId: next.id, majorId: "" } : null);
@@ -343,7 +363,7 @@ function ChoiceCard({
         <select
           id={prodiId}
           value={value?.majorId ?? ""}
-          disabled={!campus}
+          disabled={!campus || locked}
           onChange={(e) => campus && onChange({ universityId: campus.id, majorId: e.target.value })}
           className={selectClass}
         >
@@ -355,7 +375,7 @@ function ChoiceCard({
           ))}
         </select>
       </label>
-      {value && (
+      {value && !locked && (
         <button type="button" onClick={() => onChange(null)} className="self-start text-[13px] font-semibold text-orbit-1 hover:underline">
           {SNBP_CHOICES.clear}
           <span className="sr-only"> {SNBP_CHOICES.choice(index + 1)}</span>
@@ -381,9 +401,21 @@ export function ChoiceSection({
   return (
     <SectionCard id="sn-d" letter="D" tone="purple" title={SNBP_CHOICES.title}>
       <p className="text-[13px] leading-normal text-prose">{SNBP_CHOICES.campusNote}</p>
-      <div className="grid gap-3.5 md:grid-cols-2">
-        <ChoiceCard index={0} campuses={campuses} value={choices[0]} onChange={(c) => onChange(0, c)} source={firstSource} />
-        <ChoiceCard index={1} campuses={campuses} value={choices[1]} onChange={(c) => onChange(1, c)} source={null} />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 md:grid-cols-2">
+        <ChoiceCard
+          index={0}
+          campuses={campuses}
+          value={choices[0]}
+          onChange={(c) => {
+            // Pilihan 1 dikosongkan padahal Pilihan 2 ada: Pilihan 2 naik jadi Pilihan 1.
+            if (!c && choices[1]) {
+              onChange(0, choices[1]);
+              onChange(1, null);
+            } else onChange(0, c);
+          }}
+          source={firstSource}
+        />
+        <ChoiceCard index={1} campuses={campuses} value={choices[1]} onChange={(c) => onChange(1, c)} source={null} locked={!choices[0]?.majorId} />
       </div>
       {duplicate && (
         <p role="alert" className="text-[13px] text-alert-fg">

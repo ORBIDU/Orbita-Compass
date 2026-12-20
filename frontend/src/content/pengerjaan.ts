@@ -110,6 +110,15 @@ export const HASIL = {
   unansweredValue: (n: number) => `${n} soal`,
   accuracy: "Akurasi",
   again: "Latihan lagi",
+  wrong: "Jawaban salah",
+  wrongValue: (n: number) => `${n} soal`,
+  /** Pesan sesuai akurasi, jujur tanpa melebih-lebihkan. */
+  pesan: (pct: number) =>
+    pct >= 80
+      ? { title: "Mantap, hampir semua benar!", body: "Pertahankan. Cek pembahasan soal yang masih salah supaya makin mantap." }
+      : pct >= 50
+        ? { title: "Sudah lumayan, terus asah!", body: "Pelajari pembahasan soal yang salah, lalu coba latihan lagi." }
+        : { title: "Tenang, ini justru bahan belajar.", body: "Baca pembahasan tiap soal pelan-pelan, lalu ulangi latihannya." },
 };
 
 export const LAPORAN = {

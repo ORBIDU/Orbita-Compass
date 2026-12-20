@@ -4,6 +4,8 @@ interface ImportMetaEnv {
   /** "true" → pakai data dummy dari src/mocks/ */
   readonly VITE_USE_MOCK?: string;
   readonly VITE_API_BASE_URL?: string;
+  /** "true" → tombol scan foto rapor tampil di mode backend (butuh POST /rapor/scan). */
+  readonly VITE_RAPOR_SCAN?: string;
 }
 
 interface ImportMeta {

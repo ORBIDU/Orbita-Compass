@@ -15,3 +15,9 @@ export const API_BASE_URL: string =
 
 /** Kunci localStorage untuk token login (sama di mode dummy dan backend). */
 export const TOKEN_KEY = "orbidu_token";
+
+/**
+ * Scan foto rapor (API_CONTRACT bagian 21). Mode dummy: simulasi. Mode backend: baru tampil
+ * kalau VITE_RAPOR_SCAN=true, yaitu setelah endpoint POST /rapor/scan tersedia.
+ */
+export const RAPOR_SCAN_TERSEDIA: boolean = USE_MOCK || import.meta.env.VITE_RAPOR_SCAN === "true";

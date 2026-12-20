@@ -82,9 +82,21 @@ export default function IdentityCard({ name, initials, subtitle, avatarUrl, nick
   }
 
   return (
-    <section aria-label={IDENTITY.label} className="flex flex-col items-center gap-3.5 rounded-card border border-rim-soft bg-white p-5 text-center sm:p-6">
-      <div className="relative">
-        <Avatar src={avatarUrl} initials={initials} className="h-[104px] w-[104px] text-4xl" />
+    <section aria-label={IDENTITY.label} className="flex flex-col items-center gap-3.5 overflow-hidden rounded-card border border-rim-soft bg-white px-5 pb-5 text-center shadow-card sm:px-6 sm:pb-6">
+      {/* Sampul navy dengan orbit tipis; foto menumpang di tepi bawahnya. */}
+      <div aria-hidden="true" className="relative -mx-5 h-24 self-stretch overflow-hidden bg-gradient-navy sm:-mx-6">
+        <span className="absolute -right-8 -top-12 h-40 w-40 rounded-full border-2 border-white/10" />
+        <span className="absolute -left-6 top-6 h-24 w-24 rounded-full border border-white/10" />
+        <span className="absolute -bottom-10 left-1/3 h-28 w-28 rounded-full bg-orbit-2/30 blur-2xl" />
+        <svg viewBox="0 0 10 10" className="absolute left-[18%] top-5 h-3 w-3 text-sun-2">
+          <path d="M5 0C5.4 3.6 6.4 4.6 10 5 6.4 5.4 5.4 6.4 5 10 4.6 6.4 3.6 5.4 0 5 3.6 4.6 4.6 3.6 5 0Z" fill="currentColor" />
+        </svg>
+        <svg viewBox="0 0 10 10" className="absolute right-[22%] top-12 h-2 w-2 text-white/70">
+          <path d="M5 0C5.4 3.6 6.4 4.6 10 5 6.4 5.4 5.4 6.4 5 10 4.6 6.4 3.6 5.4 0 5 3.6 4.6 4.6 3.6 5 0Z" fill="currentColor" />
+        </svg>
+      </div>
+      <div className="relative -mt-16">
+        <Avatar src={avatarUrl} initials={initials} className="h-[112px] w-[112px] text-4xl ring-4 ring-white" />
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
