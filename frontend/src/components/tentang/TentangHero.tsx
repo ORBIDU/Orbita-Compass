@@ -7,6 +7,7 @@ import { usePauseOffscreen } from "@/lib/usePauseOffscreen";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Starfield } from "@/components/landing/motion/Sky";
 import siswaOrbit from "@/assets/publik/tentang/siswa-orbit.webp";
+import KilauOrbit from "@/components/tentang/KilauOrbit";
 
 /** Aurora: tiga cahaya besar yang bergeser pelan di tepi-tepi hero. */
 const AURORA: { className: string; style: CSSProperties }[] = [
@@ -130,16 +131,20 @@ export default function TentangHero() {
           </div>
         </div>
 
-        {/* Ilustrasi 3 siswa melayang di antara planet (Gemini, latar hijau dibuang). */}
+        {/* Ilustrasi 3 siswa melayang di antara planet (Gemini, latar hijau dibuang), dikelilingi kilau. */}
         <div className="relative mx-auto w-full max-w-[460px] motion-safe:animate-ob-muncul sm:max-w-[560px] lg:max-w-none" style={{ animationDelay: "500ms" }}>
-          <img
-            src={siswaOrbit}
-            alt={H.ilustrasiAlt}
-            width={1200}
-            height={799}
-            fetchPriority="high"
-            className="w-full drop-shadow-[0_30px_60px_rgba(0,178,221,0.25)] motion-safe:animate-ob-float"
-          />
+          <div className="motion-safe:animate-ob-float">
+            <KilauOrbit>
+              <img
+                src={siswaOrbit}
+                alt={H.ilustrasiAlt}
+                width={1200}
+                height={808}
+                fetchPriority="high"
+                className="w-full drop-shadow-[0_30px_60px_rgba(0,178,221,0.25)]"
+              />
+            </KilauOrbit>
+          </div>
         </div>
       </div>
     </section>

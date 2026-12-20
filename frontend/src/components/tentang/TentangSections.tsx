@@ -83,8 +83,8 @@ export function CeritaSection() {
             <p className="mt-8 max-w-[640px] text-base leading-relaxed text-prose lg:text-lg">{C.body}</p>
           </Reveal>
         </div>
-        <Reveal delay={150} className="mx-auto w-full max-w-[420px] lg:max-w-none">
-          <img src={persimpangan} alt={C.ilustrasiAlt} width={1000} height={856} loading="lazy" className="w-full motion-safe:animate-ob-float" />
+        <Reveal delay={150} className="mx-auto w-full max-w-[360px] lg:max-w-[440px]">
+          <img src={persimpangan} alt={C.ilustrasiAlt} width={1000} height={1144} loading="lazy" className="w-full motion-safe:animate-ob-float" />
         </Reveal>
       </div>
     </section>
