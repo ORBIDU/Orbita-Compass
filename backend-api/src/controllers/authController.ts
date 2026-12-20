@@ -1,8 +1,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { fromNodeHeaders } from 'better-auth/node';
 import { prisma } from '../config/prisma';
-import { auth, credentialHash, PASSWORD_MIN, setPassword, syncLegacyPassword } from '../config/auth';
+import { credentialHash, getAuth, PASSWORD_MIN, setPassword, syncLegacyPassword } from '../config/auth';
 import { AuthRequest, forwardCookies } from '../middleware/auth';
 
 /*
@@ -106,6 +105,7 @@ export const registerPublic = async (req: Request, res: Response) => {
       return res.status(409).json({ error: 'User with this email already exists' });
     }
 
+    const { auth, fromNodeHeaders } = await getAuth();
     // Better Auth membuat User + Account "credential" + sesi (cookie) sekaligus.
     const { headers, response } = await auth.api.signUpEmail({
       body: { email: normalizedEmail, password, name: trimmedName },
@@ -166,6 +166,7 @@ export const login = async (req: Request, res: Response) => {
     }
     await syncLegacyPassword(existing.id);
 
+    const { auth, fromNodeHeaders } = await getAuth();
     const { headers } = await auth.api.signInEmail({
       body: { email: normalizedEmail, password },
       headers: fromNodeHeaders(req.headers),
@@ -188,6 +189,7 @@ export const login = async (req: Request, res: Response) => {
 // 2b. Logout: hapus sesi di server dan cookie di browser.
 export const logout = async (req: Request, res: Response) => {
   try {
+    const { auth, fromNodeHeaders } = await getAuth();
     const { headers } = await auth.api.signOut({ headers: fromNodeHeaders(req.headers), returnHeaders: true });
     forwardCookies(headers, res);
     return res.status(204).send();
