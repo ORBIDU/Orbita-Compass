@@ -15,7 +15,7 @@ import BidangPicker from "@/components/eksplor/BidangPicker";
 import ProdiGroupSection from "@/components/eksplor/ProdiGroupSection";
 import JurusanCard from "@/components/jurusan/JurusanCard";
 import { useJurusanFit } from "@/components/jurusan/useJurusanFit";
-import { CONTAINER } from "@/components/landing/primitives";
+import { CONTAINER, JudulAksen } from "@/components/landing/primitives";
 import EmptyState from "@/components/ui/EmptyState";
 import PageLoader from "@/components/ui/PageLoader";
 import { usePageTitle } from "@/lib/usePageTitle";
@@ -45,16 +45,20 @@ function ReachMeta({ reach }: { reach: JurusanReach | undefined }) {
  * daya tampung SNBP 2026 semua prodi PTN. Kata kunci dan bidang disimpan di URL
  * (?q=&bidang=) supaya bisa dibagikan.
  */
+/** Bidang yang terpilih saat Eksplor Jurusan pertama dibuka. */
+const BIDANG_AWAL: BidangKey = "teknologi";
+
 export default function JurusanListPage() {
   usePageTitle(JURUSAN_LIST.title);
   const [params, setParams] = useSearchParams();
-  const bidang = isBidang(params.get("bidang")) ? (params.get("bidang") as BidangKey) : null;
+  // Tanpa ?bidang= di URL, yang terpilih Teknologi & Informatika. "semua" = tanpa filter bidang.
+  const bidangParam = params.get("bidang");
+  const bidang: BidangKey | null = isBidang(bidangParam) ? (bidangParam as BidangKey) : bidangParam === "semua" ? null : BIDANG_AWAL;
   const [search, setSearch] = useState(params.get("q") ?? "");
   const [items, setItems] = useState<JurusanSummary[] | null>(null);
   const [stats, setStats] = useState<KampusStats | null>(null);
   const [reach, setReach] = useState<Record<string, JurusanReach>>({});
   const counts = useMemo(() => countByBidang(), []);
-  const total = useMemo(() => Object.values(counts).reduce((a, b) => a + b, 0), [counts]);
   const fit = useJurusanFit();
 
   useEffect(() => {
@@ -98,8 +102,7 @@ export default function JurusanListPage() {
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (key) next.set("bidang", key);
-        else next.delete("bidang");
+        next.set("bidang", key ?? "semua");
         return next;
       },
       { replace: true },
@@ -108,7 +111,7 @@ export default function JurusanListPage() {
 
   function resetAll() {
     setSearch("");
-    setParams({}, { replace: true });
+    setParams({ bidang: "semua" }, { replace: true });
   }
 
   return (
@@ -118,16 +121,14 @@ export default function JurusanListPage() {
 
       <div className={`${CONTAINER} flex flex-col gap-14 py-10 lg:gap-20 lg:py-16`}>
         <section aria-labelledby="katalog-title" className="flex flex-col gap-6">
-          <header className="flex flex-col gap-2">
-            <h2 id="katalog-title" className="text-[26px] font-bold leading-tight tracking-[-0.4px] text-space-2 lg:text-[36px]">
-              {BIDANG_PICKER.title}
-            </h2>
-            <p className="max-w-[760px] text-base leading-[1.65] text-prose lg:text-lg">{JURUSAN_LIST.listBody}</p>
+          <header className="mx-auto flex flex-col items-center gap-2 text-center">
+            <JudulAksen id="katalog-title" lead={BIDANG_PICKER.titleLead} accent={BIDANG_PICKER.titleAccent} />
+            <p className="max-w-[640px] text-base leading-[1.65] text-prose lg:max-w-none lg:whitespace-nowrap lg:text-base">{JURUSAN_LIST.listBody}</p>
           </header>
 
           <EksplorSearch value={search} onChange={setSearch} label={EKSPLOR_HERO.jurusan.searchLabel} placeholder={EKSPLOR_HERO.jurusan.searchPlaceholder} />
 
-          <BidangPicker value={bidang} onChange={pickBidang} counts={counts} total={total} />
+          <BidangPicker value={bidang} onChange={pickBidang} counts={counts} />
 
           {items === null ? (
             <PageLoader label={JURUSAN_LIST.loading} />

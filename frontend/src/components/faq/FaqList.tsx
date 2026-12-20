@@ -1,8 +1,11 @@
-import { useEffect, useId, useState } from "react";
-import { ChevronDown, GraduationCap, Info, Landmark, ListChecks, Rocket, School, type LucideIcon } from "lucide-react";
+import { useId, useState } from "react";
+import { GraduationCap, Info, Landmark, ListChecks, MessageCircle, Plus, Rocket, School, type LucideIcon } from "lucide-react";
 import { FAQ_HEAD, FAQ_LIST, type FaqIcon } from "@/content/faq";
-import { SectionHead } from "@/components/landing/primitives";
+import { whatsappLink } from "@/config/brand";
+import { JudulAksen, PillExternal } from "@/components/landing/primitives";
 import DoodleLatar from "@/components/landing/DoodleLatar";
+import ScrollRow from "@/components/eksplor/ScrollRow";
+import MascotFigure from "@/components/mascot/MascotFigure";
 
 const ICONS: Record<FaqIcon, LucideIcon> = {
   info: Info,
@@ -13,127 +16,119 @@ const ICONS: Record<FaqIcon, LucideIcon> = {
   snbp: Landmark,
 };
 
-const sectionId = (id: string) => `faq-${id}`;
-
-/** Jarak dari atas layar (px) yang menandai kategori aktif; sedikit di bawah navbar + baris kategori HP. */
-const ACTIVE_LINE = 180;
-
 /**
- * Daftar pertanyaan per kategori. Desktop: kartu kategori di kiri (menempel saat
- * digulir), pertanyaan di kanan. HP: kategori jadi tombol yang bisa digeser.
- * Kategori aktif mengikuti bagian yang sedang terlihat.
+ * FAQ di beranda. Kategori jadi tab di atas (HP: digeser), lalu hanya pertanyaan
+ * kategori yang dipilih yang tampil, supaya section tidak memanjang. Di laptop ada
+ * kartu maskot "Masih bingung?" di sebelah kiri.
  */
 export default function FaqList() {
   const cats = FAQ_LIST.categories;
   const [active, setActive] = useState(cats[0].id);
-  // Pertanyaan pertama terbuka seperti di desain.
-  const [open, setOpen] = useState<Set<string>>(() => new Set([`${cats[0].id}-0`]));
+  // Pertanyaan pertama tiap kategori terbuka.
+  const [open, setOpen] = useState<string | null>(`${cats[0].id}-0`);
   const baseId = useId();
+  const cat = cats.find((c) => c.id === active) ?? cats[0];
+  const T = FAQ_LIST.tanya;
 
-  // Kategori aktif = bagian terakhir yang judulnya sudah melewati bagian atas layar.
-  useEffect(() => {
-    let raf = 0;
-    function update() {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        let current = cats[0].id;
-        for (const c of cats) {
-          const el = document.getElementById(sectionId(c.id));
-          if (el && el.getBoundingClientRect().top <= ACTIVE_LINE) current = c.id;
-        }
-        setActive(current);
-      });
-    }
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", update);
-    };
-  }, [cats]);
-
-  function jump(id: string) {
+  function pilih(id: string) {
     setActive(id);
-    document.getElementById(sectionId(id))?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function toggle(key: string) {
-    setOpen((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    setOpen(`${id}-0`);
   }
 
   return (
-    <section id="faq" aria-label={FAQ_HEAD.kicker} className="relative isolate scroll-mt-16 bg-white pt-16 lg:scroll-mt-20 lg:pt-24">
+    <section id="faq" aria-label={FAQ_HEAD.kicker} className="relative isolate scroll-mt-16 overflow-hidden bg-masalah-glow py-16 lg:scroll-mt-20 lg:py-24">
       <DoodleLatar ubin={6} />
-      <div className="px-5 sm:px-8">
-        <SectionHead kicker={FAQ_HEAD.kicker} title={FAQ_HEAD.title} subtitle={FAQ_HEAD.body} />
-      </div>
-      <div className="mx-auto w-full max-w-[1200px] px-5 py-10 sm:px-8 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 lg:px-12 lg:py-16 xl:gap-14">
-        {/* Kategori */}
-        <nav aria-label={FAQ_LIST.categoriesLabel} className="sticky top-16 z-10 -mx-5 bg-white/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8 lg:top-28 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-          <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-col lg:gap-3 lg:overflow-visible lg:pb-0">
+      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
+        <header className="mx-auto flex max-w-[720px] flex-col items-center gap-3 text-center">
+          <JudulAksen lead={FAQ_HEAD.titleLead} accent={FAQ_HEAD.titleAccent} />
+          <p className="text-base leading-[1.65] text-prose lg:text-lg">{FAQ_HEAD.body}</p>
+        </header>
+
+        {/* Tab kategori */}
+        <div className="mt-8 lg:mt-10">
+          <ScrollRow
+            label={FAQ_LIST.categoriesLabel}
+            className="-mx-5 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 py-2 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:justify-center lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+          >
             {cats.map((c) => {
               const Icon = ICONS[c.icon];
               const on = c.id === active;
               return (
-                <li key={c.id} className="shrink-0">
-                  <button
-                    type="button"
-                    aria-current={on ? "true" : undefined}
-                    onClick={() => jump(c.id)}
-                    className={`flex items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] px-4 py-2 text-sm font-semibold transition lg:w-full lg:gap-3.5 lg:whitespace-normal lg:rounded-2xl lg:px-4 lg:py-3.5 lg:text-left ${
-                      on ? "border-space-2 bg-gradient-navy text-white shadow-card" : "border-orbit-1/40 bg-white text-orbit-1 hover:border-orbit-1"
-                    }`}
-                  >
-                    <Icon size={18} strokeWidth={2} aria-hidden="true" className="shrink-0" />
-                    <span className="flex flex-col">
-                      <span className="lg:text-[15px]">{c.title}</span>
-                      <span className={`hidden text-xs font-normal lg:block ${on ? "text-night-sub" : "text-prose-dim"}`}>{c.hint}</span>
-                    </span>
-                  </button>
-                </li>
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => pilih(c.id)}
+                  className={`flex shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5 ${
+                    on ? "bg-gradient-orbit text-white shadow-lift" : "bg-white text-space-2 shadow-card ring-1 ring-rim hover:text-orbit-1"
+                  }`}
+                >
+                  <Icon size={17} strokeWidth={2.1} aria-hidden="true" className={on ? "text-white" : "text-orbit-1"} />
+                  {c.title}
+                </button>
               );
             })}
-          </ul>
-        </nav>
+          </ScrollRow>
+        </div>
 
-        {/* Pertanyaan */}
-        <div className="mt-4 flex flex-col gap-10 lg:mt-0">
-          {cats.map((c) => (
-            <div key={c.id} id={sectionId(c.id)} className="scroll-mt-32 lg:scroll-mt-28">
-              <h2 className="text-lg font-bold text-space-2 lg:text-xl">{c.title}</h2>
-              <div className="mt-4 flex flex-col gap-3">
-                {c.items.map((item, i) => {
-                  const key = `${c.id}-${i}`;
-                  const isOpen = open.has(key);
-                  const panelId = `${baseId}-${key}`;
-                  return (
-                    <div key={item.q} className="overflow-hidden rounded-xl shadow-card">
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        onClick={() => toggle(key)}
-                        className="flex min-h-14 w-full items-center justify-between gap-4 bg-orbit-1 px-5 py-3.5 text-left text-[15px] font-semibold leading-snug text-white transition hover:bg-orbit-1/90 lg:min-h-[60px] lg:text-base"
-                      >
-                        <span>{item.q}</span>
-                        <ChevronDown size={20} strokeWidth={2.4} aria-hidden="true" className={`shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
-                      </button>
-                      {isOpen && (
-                        <p id={panelId} className="border-x border-b border-rim bg-white px-5 py-4 text-[15px] leading-[1.7] text-prose lg:text-base">
-                          {item.a}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+        <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-8">
+          {/* Kartu maskot: ajakan bertanya langsung. */}
+          <aside className="relative order-last flex flex-col items-center overflow-hidden rounded-[24px] bg-gradient-navy p-6 text-center shadow-lift lg:order-first lg:self-start lg:p-7">
+            <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full border-2 border-white/10" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-14 -left-10 h-44 w-44 rounded-full bg-orbit-2/20 blur-2xl" />
+            <svg viewBox="130 120 380 250" aria-hidden="true" className="relative h-28 w-40 overflow-visible drop-shadow-mascot motion-safe:animate-ob-float lg:h-36 lg:w-48">
+              <MascotFigure ring="solid" lookX={2} lookY={1} />
+            </svg>
+            <h3 className="relative mt-4 text-xl font-bold text-white">{T.title}</h3>
+            <p className="relative mt-2 text-sm leading-relaxed text-night-sub">{T.body}</p>
+            <PillExternal href={whatsappLink("faq")} variant="sun" className="relative mt-5 h-11 w-full gap-2 text-sm">
+              <MessageCircle size={17} aria-hidden="true" />
+              {T.cta}
+            </PillExternal>
+          </aside>
+
+          {/* Pertanyaan kategori terpilih */}
+          <div>
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <h3 className="text-lg font-bold text-space-2 lg:text-xl">{cat.title}</h3>
+              <span className="text-sm text-prose-dim">{FAQ_LIST.jumlah(cat.items.length)}</span>
             </div>
-          ))}
+            <ul className="flex flex-col gap-3">
+              {cat.items.map((item, i) => {
+                const key = `${cat.id}-${i}`;
+                const isOpen = open === key;
+                const panelId = `${baseId}-${key}`;
+                return (
+                  <li
+                    key={key}
+                    className={`overflow-hidden rounded-[20px] border bg-white transition ${isOpen ? "border-orbit-2/40 shadow-lift" : "border-rim shadow-card hover:border-orbit-2/40"}`}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpen(isOpen ? null : key)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left lg:px-6 lg:py-5"
+                    >
+                      <span className={`text-[15px] font-semibold leading-snug lg:text-base ${isOpen ? "text-orbit-1" : "text-space-2"}`}>{item.q}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition duration-300 ${isOpen ? "rotate-45 bg-gradient-orbit text-white" : "bg-surface-blue text-orbit-1"}`}
+                      >
+                        <Plus size={17} strokeWidth={2.6} />
+                      </span>
+                    </button>
+                    {/* Tinggi panel beranimasi lewat grid-rows 0fr -> 1fr. */}
+                    <div id={panelId} className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                      <div className="overflow-hidden">
+                        <p className="px-5 pb-5 text-[15px] leading-[1.7] text-prose lg:px-6 lg:text-base">{item.a}</p>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

@@ -1,42 +1,38 @@
-import { LayoutGrid } from "lucide-react";
 import type { BidangKey } from "@/types/jurusan";
 import { BIDANG, BIDANG_KEYS, COVER_CLASSES } from "@/config/bidang";
 import { BIDANG_PICKER as T } from "@/content/kampus";
+import ScrollRow from "@/components/eksplor/ScrollRow";
 
 interface BidangPickerProps {
   value: BidangKey | null;
   onChange: (value: BidangKey | null) => void;
   counts: Partial<Record<BidangKey, number>>;
-  total: number;
 }
 
 /**
- * Pilihan bidang berbentuk kartu ikon (pengganti chip filter). HP: satu baris
- * yang bisa digeser. Desktop: kisi 6 kolom.
+ * Pilihan bidang berbentuk kartu ikon dalam satu baris. HP/tablet: digeser dengan
+ * jari. Laptop: tombol panah kiri/kanan (dari ScrollRow). Belum memilih = semua
+ * jurusan tampil; mengetuk kartu yang aktif membatalkan pilihan.
  */
-export default function BidangPicker({ value, onChange, counts, total }: BidangPickerProps) {
-  const items: { key: BidangKey | null; label: string; count: number }[] = [
-    { key: null, label: T.all, count: total },
-    ...BIDANG_KEYS.filter((k) => counts[k]).map((k) => ({ key: k, label: BIDANG[k].label, count: counts[k]! })),
-  ];
+export default function BidangPicker({ value, onChange, counts }: BidangPickerProps) {
+  const items = BIDANG_KEYS.filter((k) => counts[k]).map((k) => ({ key: k, label: BIDANG[k].label, count: counts[k]! }));
 
   return (
-    <div
-      role="group"
-      aria-label={T.label}
-      className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
+    <ScrollRow
+      label={T.label}
+      className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto scroll-smooth px-5 py-2 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 xl:mx-0 xl:scroll-px-0 xl:px-0 [&::-webkit-scrollbar]:hidden"
     >
       {items.map(({ key, label, count }) => {
         const active = value === key;
-        const Icon = key ? BIDANG[key].icon : LayoutGrid;
-        const theme = key ? COVER_CLASSES[BIDANG[key].theme] : COVER_CLASSES.blue;
+        const Icon = BIDANG[key].icon;
+        const theme = COVER_CLASSES[BIDANG[key].theme];
         return (
           <button
-            key={key ?? "semua"}
+            key={key}
             type="button"
             aria-pressed={active}
-            onClick={() => onChange(active && key ? null : key)}
-            className={`group flex w-[136px] shrink-0 snap-start flex-col items-start gap-3 rounded-2xl border p-3.5 text-left transition duration-200 hover:-translate-y-0.5 lg:w-auto lg:p-4 ${
+            onClick={() => onChange(active ? null : key)}
+            className={`group flex w-[150px] shrink-0 snap-start flex-col items-start gap-3 rounded-2xl border p-3.5 text-left transition duration-200 hover:-translate-y-0.5 lg:w-[176px] lg:p-4 ${
               active ? "border-transparent bg-gradient-orbit text-white shadow-lift" : "border-rim bg-white text-space-2 shadow-card hover:border-orbit-2/50"
             }`}
           >
@@ -53,6 +49,6 @@ export default function BidangPicker({ value, onChange, counts, total }: BidangP
           </button>
         );
       })}
-    </div>
+    </ScrollRow>
   );
 }

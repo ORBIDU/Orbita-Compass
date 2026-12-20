@@ -83,8 +83,14 @@ export default function PublicHeader() {
 
         <nav aria-label={NAV.label} className="hidden lg:block">
           <ul className="flex items-center gap-1 rounded-full bg-surface-soft p-1.5 ring-1 ring-rim-soft">
-            {NAV.items.map((item) => (
-              <li key={item.label}>
+            {NAV.items.map((item, i) => (
+              <li key={item.label} className="flex items-center gap-1">
+                {/* Kilau kecil sebagai pemisah antarmenu. */}
+                {i > 0 && (
+                  <svg aria-hidden="true" viewBox="0 0 10 10" className="h-2 w-2 shrink-0 text-orbit-2/60">
+                    <path d="M5 0 C5.4 3.6 6.4 4.6 10 5 C6.4 5.4 5.4 6.4 5 10 C4.6 6.4 3.6 5.4 0 5 C3.6 4.6 4.6 3.6 5 0Z" fill="currentColor" />
+                  </svg>
+                )}
                 <NavLink to={item.to} end={item.to === ROUTES.landing} className={navClass(item.to, false)}>
                   {item.label}
                 </NavLink>

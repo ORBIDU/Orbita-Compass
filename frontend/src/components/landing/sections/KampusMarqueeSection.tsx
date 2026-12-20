@@ -2,6 +2,7 @@ import { KAMPUS_STRIP } from "@/content/landing";
 import { usePauseOffscreen } from "@/lib/usePauseOffscreen";
 import { LOGOS } from "@/lib/kampusLogo";
 import DoodleLatar from "@/components/landing/DoodleLatar";
+import { JudulAksen } from "@/components/landing/primitives";
 
 type Campus = (typeof KAMPUS_STRIP.ptn)[number];
 
@@ -67,9 +68,7 @@ export default function KampusMarqueeSection() {
   return (
     <section ref={ref} aria-label={KAMPUS_STRIP.label} className="relative isolate bg-white py-10 lg:py-14">
       <DoodleLatar />
-      <p className="mb-5 text-center text-xs font-semibold uppercase tracking-[0.12em] text-space-2 lg:mb-7 lg:text-sm">
-        {KAMPUS_STRIP.label}
-      </p>
+      <JudulAksen lead={KAMPUS_STRIP.titleLead} accent={KAMPUS_STRIP.titleAccent} className="mb-7 px-5 lg:mb-10" />
       {/* Lebar maksimal 1440px: satu putaran (8 kartu) selalu lebih panjang dari area
           yang terlihat ditambah satu kartu, jadi logo kembar tidak pernah tampil bersamaan. */}
       <div className="mx-auto flex max-w-[1440px] flex-col gap-3 lg:gap-4">

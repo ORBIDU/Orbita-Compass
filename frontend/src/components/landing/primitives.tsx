@@ -117,3 +117,16 @@ export function Badge({ children, className = "" }: { children: ReactNode; class
     <span className={`inline-block rounded-full bg-sun-2/20 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-sun-1 ${className}`}>{children}</span>
   );
 }
+
+/**
+ * Judul section gaya beranda: bagian depan tebal navy, lalu 1-3 kata aksen dengan
+ * font Pecita bergradient oranye. Rata tengah.
+ */
+export function JudulAksen({ lead, accent, id, className = "" }: { lead: string; accent: string; id?: string; className?: string }) {
+  return (
+    <h2 id={id} className={`text-balance text-center text-[28px] font-bold leading-[1.15] tracking-[-0.6px] text-space-2 sm:text-[36px] lg:text-[46px] ${className}`}>
+      {lead}{" "}
+      <span className="inline-block bg-gradient-sun bg-clip-text pr-2 font-accent text-[1.25em] font-normal leading-none text-transparent">{accent}</span>
+    </h2>
+  );
+}

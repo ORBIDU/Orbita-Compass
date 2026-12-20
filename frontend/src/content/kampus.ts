@@ -41,7 +41,8 @@ export const EKSPLOR_HERO = {
 
 /** Pilihan bidang di /jurusan (pengganti chip filter lama). */
 export const BIDANG_PICKER = {
-  title: "Mau jelajah bidang apa?",
+  titleLead: "Mau jelajah",
+  titleAccent: "bidang apa?",
   subtitle: "Pilih satu bidang untuk menyaring jurusan di bawah.",
   label: "Filter bidang",
   all: "Semua bidang",
@@ -74,9 +75,10 @@ export const PRODI_LIST = {
 export const KAMPUS_LIST = {
   pageTitle: "Eksplor Kampus",
   jenisLabel: "Jenis kampus",
-  jenisTitle: "Pilih jenis kampus",
-  allJenis: "Semua kampus",
-  allHint: "Negeri, swasta, kedinasan, dan luar negeri",
+  jenisTitleLead: "Pilih jenis",
+  jenisTitleAccent: "kampus impianmu",
+  /** Jenis yang terpilih saat halaman pertama dibuka. */
+  jenisAwal: "PTN Akademik",
   jenisHint: {
     "PTN Akademik": "Universitas & institut negeri",
     "PTN Vokasi": "Politeknik negeri",
@@ -90,6 +92,13 @@ export const KAMPUS_LIST = {
   negaraLabel: "Negara",
   allNegara: "Semua negara",
   resultCount: (n: number) => `${angka(n)} kampus`,
+  /** Isi satu halaman daftar kampus. */
+  perHalaman: 16,
+  halamanLabel: "Halaman daftar kampus",
+  halamanSebelumnya: "Halaman sebelumnya",
+  halamanBerikutnya: "Halaman berikutnya",
+  keHalaman: (n: number) => `Halaman ${n}`,
+  rentang: (dari: number, sampai: number, total: number) => `Menampilkan ${angka(dari)}-${angka(sampai)} dari ${angka(total)} kampus`,
   prodi: (n: number) => `${angka(n)} prodi`,
   prodiNone: "Daftar prodi menyusul",
   kursi: (n: number) => `${angka(n)} kursi SNBP`,
@@ -98,7 +107,7 @@ export const KAMPUS_LIST = {
   dataNote: "Data PTS dalam tahap awal (125 kampus terakreditasi Unggul). Daftar prodi kampus luar negeri baru tersedia untuk 50 kampus top Asia.",
   emptyTitle: "Kampus tidak ditemukan",
   emptyBody: "Coba kata kunci lain atau ubah filter jenis dan provinsi.",
-  reset: "Tampilkan semua kampus",
+  reset: "Hapus pencarian dan filter",
   loading: "Memuat daftar kampus...",
 };
 

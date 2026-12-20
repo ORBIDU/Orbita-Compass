@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Building2, Globe2, Info, Landmark, LayoutGrid, Moon, SearchX, Shield, Wrench, type LucideIcon } from "lucide-react";
+import { Building2, Globe2, Info, Landmark, Moon, SearchX, Shield, Wrench, type LucideIcon } from "lucide-react";
 import type { JenisKampus, Kampus, KampusStats } from "@/types/kampus";
 import { EKSPLOR_HERO, KAMPUS_LIST as T } from "@/content/kampus";
 import { logoKampus } from "@/lib/kampusLogoSemua";
@@ -9,9 +9,10 @@ import EksplorHero from "@/components/eksplor/EksplorHero";
 import EksplorSearch from "@/components/eksplor/EksplorSearch";
 import KampusAvatar from "@/components/eksplor/KampusAvatar";
 import KampusCard from "@/components/eksplor/KampusCard";
+import Paginasi from "@/components/eksplor/Paginasi";
 import ScrollRow from "@/components/eksplor/ScrollRow";
 import { segmentClass, selectClass } from "@/components/eksplor/styles";
-import { CONTAINER } from "@/components/landing/primitives";
+import { CONTAINER, JudulAksen } from "@/components/landing/primitives";
 import EmptyState from "@/components/ui/EmptyState";
 import PageLoader from "@/components/ui/PageLoader";
 import { usePageTitle } from "@/lib/usePageTitle";
@@ -21,8 +22,7 @@ const SEARCH_DEBOUNCE_MS = 200;
 
 const isJenis = (value: string | null): value is JenisKampus => JENIS_KAMPUS.includes(value as JenisKampus);
 
-const IKON_JENIS: Record<JenisKampus | "semua", LucideIcon> = {
-  semua: LayoutGrid,
+const IKON_JENIS: Record<JenisKampus, LucideIcon> = {
   "PTN Akademik": Landmark,
   "PTN Vokasi": Wrench,
   PTKIN: Moon,
@@ -32,8 +32,8 @@ const IKON_JENIS: Record<JenisKampus | "semua", LucideIcon> = {
 };
 
 /** Kartu pilihan jenis kampus: ikon, nama, keterangan, jumlah, dan tumpukan logo contoh. */
-function JenisTile({ jenis, count, contoh, active, onClick }: { jenis: JenisKampus | null; count: number; contoh: Kampus[]; active: boolean; onClick: () => void }) {
-  const Icon = IKON_JENIS[jenis ?? "semua"];
+function JenisTile({ jenis, count, contoh, active, onClick }: { jenis: JenisKampus; count: number; contoh: Kampus[]; active: boolean; onClick: () => void }) {
+  const Icon = IKON_JENIS[jenis];
   return (
     <button
       type="button"
@@ -53,8 +53,8 @@ function JenisTile({ jenis, count, contoh, active, onClick }: { jenis: JenisKamp
         <span className="text-[22px] font-bold tabular-nums leading-none">{count}</span>
       </span>
       <span className="flex flex-col gap-0.5">
-        <span className="text-[15px] font-bold leading-tight">{jenis ?? T.allJenis}</span>
-        <span className={`text-xs leading-snug ${active ? "text-white/85" : "text-prose-dim"}`}>{jenis ? T.jenisHint[jenis] : T.allHint}</span>
+        <span className="text-[15px] font-bold leading-tight">{jenis}</span>
+        <span className={`text-xs leading-snug ${active ? "text-white/85" : "text-prose-dim"}`}>{T.jenisHint[jenis]}</span>
       </span>
       {contoh.length > 0 && (
         <span aria-hidden="true" className="mt-auto flex -space-x-2">
@@ -75,7 +75,8 @@ function JenisTile({ jenis, count, contoh, active, onClick }: { jenis: JenisKamp
 export default function KampusListPage() {
   usePageTitle(T.pageTitle);
   const [params, setParams] = useSearchParams();
-  const jenis = isJenis(params.get("jenis")) ? (params.get("jenis") as JenisKampus) : null;
+  // Tanpa ?jenis= di URL, yang terpilih PTN Akademik (bukan semua kampus sekaligus).
+  const jenis: JenisKampus = isJenis(params.get("jenis")) ? (params.get("jenis") as JenisKampus) : (T.jenisAwal as JenisKampus);
   const lokasi = params.get("lokasi") || null;
   const luarNegeri = jenis === "Luar Negeri";
   const [search, setSearch] = useState(params.get("q") ?? "");
@@ -84,6 +85,8 @@ export default function KampusListPage() {
   const [stats, setStats] = useState<KampusStats | null>(null);
   const [daftarLokasi, setDaftarLokasi] = useState<string[]>([]);
   const [contoh, setContoh] = useState<Record<string, Kampus[]>>({});
+  const [halaman, setHalaman] = useState(1);
+  const atasDaftar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -124,7 +127,11 @@ export default function KampusListPage() {
   const query = params.get("q") ?? "";
   useEffect(() => {
     let active = true;
-    getKampusList({ search: query, jenis, lokasi }).then((data) => active && setItems(data));
+    getKampusList({ search: query, jenis, lokasi }).then((data) => {
+      if (!active) return;
+      setItems(data);
+      setHalaman(1);
+    });
     return () => {
       active = false;
     };
@@ -148,6 +155,15 @@ export default function KampusListPage() {
     );
   }
 
+  const totalHalaman = items ? Math.max(1, Math.ceil(items.length / T.perHalaman)) : 1;
+  const awal = (halaman - 1) * T.perHalaman;
+  const isiHalaman = items ? items.slice(awal, awal + T.perHalaman) : [];
+
+  function gantiHalaman(h: number) {
+    setHalaman(Math.min(Math.max(1, h), totalHalaman));
+    atasDaftar.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function resetAll() {
     setSearch("");
     // Tetap di mode Kampus halaman Eksplor.
@@ -161,22 +177,21 @@ export default function KampusListPage() {
 
       <div className={`${CONTAINER} flex flex-col gap-6 py-10 lg:py-16`}>
         {/* Jenis kampus sebagai kartu pilihan, provinsi/negara sebagai daftar pilihan. */}
-        <h2 className="text-[22px] font-bold text-space-2 lg:text-[28px]">{T.jenisTitle}</h2>
+        <JudulAksen lead={T.jenisTitleLead} accent={T.jenisTitleAccent} />
         <EksplorSearch value={search} onChange={setSearch} label={EKSPLOR_HERO.kampus.searchLabel} placeholder={EKSPLOR_HERO.kampus.searchPlaceholder} />
-        <ScrollRow label={T.jenisLabel} className="-mx-5 -mt-2 flex snap-x gap-3 overflow-x-auto scroll-smooth px-5 py-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 xl:mx-0 xl:grid xl:grid-cols-7 xl:px-0 [&::-webkit-scrollbar]:hidden">
-          {[null, ...JENIS_KAMPUS].map((j) => (
+        <ScrollRow label={T.jenisLabel} className="-mx-5 -mt-2 flex snap-x scroll-px-5 gap-3 overflow-x-auto scroll-smooth px-5 py-2 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 xl:mx-0 xl:scroll-px-0 xl:grid xl:grid-cols-6 xl:px-0 [&::-webkit-scrollbar]:hidden">
+          {JENIS_KAMPUS.map((j) => (
             <JenisTile
-              key={j ?? "semua"}
+              key={j}
               jenis={j}
-              count={j ? (jenisCount[j] ?? 0) : all.length}
-              contoh={j ? (contoh[j] ?? []) : JENIS_KAMPUS.map((x) => contoh[x]?.[0]).filter(Boolean).slice(0, 4)}
+              count={jenisCount[j] ?? 0}
+              contoh={contoh[j] ?? []}
               active={jenis === j}
               onClick={() => {
                 setParams(
                   (prev) => {
                     const next = new URLSearchParams(prev);
-                    if (j && jenis !== j) next.set("jenis", j);
-                    else next.delete("jenis");
+                    next.set("jenis", j);
                     next.delete("lokasi");
                     return next;
                   },
@@ -187,9 +202,9 @@ export default function KampusListPage() {
           ))}
         </ScrollRow>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div ref={atasDaftar} className="flex scroll-mt-24 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p aria-live="polite" className="text-sm text-prose">
-            {items ? T.resultCount(items.length) : ""}
+            {items && items.length > 0 ? T.rentang(awal + 1, Math.min(awal + T.perHalaman, items.length), items.length) : items ? T.resultCount(0) : ""}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {lokasi && (
@@ -227,13 +242,24 @@ export default function KampusListPage() {
             />
           </div>
         ) : (
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {items.map((k) => (
-              <li key={k.id} className="flex">
-                <KampusCard kampus={k} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {isiHalaman.map((k) => (
+                <li key={k.id} className="flex">
+                  <KampusCard kampus={k} />
+                </li>
+              ))}
+            </ul>
+            <Paginasi
+              halaman={halaman}
+              total={totalHalaman}
+              onChange={gantiHalaman}
+              label={T.halamanLabel}
+              sebelumnya={T.halamanSebelumnya}
+              berikutnya={T.halamanBerikutnya}
+              keHalaman={T.keHalaman}
+            />
+          </>
         )}
 
         <p className="inline-flex items-center gap-2 self-center rounded-full bg-white px-4 py-2 text-center text-[13px] text-prose shadow-card">

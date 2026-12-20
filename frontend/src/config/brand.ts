@@ -13,7 +13,6 @@ export const BRAND = {
   audience: "Bifriends",
   /** Nama fitur rekomendasi (dulu "Orbita Compass"). */
   compassName: "ORBIDU Compass",
-  // BELUM DIPASTIKAN: lokasi dari desain footer Fase 10.
   location: "Palembang, Indonesia",
 } as const;
 
@@ -25,12 +24,10 @@ export const WHATSAPP_NUMBER = "62XXXXXXXXXXX";
 export const WHATSAPP_IS_PLACEHOLDER = WHATSAPP_NUMBER.includes("X");
 
 export const CONTACT = {
-  // BELUM DIPASTIKAN
-  email: "hello@orbidu.id",
+  email: "orbiduedtech@gmail.com",
   instagram: {
-    // BELUM DIPASTIKAN
-    handle: "@orbidu.id",
-    url: "https://instagram.com/orbidu.id",
+    handle: "@orbidu.official",
+    url: "https://instagram.com/orbidu.official",
   },
   linkedin: {
     label: "ORBIDU",

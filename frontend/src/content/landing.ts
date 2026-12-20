@@ -60,6 +60,9 @@ export const HERO = {
  */
 export const KAMPUS_STRIP = {
   label: "Jelajahi pilihan di kampus impianmu",
+  /** Judul tampil: bagian depan biasa, aksen dengan font Pecita bergradient oranye. */
+  titleLead: "Jelajahi pilihan di",
+  titleAccent: "kampus impianmu",
   /** Baris atas: PTN (Universitas Sriwijaya diutamakan, tampil paling depan). */
   ptn: [
     { slug: "unsri", short: "UNSRI", name: "Universitas Sriwijaya" },

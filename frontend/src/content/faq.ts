@@ -9,7 +9,8 @@ const HI = BRAND.audience;
 /** Judul section FAQ di beranda. */
 export const FAQ_HEAD = {
   kicker: "FAQ",
-  title: "Temukan jawabanmu di sini",
+  titleLead: "Temukan jawabanmu",
+  titleAccent: "di sini",
   body: `Pelajari lebih lanjut bagaimana ${B} bekerja untuk membantumu menggapai impian.`,
 };
 
@@ -27,6 +28,13 @@ export interface FaqCategory {
 
 export const FAQ_LIST = {
   categoriesLabel: "Kategori pertanyaan",
+  /** Kartu ajakan di samping daftar pertanyaan. */
+  tanya: {
+    title: "Masih ada yang bikin bingung?",
+    body: "Tanya langsung ke tim kami. Biasanya cukup satu pesan WhatsApp.",
+    cta: "Tanya lewat WhatsApp",
+  },
+  jumlah: (n: number) => `${n} pertanyaan`,
   categories: [
     {
       id: "tentang",
@@ -104,7 +112,8 @@ export type KontakIcon = "mail" | "instagram" | "lokasi";
 
 export const FAQ_KONTAK = {
   badge: "Hubungi Kami",
-  title: "Punya pertanyaan, ide, atau ingin berkolaborasi?",
+  titleLead: "Punya pertanyaan atau",
+  titleAccent: "ide kolaborasi?",
   body: `Kami ingin mendengar darimu. Baik sekolah yang ingin menghadirkan ${B}, calon partner, maupun ${HI} yang ingin berbagi cerita, jangan ragu untuk menghubungi kami.`,
   resmi: {
     title: "Kontak Resmi",
@@ -114,7 +123,7 @@ export const FAQ_KONTAK = {
       { icon: "instagram", label: "Instagram", value: CONTACT.instagram.handle, href: CONTACT.instagram.url },
       { icon: "lokasi", label: "Lokasi", value: BRAND.location, href: null },
     ] satisfies { icon: KontakIcon; label: string; value: string; href: string | null }[],
-    note: "Untuk jawaban tercepat, kirim pesan lewat form di samping. Pesanmu langsung masuk ke WhatsApp tim kami.",
+    note: "Untuk jawaban tercepat, kirim pesan lewat form Kirim Pesan Langsung. Pesanmu langsung masuk ke WhatsApp tim kami.",
   },
   form: {
     title: "Kirim Pesan Langsung",
@@ -123,8 +132,6 @@ export const FAQ_KONTAK = {
     namaPlaceholder: "Contoh: Sarah Anindya",
     email: "Email Aktif (opsional)",
     emailPlaceholder: "nama@sekolah.sch.id",
-    peran: "Saya adalah:",
-    peranOptions: ["Sekolah", "Guru BK", "Wali Kelas", "Partner", `Siswa / ${HI}`, "Lainnya"],
     pesan: "Pesan",
     pesanPlaceholder: "Ceritakan pertanyaan, kebutuhan sekolah, atau ide kolaborasimu...",
     kirim: "Kirim lewat WhatsApp",
@@ -136,8 +143,8 @@ export const FAQ_KONTAK = {
 };
 
 /** Isi pesan WhatsApp dari form "Kirim Pesan Langsung". */
-export function faqWhatsappMessage(d: { nama: string; email: string; peran: string; pesan: string }): string {
-  const lines = [`Halo tim ${B}, saya ${d.nama.trim()} (${d.peran}).`];
+export function faqWhatsappMessage(d: { nama: string; email: string; pesan: string }): string {
+  const lines = [`Halo tim ${B}, saya ${d.nama.trim()}.`];
   if (d.email.trim()) lines.push(`Email: ${d.email.trim()}`);
   lines.push("", d.pesan.trim());
   return lines.join("\n");

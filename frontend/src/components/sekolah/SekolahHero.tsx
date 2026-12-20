@@ -210,7 +210,7 @@ function Pita() {
   return (
     <div
       aria-hidden="true"
-      className="relative z-10 -mx-8 -mb-5 -rotate-1 overflow-hidden bg-gradient-sun-x py-3.5 shadow-[0_10px_30px_rgba(255,112,0,0.3)] lg:py-4"
+      className="relative z-10 -mx-8 -mb-5 -rotate-1 overflow-hidden bg-gradient-sun-x py-3.5 lg:py-4"
     >
       <div className="flex w-max motion-safe:animate-ob-marquee">
         {isi.map((t, i) => (
@@ -233,7 +233,9 @@ export default function SekolahHero() {
   const ref = usePauseOffscreen<HTMLElement>();
 
   return (
-    <section ref={ref} aria-labelledby="sekolah-judul" className="on-dark relative overflow-hidden bg-[#060818]">
+    <section ref={ref} aria-labelledby="sekolah-judul" className="on-dark relative overflow-hidden bg-white">
+      {/* Latar gelap berhenti tepat di atas strip putih bawah, supaya tidak ada garis tipis di sambungannya. */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-14 top-0 bg-[#060818] lg:bottom-16" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         {NEBULA.map((n, i) => (
           <span key={i} className={`absolute rounded-[50%] blur-[90px] motion-safe:animate-ob-denyut ${n.className}`} style={n.style} />
@@ -310,7 +312,7 @@ export default function SekolahHero() {
 
         <Pita />
       </div>
-      <div className="h-14 bg-white lg:h-16" />
+      <div className="relative h-14 bg-white lg:h-16" />
     </section>
   );
 }
