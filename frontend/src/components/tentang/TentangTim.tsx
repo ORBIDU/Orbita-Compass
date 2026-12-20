@@ -1,6 +1,5 @@
-import { GraduationCap } from "lucide-react";
-import { TENTANG_TIM, type TeamMember } from "@/content/tentangKami";
-import { Badge, CONTAINER } from "@/components/landing/primitives";
+import { TENTANG_TIM as T, type TeamMember } from "@/content/tentangKami";
+import { CONTAINER } from "@/components/landing/primitives";
 import Reveal from "@/components/landing/motion/Reveal";
 import DoodleLatar from "@/components/landing/DoodleLatar";
 
@@ -13,67 +12,62 @@ function inisial(name: string): string {
   return (kata[0]?.[0] ?? "") + (kata[1]?.[0] ?? "");
 }
 
-/** Warna avatar bergantian supaya kartu tidak seragam. */
-const WARNA = ["bg-gradient-orbit", "bg-gradient-sun", "bg-gradient-to-br from-[#7C5CFF] to-[#B07CFF]", "bg-gradient-to-br from-[#0E9F6E] to-[#34C38F]"];
+const WARNA = [
+  "bg-gradient-orbit",
+  "bg-gradient-sun",
+  "bg-gradient-to-br from-[#7C5CFF] to-[#B07CFF]",
+  "bg-gradient-to-br from-[#0E9F6E] to-[#34C38F]",
+  "bg-gradient-to-br from-[#E0457B] to-[#FF8A65]",
+];
 
-function Kartu({ member, i, dosen }: { member: TeamMember; i: number; dosen?: boolean }) {
+/**
+ * Satu kartu orang: avatar (foto kalau ada, kalau belum inisial bergradient), nama,
+ * dan asal. HP: mendatar (avatar di kiri); tablet/laptop: tegak di tengah.
+ * Saat disentuh kursor kartu sedikit naik dan avatarnya membesar.
+ */
+function Kartu({ m, i }: { m: TeamMember; i: number }) {
   return (
-    <Reveal delay={(i % 4) * 80} className="h-full">
-      <article className="group relative flex h-full flex-col items-center rounded-[24px] bg-white px-4 pb-6 pt-7 text-center shadow-card ring-1 ring-rim-faint transition duration-300 hover:-translate-y-1.5 hover:shadow-lift">
-        <span className="relative">
-          {/* Cincin orbit putus-putus yang berputar pelan di sekitar avatar. */}
-          <span aria-hidden="true" className="absolute -inset-2 rounded-full border-2 border-dashed border-orbit-2/30 motion-safe:animate-ob-orbit" />
-          {member.photo ? (
-            <img src={member.photo} alt="" className="relative h-24 w-24 rounded-full object-cover lg:h-28 lg:w-28" />
-          ) : (
-            <span
-              aria-hidden="true"
-              className={`relative grid h-24 w-24 place-items-center rounded-full text-2xl font-bold text-white transition-transform duration-300 group-hover:scale-105 lg:h-28 lg:w-28 lg:text-3xl ${WARNA[i % WARNA.length]}`}
-            >
-              {inisial(member.name)}
-            </span>
-          )}
-          {dosen && (
-            <span aria-hidden="true" className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full bg-white text-sun-1 shadow-card">
-              <GraduationCap size={17} />
-            </span>
-          )}
-        </span>
-        <h4 className="mt-5 text-balance text-[15px] font-bold leading-snug text-space-2 lg:text-base">{member.name}</h4>
-        <p className="mt-1 text-[13px] text-prose">{member.role}</p>
-      </article>
-    </Reveal>
+    <article className="group flex h-full items-center gap-4 rounded-3xl bg-white p-4 shadow-soft ring-1 ring-rim-faint transition duration-300 hover:-translate-y-1.5 hover:shadow-lift sm:flex-col sm:px-5 sm:py-7 sm:text-center">
+      <div className="relative shrink-0">
+        <div
+          className={`grid h-14 w-14 place-items-center overflow-hidden rounded-full text-lg font-bold text-white ring-4 ring-white transition duration-300 group-hover:scale-110 sm:h-20 sm:w-20 sm:text-2xl ${
+            m.photo ? "bg-surface-track" : WARNA[i % WARNA.length]
+          } shadow-soft`}
+        >
+          {m.photo ? <img src={m.photo} alt={`Foto ${m.name}`} loading="lazy" width={160} height={160} className="h-full w-full object-cover" /> : <span aria-hidden="true">{inisial(m.name)}</span>}
+        </div>
+      </div>
+      <div className="min-w-0">
+        <h3 className="text-[15px] font-bold leading-snug text-space-2 sm:text-base">{m.name}</h3>
+        <p className="mt-1 text-sm text-prose-dim">{m.role}</p>
+      </div>
+    </article>
   );
 }
 
-/** Meet the Team: dosen di baris pertama, lalu sembilan anggota tim dalam grid. */
+/** Dosen dan tim pengembang setara, dalam satu daftar. */
+const SEMUA: TeamMember[] = [...T.dosen, ...T.members];
+
+/** "Tim kami": 12 orang (dosen dan tim pengembang) dalam satu grid kartu sederhana. */
 export default function TentangTim() {
-  const T = TENTANG_TIM;
   return (
-    <section aria-labelledby="tentang-tim" className="relative isolate overflow-hidden bg-surface-blue/60 py-16 lg:py-24">
-      <DoodleLatar ubin={6} />
-      <div className={`${CONTAINER} flex flex-col items-center xl:max-w-[1200px]`}>
-        <Badge>{T.badge}</Badge>
-        <h2 id="tentang-tim" className="mt-3 text-[26px] font-bold text-space-2 lg:text-[38px]">
-          {T.title}
-        </h2>
-        <p className="mt-3 max-w-[720px] text-center text-base leading-[1.65] text-prose">{T.body}</p>
+    <section id="tim" aria-labelledby="tentang-tim" className="relative isolate scroll-mt-16 overflow-hidden bg-white py-20 lg:scroll-mt-20 lg:py-28">
+      <DoodleLatar ubin={3} />
+      <div className={`${CONTAINER} max-w-[1180px]`}>
+        <Reveal className="mx-auto max-w-[720px] text-center">
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-orbit-1 lg:text-sm">{T.kicker}</span>
+          <h2 id="tentang-tim" className="mt-3 text-balance text-[30px] font-bold leading-tight text-space-2 sm:text-[38px] lg:text-[46px]">
+            {T.titleLead} <span className="bg-gradient-orbit bg-clip-text text-transparent">{T.titleAccent}</span>
+          </h2>
+          <p className="mt-3 text-base text-prose lg:text-lg">{T.body}</p>
+        </Reveal>
 
-        <h3 className="mt-12 text-sm font-bold uppercase tracking-[0.1em] text-orbit-1">{T.dosenTitle}</h3>
-        <ul className="mt-5 grid w-full max-w-[860px] grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 lg:gap-6">
-          {T.dosen.map((m, i) => (
+        <ul className="mt-12 grid gap-3 sm:grid-cols-3 sm:gap-5 lg:mt-16 lg:grid-cols-4">
+          {SEMUA.map((m, i) => (
             <li key={m.name}>
-              <Kartu member={m} i={i + 1} dosen />
-            </li>
-          ))}
-        </ul>
-
-        <h3 className="mt-14 text-sm font-bold uppercase tracking-[0.1em] text-orbit-1">{T.timTitle}</h3>
-        <ul className="mt-5 grid w-full max-w-[860px] grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-6">
-          {T.members.map((m, i) => (
-            // HP (2 kolom): anggota terakhir di tengah supaya tidak sendirian di kiri.
-            <li key={m.name} className="max-sm:last:col-span-2 max-sm:last:mx-auto max-sm:last:w-[calc(50%-8px)]">
-              <Kartu member={m} i={i} />
+              <Reveal delay={(i % 4) * 80} className="h-full">
+                <Kartu m={m} i={i} />
+              </Reveal>
             </li>
           ))}
         </ul>

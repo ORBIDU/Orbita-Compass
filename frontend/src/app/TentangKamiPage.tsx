@@ -1,27 +1,26 @@
-import { TENTANG_CTA, TENTANG_PAGE_TITLE } from "@/content/tentangKami";
-import { whatsappLink } from "@/config/brand";
+import { TENTANG_PAGE_TITLE } from "@/content/tentangKami";
 import { usePageTitle } from "@/lib/usePageTitle";
 import TentangHero from "@/components/tentang/TentangHero";
-import { EkosistemSection, JourneySection, MisiSection, StorySection } from "@/components/tentang/TentangSections";
+import { CeritaSection, NilaiSection } from "@/components/tentang/TentangSections";
 import TentangTim from "@/components/tentang/TentangTim";
 import NavyCta from "@/components/landing/NavyCta";
+import { TENTANG_CTA as C } from "@/content/tentangKami";
+import { whatsappLink } from "@/config/brand";
 
 /**
- * Tentang Kami (/tentang-kami), desain docs/design/publik/TentangKami-Desktop.webp
- * tanpa bagian "Hubungi Kami" (sudah ada di bagian bawah beranda). Teks di src/content/tentangKami.ts.
+ * Tentang Kami (/tentang-kami), dirombak jadi singkat: hero manifesto, cerita satu
+ * kalimat yang menyala saat di-scroll, tiga nilai, lalu kartu tim dan ajakan
+ * penutup. Teks di src/content/tentangKami.ts.
  */
 export default function TentangKamiPage() {
   usePageTitle(TENTANG_PAGE_TITLE);
-  const C = TENTANG_CTA;
 
   return (
     <div className="font-sans text-space-2">
       <TentangHero />
-      <StorySection />
-      <JourneySection />
-      <MisiSection />
+      <CeritaSection />
+      <NilaiSection />
       <TentangTim />
-      <EkosistemSection />
       <NavyCta
         title={
           <>
