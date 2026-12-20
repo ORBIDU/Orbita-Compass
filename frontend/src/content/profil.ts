@@ -47,12 +47,6 @@ export const AKUN = {
   password: "Password",
   change: "Ganti password",
   changeUnavailable: "Ganti password belum tersedia. Hubungi admin sekolah kalau perlu mengganti password.",
-  consentOk: "Persetujuan orang tua/wali tercatat",
-  consentOkDate: (date: string) => `Diberikan saat pertama masuk, ${date}`,
-  consentMissing: "Persetujuan orang tua/wali belum tercatat",
-  consentMissingBody: "Hubungi wali kelas supaya persetujuan orang tua/wali dicatat.",
-  consentUnknown: "Status persetujuan orang tua/wali belum bisa ditampilkan",
-  consentUnknownBody: "Server belum menyimpan data persetujuan.",
   shortcutTitle: "Prestasi dan nilai rapor",
   shortcutBody: "Ada di Analisis Potensi",
 };
@@ -138,4 +132,21 @@ export const VALUES = {
       : order !== null
         ? `Anak ke-${order}`
         : `${count} bersaudara`,
+};
+
+/**
+ * Profil akun publik Siap SNBP (SPEK bagian 12): data diri diisi sendiri saat
+ * daftar, tidak ada data dari sekolah.
+ */
+export const PROFIL_PUBLIC = {
+  description: `Data dirimu dan pengaturan akun ${BRAND.name}.`,
+  info: "Kelas, sekolah, dan kota kamu isi sendiri. Kamu bisa mengubahnya di sini, begitu juga nama panggilan dan foto.",
+  edit: "Ubah kelas, sekolah, dan kota",
+  editTitle: "Ubah data diri",
+  editSubmit: "Simpan",
+  saved: "Data dirimu tersimpan.",
+  empty: "Belum diisi",
+  footer: `Data sekolah yang lengkap (NISN, alamat, kontak orang tua) baru ada kalau sekolahmu sudah memakai ${BRAND.name}.`,
+  shortcutTitle: "Prestasi",
+  shortcutBody: "Catat prestasimu untuk Siap SNBP",
 };

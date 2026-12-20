@@ -22,8 +22,10 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
-      - key: JWT_SECRET
+      - key: BETTER_AUTH_SECRET
         generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
       - key: AI_ENGINE_URL
         fromService:
           type: web

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { MOBILE_NAV, PERSIAPAN_ICON, PERSIAPAN_LABEL, ROUTES } from "@/config/navigation";
+import { MOBILE_NAV, PERSIAPAN_ICON, PERSIAPAN_LABEL, PUBLIC_NAV_AFTER, PUBLIC_NAV_BEFORE, ROUTES, type NavItem } from "@/config/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { isPublicAccount } from "@/lib/account";
 import BottomSheet from "@/components/ui/BottomSheet";
 import PersiapanList from "./PersiapanList";
 import { BOTTOM_NAV_CLASS, bottomItemClass, bottomPillClass } from "./navStyles";
@@ -15,7 +17,12 @@ const pillClass = bottomPillClass;
  * bottom sheet berisi pilihan ujian.
  */
 export default function BottomNav() {
+  const { user } = useAuth();
   const { pathname } = useLocation();
+  // Akun daftar mandiri: Dashboard, Persiapan, Prestasi, Profil. Akun sekolah: 4 menu + Persiapan di ujung.
+  const publicAccount = isPublicAccount(user);
+  const before: NavItem[] = publicAccount ? PUBLIC_NAV_BEFORE : MOBILE_NAV;
+  const after: NavItem[] = publicAccount ? PUBLIC_NAV_AFTER : [];
   const [sheetOpen, setSheetOpen] = useState(false);
   const persiapanActive = pathname.startsWith(ROUTES.persiapan);
   const PersiapanIcon = PERSIAPAN_ICON;
@@ -26,6 +33,23 @@ export default function BottomNav() {
   // Tutup sheet saat pindah halaman (mis. setelah memilih Siap SNBT).
   useEffect(() => setSheetOpen(false), [pathname]);
 
+  const renderLink = (item: NavItem) => {
+    const Icon = item.icon;
+    const inSection = item.activeFor?.some((p) => pathname.startsWith(p)) ?? false;
+    return (
+      <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => itemClass(isActive || inSection)}>
+        {({ isActive }) => (
+          <>
+            <span className={pillClass(isActive || inSection)}>
+              <Icon size={20} aria-hidden="true" />
+            </span>
+            <span className="max-w-full truncate px-0.5">{item.label}</span>
+          </>
+        )}
+      </NavLink>
+    );
+  };
+
   return (
     <>
       <nav
@@ -33,23 +57,8 @@ export default function BottomNav() {
         data-bottom-nav
         className={BOTTOM_NAV_CLASS}
       >
-        <div className="grid h-[68px] grid-cols-5">
-          {MOBILE_NAV.map((item) => {
-            const Icon = item.icon;
-            const inSection = item.activeFor?.some((p) => pathname.startsWith(p)) ?? false;
-            return (
-              <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => itemClass(isActive || inSection)}>
-                {({ isActive }) => (
-                  <>
-                    <span className={pillClass(isActive || inSection)}>
-                      <Icon size={20} aria-hidden="true" />
-                    </span>
-                    <span className="max-w-full truncate px-0.5">{item.label}</span>
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
+        <div className={`grid h-[68px] ${publicAccount ? "grid-cols-4" : "grid-cols-5"}`}>
+          {before.map(renderLink)}
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
@@ -63,6 +72,7 @@ export default function BottomNav() {
             </span>
             <span className="max-w-full truncate px-0.5">{PERSIAPAN_LABEL}</span>
           </button>
+          {after.map(renderLink)}
         </div>
       </nav>
       {sheetOpen && <PersiapanSheet onClose={closeSheet} />}

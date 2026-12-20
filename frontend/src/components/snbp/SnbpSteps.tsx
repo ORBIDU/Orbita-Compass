@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, Check, Flag, Info, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, Flag, Info, Lightbulb, Loader2, Sparkles } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
-import { SNBP_CHECK, SNBP_CHOICES, SNBP_RESULT, SNBP_REVIEW } from "@/content/siapSnbp";
-import type { SnbpCategory, SnbpResult } from "@/types/snbp";
+import { SNBP_CHECK, SNBP_RESULT, SNBP_REVIEW } from "@/content/siapSnbp";
+import type { SnbpResult } from "@/types/snbp";
+import ChoiceResultCard from "./ChoiceResultCard";
+import SnbpKampusLogo from "./SnbpKampusLogo";
 
 // ─── Kelengkapan data (samping input) ────────────────────────────────────────
 
@@ -12,55 +14,143 @@ export interface CheckRow {
   state: "done" | "optional" | "missing";
 }
 
+/** Satu pilihan kampus yang tampil di kartu "Pilihanmu" (sudah dipilih kampusnya, prodi boleh belum). */
+export interface PilihanRingkas {
+  kampusId: string;
+  kampus: string;
+  prodi: string | null;
+}
+
+/** Cincin progres kecil: berapa bagian yang sudah terisi. */
+function CincinProgres({ done, total }: { done: number; total: number }) {
+  const r = 26;
+  const k = 2 * Math.PI * r;
+  const pct = total ? done / total : 0;
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" className="h-16 w-16 shrink-0 -rotate-90">
+      <circle cx="32" cy="32" r={r} fill="none" strokeWidth="7" className="stroke-white/15" />
+      <circle cx="32" cy="32" r={r} fill="none" strokeWidth="7" strokeLinecap="round" stroke="url(#sn-cincin)" strokeDasharray={k} strokeDashoffset={k * (1 - pct)} className="transition-[stroke-dashoffset] duration-500" />
+      <defs>
+        <linearGradient id="sn-cincin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FF7000" />
+          <stop offset="1" stopColor="#F1AD00" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 export function CompletenessCard({
   rows,
   blocker,
   onNext,
+  pilihan,
 }: {
   rows: CheckRow[];
   /** Alasan tombol lanjut nonaktif. null = boleh lanjut. */
   blocker: string | null;
   onNext: () => void;
+  /** Kampus yang sudah dipilih di bagian D. */
+  pilihan: PilihanRingkas[];
 }) {
+  const done = rows.filter((r) => r.state === "done").length;
   return (
-    <aside className="flex flex-col gap-3.5 rounded-card border border-rim-soft bg-white p-4 sm:p-[22px] lg:sticky lg:top-4">
-      <h2 className="text-base font-bold text-space-2">{SNBP_CHECK.title}</h2>
-      <ul className="flex flex-col gap-3">
-        {rows.map((r) => (
-          <li key={r.label} className="flex items-center gap-2.5 text-sm">
-            <span
-              aria-hidden="true"
-              className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] ${
-                r.state === "done"
-                  ? "border-tint-green-fg bg-tint-green-fg text-white"
-                  : r.state === "missing"
-                    ? "border-alert-rim/40 bg-alert-bg text-alert-fg"
-                    : "border-rim-box bg-white text-prose-dim"
-              }`}
-            >
-              {r.state === "done" ? <Check size={12} strokeWidth={3.2} /> : r.state === "missing" ? "!" : "·"}
+    <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+      <aside className="overflow-hidden rounded-card border border-rim-soft bg-white shadow-card">
+        {/* Kepala navy: progres pengisian. */}
+        <div className="relative isolate flex items-center gap-4 overflow-hidden bg-gradient-navy px-5 py-5 text-white sm:px-[22px]">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 -z-10 h-32 w-32 rounded-full border-2 border-white/10" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-12 left-10 -z-10 h-28 w-28 rounded-full bg-orbit-2/25 blur-2xl" />
+          <div className="relative grid place-items-center">
+            <CincinProgres done={done} total={rows.length} />
+            <span className="absolute text-sm font-bold tabular-nums">
+              {done}/{rows.length}
             </span>
-            <span className="flex-1 text-space-1">{r.label}</span>
-            <span className="text-xs tabular-nums text-prose-dim">{r.note}</span>
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        onClick={onNext}
-        disabled={blocker !== null}
-        aria-describedby={blocker ? "sn-blocker" : undefined}
-        className="mt-1.5 flex h-[50px] items-center justify-center gap-2 rounded-xl bg-orbit-1 text-[15px] font-semibold text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45"
-      >
-        {SNBP_CHECK.next}
-        <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
-      </button>
-      {blocker && (
-        <span id="sn-blocker" className="text-xs text-alert-fg">
-          {blocker}
-        </span>
-      )}
-    </aside>
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <h2 className="text-base font-bold">{SNBP_CHECK.title}</h2>
+            <span className="text-xs text-night-sub">{SNBP_CHECK.progress(done, rows.length)}</span>
+            <span className={`mt-1.5 self-start rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${blocker ? "bg-white/10 text-sun-2" : "bg-tint-green-fg text-white"}`}>
+              {blocker ? SNBP_CHECK.belum : SNBP_CHECK.siap}
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3.5 p-4 sm:p-[22px]">
+          <ul className="flex flex-col gap-3">
+            {rows.map((r) => (
+              <li key={r.label} className="flex items-center gap-2.5 text-sm">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                    r.state === "done"
+                      ? "border-tint-green-fg bg-tint-green-fg text-white"
+                      : r.state === "missing"
+                        ? "border-alert-rim/40 bg-alert-bg text-alert-fg"
+                        : "border-rim-box bg-white text-prose-dim"
+                  }`}
+                >
+                  {r.state === "done" ? <Check size={12} strokeWidth={3.2} /> : r.state === "missing" ? "!" : "·"}
+                </span>
+                <span className="flex-1 text-space-1">{r.label}</span>
+                <span className="text-xs tabular-nums text-prose-dim">{r.note}</span>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={blocker !== null}
+            aria-describedby={blocker ? "sn-blocker" : undefined}
+            className="mt-1.5 flex h-[50px] items-center justify-center gap-2 rounded-xl bg-gradient-orbit text-[15px] font-semibold text-white shadow-lift hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+          >
+            {SNBP_CHECK.next}
+          </button>
+          {blocker && (
+            <span id="sn-blocker" className="text-xs text-alert-fg">
+              {blocker}
+            </span>
+          )}
+        </div>
+      </aside>
+
+      {/* Pilihanmu: logo kampus yang sudah dipilih. */}
+      <section aria-labelledby="sn-pilihanmu" className="rounded-card border border-rim-soft bg-white p-4 shadow-card sm:p-[22px]">
+        <h2 id="sn-pilihanmu" className="text-base font-bold text-space-2">
+          {SNBP_CHECK.pilihanTitle}
+        </h2>
+        {pilihan.length ? (
+          <ul className="mt-3 flex flex-col gap-2.5">
+            {pilihan.map((p, i) => (
+              <li key={i} className="flex items-center gap-3 rounded-2xl bg-surface-soft p-2.5">
+                <SnbpKampusLogo id={p.kampusId} nama={p.kampus} className="h-11 w-11" />
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-bold text-space-2">{p.prodi ?? SNBP_CHECK.prodiBelum}</span>
+                  <span className="truncate text-xs text-prose">{p.kampus}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-[13px] leading-relaxed text-prose">{SNBP_CHECK.pilihanKosong}</p>
+        )}
+      </section>
+
+      {/* Tips singkat */}
+      <section aria-labelledby="sn-tips" className="rounded-card border border-sun-2/40 bg-gradient-to-br from-sun-2/10 to-white p-4 sm:p-[22px]">
+        <h2 id="sn-tips" className="flex items-center gap-2 text-base font-bold text-space-2">
+          <Lightbulb size={18} aria-hidden="true" className="text-sun-1" />
+          {SNBP_CHECK.tipsTitle}
+        </h2>
+        <ul className="mt-3 flex flex-col gap-2">
+          {SNBP_CHECK.tips.map((t) => (
+            <li key={t} className="flex gap-2 text-[13px] leading-relaxed text-space-1">
+              <Sparkles size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-sun-1" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 
@@ -147,12 +237,6 @@ export function ReviewStep({
 
 // ─── Langkah 3: Hasil ────────────────────────────────────────────────────────
 
-const CATEGORY_STYLE: Record<SnbpCategory, { chip: string; dot: string; bars: number; bar: string }> = {
-  aman: { chip: "bg-tint-green-bg text-tint-green-fg", dot: "bg-tint-green-fg", bars: 3, bar: "bg-tint-green-fg" },
-  waspada: { chip: "bg-tint-amber-soft text-tint-amber-fg", dot: "bg-sun-2", bars: 2, bar: "bg-sun-2" },
-  berisiko: { chip: "bg-alert-bg text-alert-fg", dot: "bg-alert-fg", bars: 1, bar: "bg-alert-fg" },
-};
-
 export function ResultStep({
   result,
   targetMajorId,
@@ -174,68 +258,28 @@ export function ResultStep({
     <div className="flex flex-col gap-4 lg:gap-5">
       <div className="grid gap-4 md:grid-cols-2 lg:gap-5">
         {result.choices.map((c, i) => {
-          const style = CATEGORY_STYLE[c.category];
           const isTarget = c.majorId === targetMajorId;
           return (
-            <article key={c.majorId} className="flex flex-col gap-4 rounded-card border border-rim-soft bg-white p-4 sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-xs font-semibold text-prose-dim">{SNBP_CHOICES.choice(i + 1)}</span>
-                  <h2 className="text-lg font-bold leading-snug text-space-2 sm:text-[19px]">{c.majorName}</h2>
-                  <span className="text-sm text-prose">{c.universityName}</span>
-                </div>
-                <span className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-bold ${style.chip}`}>
-                  <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${style.dot}`} />
-                  {SNBP_RESULT.category[c.category]}
-                </span>
-              </div>
-              <div aria-hidden="true" className="flex flex-col gap-1">
-                <div className="grid grid-cols-3 gap-1">
-                  {[0, 1, 2].map((b) => (
-                    <span key={b} className={`h-2 rounded-full ${b < style.bars ? style.bar : "bg-surface-track"}`} />
-                  ))}
-                </div>
-                <div className="flex justify-between text-[11px] text-prose-dim">
-                  {SNBP_RESULT.scale.map((s) => (
-                    <span key={s}>{s}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="flex flex-col gap-2">
-                <h3 className="text-[13px] font-bold text-space-1">{SNBP_RESULT.factorsTitle}</h3>
-                <ul className="flex flex-col gap-2">
-                  {c.factors.map((f) => (
-                    <li key={f.text} className="flex items-start gap-2.5 text-sm leading-normal text-space-1">
-                      <span
-                        className={`mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                          f.direction === "up" ? "bg-tint-green-bg text-tint-green-fg" : "bg-tint-orange-bg text-tint-orange-fg"
-                        }`}
-                      >
-                        {f.direction === "up" ? (
-                          <ArrowUp size={11} strokeWidth={3.4} aria-label={SNBP_RESULT.up} />
-                        ) : (
-                          <ArrowDown size={11} strokeWidth={3.4} aria-label={SNBP_RESULT.down} />
-                        )}
-                      </span>
-                      {f.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <button
-                type="button"
-                aria-pressed={isTarget}
-                disabled={savingMajorId !== null}
-                aria-busy={savingMajorId === c.majorId}
-                onClick={() => !isTarget && onSetTarget({ universityId: c.universityId, majorId: c.majorId })}
-                className={`mt-auto flex h-[42px] items-center gap-2 self-start rounded-xl border-[1.5px] px-4 text-[13px] font-semibold disabled:cursor-wait disabled:opacity-70 ${
-                  isTarget ? "border-orbit-1 bg-orbit-1 text-white" : "border-rim bg-white text-orbit-1 hover:bg-surface-sky"
-                }`}
-              >
-                <Flag size={16} aria-hidden="true" />
-                {isTarget ? SNBP_RESULT.isTarget : SNBP_RESULT.target}
-              </button>
-            </article>
+            <ChoiceResultCard
+              key={c.majorId}
+              choice={c}
+              index={i}
+              action={
+                <button
+                  type="button"
+                  aria-pressed={isTarget}
+                  disabled={savingMajorId !== null}
+                  aria-busy={savingMajorId === c.majorId}
+                  onClick={() => !isTarget && onSetTarget({ universityId: c.universityId, majorId: c.majorId })}
+                  className={`mt-auto flex h-[42px] items-center gap-2 self-start rounded-xl border-[1.5px] px-4 text-[13px] font-semibold disabled:cursor-wait disabled:opacity-70 ${
+                    isTarget ? "border-orbit-1 bg-orbit-1 text-white" : "border-rim bg-white text-orbit-1 hover:bg-surface-sky"
+                  }`}
+                >
+                  <Flag size={16} aria-hidden="true" />
+                  {isTarget ? SNBP_RESULT.isTarget : SNBP_RESULT.target}
+                </button>
+              }
+            />
           );
         })}
       </div>

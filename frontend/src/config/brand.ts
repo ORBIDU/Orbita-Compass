@@ -1,7 +1,5 @@
 // Identitas brand ORBIDU. Semua nama, tagline, dan kontak yang terlihat
 // pengguna diambil dari sini, jangan ditulis ulang di komponen.
-//
-// ⚠️ Nilai bertanda "BELUM DIPASTIKAN" wajib dicek sebelum rilis.
 
 export const BRAND = {
   name: "ORBIDU",
@@ -13,29 +11,21 @@ export const BRAND = {
   audience: "Bifriends",
   /** Nama fitur rekomendasi (dulu "Orbita Compass"). */
   compassName: "ORBIDU Compass",
-  // BELUM DIPASTIKAN: lokasi dari desain footer Fase 10.
   location: "Palembang, Indonesia",
 } as const;
 
-// BELUM DIPASTIKAN: nomor WhatsApp resmi belum ada. Ganti placeholder ini
-// dengan format internasional tanpa "+" dan spasi, mis. "6281234567890".
-export const WHATSAPP_NUMBER = "62XXXXXXXXXXX";
+// Nomor WhatsApp resmi (+62 882-7218-9577), ditulis format internasional
+// tanpa "+" dan spasi supaya bisa dipakai di link wa.me.
+export const WHATSAPP_NUMBER = "6288272189577";
 
 /** true selama nomor WhatsApp masih placeholder. */
 export const WHATSAPP_IS_PLACEHOLDER = WHATSAPP_NUMBER.includes("X");
 
 export const CONTACT = {
-  // BELUM DIPASTIKAN
-  email: "hello@orbidu.id",
+  email: "orbiduedtech@gmail.com",
   instagram: {
-    // BELUM DIPASTIKAN
-    handle: "@orbidu.id",
-    url: "https://instagram.com/orbidu.id",
-  },
-  linkedin: {
-    label: "ORBIDU",
-    // BELUM DIPASTIKAN: URL LinkedIn belum ada (placeholder).
-    url: "https://www.linkedin.com/company/orbidu",
+    handle: "@orbidu.official",
+    url: "https://instagram.com/orbidu.official",
   },
 } as const;
 

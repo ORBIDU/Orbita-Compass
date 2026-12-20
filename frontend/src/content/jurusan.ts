@@ -1,24 +1,21 @@
 import { BRAND } from "@/config/brand";
-import { ACCOUNT_ACCESS } from "./common";
-import type { CampusGroup, FitLabel, JalurKey } from "@/types/jurusan";
+import type { FitLabel, JalurKey } from "@/types/jurusan";
 
 // Teks halaman /jurusan dan /jurusan/:slug. Komponen hanya menampilkan isi file ini.
 
+/** Keterangan foto Wikimedia Commons. */
+export const FOTO_KREDIT = (pembuat: string, lisensi: string) => `Foto: ${pembuat || "Wikimedia Commons"} · ${lisensi}`;
+
 export const JURUSAN_LIST = {
-  // Hero mengikuti docs/design/publik/EksplorJurusan-Desktop.jpg.
+  // Teks hero ada di content/kampus.ts (EKSPLOR_HERO), dipakai bersama /kampus.
   title: "Eksplor Jurusan",
   subtitle: "Temukan jurusan yang sesuai dengan minat, potensi, dan tujuan kariermu.",
-  jenisLabel: "Jenis kampus",
-  jenis: { umum: "PTN & PTS", kedinasan: "Kedinasan" },
   compassText: "Cari tahu jurusan yang cocok berdasarkan profil diri saya",
   compassCta: `Coba ${BRAND.compassName}`,
-  listTitle: "Semua Jurusan",
+  /** Akun daftar mandiri belum punya Compass: diajak ke Rasionalisasi SNBP. */
+  snbpText: "Cek peluangmu lolos SNBP di jurusan impian dari nilai rapor",
+  snbpCta: "Cek Peluang SNBP",
   listBody: "Jelajahi berbagai jurusan berdasarkan bidang ilmu untuk menemukan jurusan yang paling menarik bagimu.",
-  searchLabel: "Cari jurusan",
-  searchPlaceholder: "Cari jurusan...",
-  clearSearch: "Hapus pencarian",
-  filterLabel: "Filter bidang",
-  allBidang: "Semua",
   resultCount: (n: number) => `${n} jurusan`,
   loading: "Memuat daftar jurusan...",
   emptyTitle: "Jurusan tidak ditemukan",
@@ -35,8 +32,6 @@ export const JURUSAN_DETAIL = {
   about: "Tentang Jurusan",
   topics: "Apa yang dipelajari",
   careers: "Prospek karier",
-  campuses: "Kampus yang membuka jurusan ini",
-  sampleData: "Contoh data",
   subjects: "Mapel pendukung di SMA",
   jalur: "Jalur masuk",
   similar: "Jurusan lain yang mirip",
@@ -45,28 +40,12 @@ export const JURUSAN_DETAIL = {
     careers: "Informasi prospek karier untuk jurusan ini belum tersedia.",
     subjects: "Informasi mapel pendukung belum tersedia.",
   },
-  campus: {
-    filterType: "Jenis kampus",
-    filterCity: "Kota",
-    allTypes: "Semua",
-    allCities: "Semua kota",
-    loading: "Mencari kampus...",
-    error: "Daftar kampus belum bisa dimuat. Coba muat ulang halaman.",
-    none: "Belum ada data kampus yang membuka jurusan ini.",
-    noneFiltered: "Tidak ada kampus yang cocok dengan filter ini.",
-    noPtln: "Data kampus luar negeri (PTLN) belum tersedia.",
-    logo: "Logo",
-    showAll: (n: number) => `Lihat semua kampus (${n})`,
-    showLess: "Tampilkan lebih sedikit",
-  },
   cta: {
     accent: "Cocok nggak sih buatku?",
-    guestBody: (name: string) =>
-      `Dengan akun ${BRAND.name}, kamu bisa mengisi Gambaran Minat Bakat lalu melihat apakah ${name} termasuk pilihan yang selaras dengan profilmu. ${ACCOUNT_ACCESS.note}`,
-    /** Tamu: membuka WhatsApp (tidak ada pendaftaran mandiri). */
-    guestButton: ACCOUNT_ACCESS.subscribe,
-    guestLoginText: "Sudah punya akun?",
-    guestLogin: "Masuk",
+    /** Akun daftar mandiri (belum ada Gambaran Minat Bakat dan Compass). */
+    publicBody: (name: string) =>
+      `Mau tahu peluangmu masuk ${name} lewat SNBP? Masukkan nilai rapor dan prestasimu, lalu lihat posisimu.`,
+    publicButton: "Cek Peluang SNBP",
     baruBody: (name: string) =>
       `Isi Gambaran Minat Bakat dulu, lalu lihat apakah ${name} termasuk pilihan yang selaras dengan profilmu.`,
     baruButton: "Isi Gambaran Minat Bakat",
@@ -88,4 +67,3 @@ export const JALUR_INFO: Record<JalurKey, string> = {
   Kedinasan: "Seleksi sekolah kedinasan, diawali SKD lalu tes lanjutan.",
 };
 
-export const CAMPUS_GROUPS: CampusGroup[] = ["PTN", "PTS", "Kedinasan", "PTLN"];

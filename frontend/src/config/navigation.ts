@@ -9,6 +9,8 @@ import {
   Search,
   Shield,
   Target,
+  Trophy,
+  UserRound,
   UserSearch,
   type LucideIcon,
 } from "lucide-react";
@@ -18,12 +20,28 @@ import type { Role } from "@/types/backend";
 /** Semua URL aplikasi di satu tempat (sesuai peta halaman docs/SPEK_SISWA.md). */
 export const ROUTES = {
   landing: "/",
-  jurusan: "/jurusan",
-  untukSekolah: "/untuk-sekolah",
+  /** Eksplor: satu halaman untuk Jurusan dan Kampus, mode dipilih lewat ?mode=kampus. */
+  eksplor: "/eksplor",
+  jurusan: "/eksplor",
+  /** Halaman untuk sekolah, guru BK, dan wali kelas (Kemitraan Sekolah). */
+  untukSekolah: "/sekolah",
   tentangKami: "/tentang-kami",
-  faq: "/faq",
+  /** FAQ dan Hubungi Kami ada di bagian paling bawah beranda. */
+  faq: "/#faq",
+  kontak: "/#kontak",
   jurusanDetail: (id: string) => `/jurusan/${id}`,
+  /** Daya tampung satu kelompok prodi di semua PTN, mis. /jurusan/prodi/informatika-s1. */
+  prodiDayaTampung: (kunci: string) => `/jurusan/prodi/${kunci}`,
+  /** Eksplor Kampus (SPEK bagian 13, 12D). */
+  kampus: "/eksplor?mode=kampus",
+  kampusDetail: (slug: string) => `/kampus/${slug}`,
+  /**
+   * Halaman pengenalan Latihan Soal (SPEK 12E), terbuka untuk semua. Latihannya sendiri
+   * dikerjakan di dashboard (portal: Persiapan → Siap TKA/SNBT/SKD).
+   */
+  latihanSoal: "/latihan-soal",
   masuk: "/masuk",
+  /** Daftar mandiri (POST /auth/signup). Akun ini menjadi akun publik (SPEK bagian 12–13). */
   daftar: "/daftar",
   /** Login pertama: ganti password awal + persetujuan (SPEK bagian 3). */
   aktivasi: "/aktivasi",
@@ -44,6 +62,8 @@ export const ROUTES = {
   tryout: (packageId: string) => `/portal/tryout/${packageId}`,
   laporan: (packageId: string) => `/portal/tryout/${packageId}/laporan`,
   profil: "/portal/profil",
+  /** Prestasi untuk akun publik Siap SNBP (akun sekolah memakai tab Prestasi di Analisis Potensi). */
+  prestasi: "/portal/prestasi",
   // ── Portal Wali Kelas ──────────────────────────────────────────────────────
   walikelas: "/walikelas",
   walikelasSiswa: "/walikelas/siswa",
@@ -113,6 +133,9 @@ export const MOBILE_NAV: NavItem[] = [
 export const PERSIAPAN_LABEL = "Persiapan";
 export const PERSIAPAN_ICON = Target;
 
+/** Ujian yang latihannya sudah dibuka untuk akun daftar mandiri. TKA dan SKD menyusul ("Segera hadir"). */
+export const PUBLIC_UJIAN: UjianKey[] = ["snbt"];
+
 export const PERSIAPAN_ITEMS: PersiapanItem[] = [
   { label: "Siap SNBP", description: "Cek peluang lewat nilai rapor", icon: Landmark, to: ROUTES.persiapanSnbp },
   { label: "Siap TKA", description: "Latihan Tes Kemampuan Akademik", icon: BookOpenCheck, to: ROUTES.persiapanUjian("tka") },
@@ -120,3 +143,32 @@ export const PERSIAPAN_ITEMS: PersiapanItem[] = [
   { label: "Siap SKD", description: "Latihan tes sekolah kedinasan", icon: Shield, to: ROUTES.persiapanUjian("skd") },
   { label: "Siap Mandiri", description: "Ujian mandiri kampus", icon: Rocket, to: null },
 ];
+
+/**
+ * Portal akun daftar mandiri (SPEK bagian 12, diperbarui 12E): Dashboard, lalu
+ * Persiapan (dropdown desktop / bottom sheet HP: Rasionalisasi SNBP dan latihan
+ * TKA, SNBT, SKD), lalu Prestasi dan Profil. Halaman portal lain dialihkan ke Dashboard.
+ */
+export const PUBLIC_NAV_BEFORE: NavItem[] = [{ label: "Dashboard", to: ROUTES.portal, icon: LayoutGrid, end: true }];
+export const PUBLIC_NAV_AFTER: NavItem[] = [
+  { label: "Prestasi", to: ROUTES.prestasi, icon: Trophy },
+  { label: "Profil", to: ROUTES.profil, icon: UserRound },
+];
+
+/** Halaman portal yang boleh dibuka akun publik. */
+export const PUBLIC_PORTAL_PATHS: string[] = [
+  ...[...PUBLIC_NAV_BEFORE, ...PUBLIC_NAV_AFTER].map((item) => item.to),
+  ROUTES.persiapanSnbp,
+  ...PUBLIC_UJIAN.map((ujian) => ROUTES.persiapanUjian(ujian)),
+];
+
+/** Awalan halaman portal yang juga boleh dibuka akun daftar mandiri: pengerjaan, hasil latihan, dan laporan tryout. */
+export const PUBLIC_PORTAL_PREFIXES: string[] = ["/portal/latihan/", "/portal/tryout/"];
+
+/**
+ * Halaman situs publik yang wajib login (SPEK bagian 13, tahap 12B). Tamu
+ * diarahkan ke Daftar, lalu kembali ke sini setelah daftar atau masuk.
+ * Kampus, Rasionalisasi, Latihan Soal, dan Akunku ditambahkan di sini
+ * bersama halamannya (12D–12F). Nama fiturnya ada di content/auth.ts (AUTH_GATE).
+ */
+export const MEMBER_PATHS: string[] = [ROUTES.eksplor, "/jurusan", "/kampus"];

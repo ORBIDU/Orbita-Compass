@@ -1,7 +1,7 @@
 // Menyusun daftar label–nilai halaman Profil dari data sekolah.
 // null = "Belum diisi sekolah" (ditampilkan apa adanya, tanpa nilai contoh).
 
-import { LABELS, SECTIONS, VALUES } from "@/content/profil";
+import { LABELS, PROFIL_PUBLIC, SECTIONS, VALUES } from "@/content/profil";
 import type { ProfilView } from "@/types/profil";
 import { formatKelas } from "./user";
 import { formatDate } from "@/lib/datetime";
@@ -20,6 +20,8 @@ export interface InfoSectionData {
   accent: string;
   private: boolean;
   rows: InfoRow[];
+  /** Teks untuk nilai kosong; bawaan "Belum diisi sekolah". */
+  emptyValue?: string;
 }
 
 
@@ -27,6 +29,25 @@ const yesNo = (v: boolean | null, types?: string[] | null) =>
   v === null ? null : v ? (types && types.length ? VALUES.yesWith(types.join(", ")) : VALUES.yes) : VALUES.no;
 
 const join = (a: string | null, b: string | null, sep: string) => (a && b ? `${a}${sep}${b}` : (a ?? b));
+
+/** Akun publik Siap SNBP: hanya data yang diisi sendiri saat daftar. */
+export function buildPublicSections(v: ProfilView, city: string | null): InfoSectionData[] {
+  return [
+    {
+      id: "pf-diri",
+      title: SECTIONS.diri,
+      accent: "bg-orbit-1",
+      private: false,
+      emptyValue: PROFIL_PUBLIC.empty,
+      rows: [
+        { label: LABELS.name, value: v.name, full: true },
+        { label: LABELS.grade, value: formatKelas(v.grade) || null },
+        { label: LABELS.city, value: city || null },
+        { label: LABELS.school, value: v.schoolName || null, full: true },
+      ],
+    },
+  ];
+}
 
 export function buildSections(v: ProfilView): InfoSectionData[] {
   const { identity: id, address: ad, contact: ct, family: fm, special: sp } = v.school;

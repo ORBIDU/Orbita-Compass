@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Building2, Compass, ListChecks, Lock, Sparkles } from "lucide-react";
+import { Building2, Compass, ListChecks, Lock, Sparkles } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { COMPASS_EMPTY, COMPASS_LOCKED } from "@/content/compass";
 
@@ -20,7 +20,6 @@ export function LockedCompass() {
           className="mt-1.5 inline-flex h-[50px] items-center justify-center gap-2 self-stretch rounded-xl bg-gradient-sun-x px-[22px] text-[15px] font-semibold text-space-2 hover:brightness-105 sm:self-start"
         >
           {COMPASS_LOCKED.cta}
-          <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
         </Link>
       </div>
       <div className="flex flex-col gap-3.5 rounded-[18px] bg-surface-soft p-5 lg:p-6">

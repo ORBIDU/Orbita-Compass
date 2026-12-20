@@ -2,16 +2,14 @@ import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { ROUTES, STAFF_HOME } from "@/config/navigation";
-import { whatsappLink } from "@/config/brand";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 /** Id section beranda yang bisa dituju lewat tombol atau /#id. */
-export type LandingSection = "masalah" | "tenang" | "perjalanan" | "faq";
+export type LandingSection = "masalah" | "tenang" | "rasionalisasi" | "jurusan" | "contoh-soal";
 
 /**
- * Tujuan tombol-tombol beranda. Tidak ada pendaftaran mandiri: tamu diajak
- * berlangganan lewat WhatsApp atau masuk; siswa yang sudah login langsung ke
- * halaman portal terkait.
+ * Tujuan tombol-tombol beranda (SPEK bagian 13). Tamu diajak daftar gratis.
+ * Siswa yang sudah login langsung ke halaman portal terkait.
  */
 export function useLandingNav() {
   const { status, user } = useAuth();
@@ -42,11 +40,15 @@ export function useLandingNav() {
     loggedIn,
     portalTo,
     scrollTo,
-    /** "Berlangganan": WhatsApp dengan pesan template (brand.ts). */
-    subscribeHref: whatsappLink("berlangganan"),
-    /** Kartu "Kenali Diri" */
-    kenaliTo: loggedIn ? ROUTES.analisisPotensi : ROUTES.masuk,
-    /** Kartu "Susun Langkah" */
-    actionPlanTo: loggedIn ? ROUTES.actionPlan : ROUTES.masuk,
+    /** Preview Rasionalisasi SNBP: tamu daftar dulu, siswa ke Siap SNBP, guru/admin ke portalnya. */
+    snbpTo: !loggedIn ? ROUTES.daftar : user?.role === "STUDENT" ? ROUTES.persiapanSnbp : portalTo,
+    /** Tamu: setelah daftar/masuk langsung dibawa ke Rasionalisasi SNBP. */
+    snbpState: !loggedIn ? { from: ROUTES.persiapanSnbp } : undefined,
+    /**
+     * Ajakan latihan (beranda dan /latihan-soal): siswa langsung ke dashboard latihan
+     * (Siap SNBT), guru/admin ke portalnya, tamu daftar dulu lalu dibawa ke sana.
+     */
+    latihanTo: !loggedIn ? ROUTES.daftar : user?.role === "STUDENT" ? ROUTES.persiapanUjian("snbt") : portalTo,
+    latihanState: !loggedIn ? { from: ROUTES.persiapanUjian("snbt") } : undefined,
   };
 }

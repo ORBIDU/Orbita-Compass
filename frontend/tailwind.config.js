@@ -29,6 +29,7 @@ const mascot = {
   highlight: "#B5DCFF",
   cap: "#1E2F62",
   cheek: "#C9E4FF",
+  tongue: "#FF7A8A",
   orbit: "#6E9BEA",
   "orbit-soft": "#8FB8FF",
 };
@@ -153,6 +154,8 @@ export default {
         "sekolah-hero": "linear-gradient(90deg, #121C37 31.6%, #33509D 100%)",
         // Hero Eksplor Jurusan: langit pagi (docs/design/publik/EksplorJurusan-Desktop.jpg)
         "jurusan-langit": "linear-gradient(180deg, #6DCAFF 0%, #FFFFFF 60.6%, #FFEEC3 100%)",
+        // Langit malam hero Eksplor: angkasa navy di atas, biru tua, lalu biru terang bulan di cakrawala.
+        "eksplor-malam": "linear-gradient(180deg, #0B1530 0%, #15234D 28%, #1B3F8F 58%, #2E6CC9 82%, #5B9BE6 100%)",
         // Kartu kaca di section "Apa yang Didapat Sekolah?"
         "kaca-navy": "linear-gradient(150deg, rgba(137,149,182,0.28), rgba(24,46,106,0.15) 40%, rgba(18,31,65,0.3))",
         // Garis linimasa "Cara kerjanya": kuning ke biru
@@ -202,6 +205,11 @@ export default {
       keyframes: {
         // Animasi landing dan auth (mati otomatis lewat motion-safe / prefers-reduced-motion)
         "ob-float": { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-12px)" } },
+        // Doodle latar: naik-turun pelan dan bergoyang kiri-kanan.
+        "ob-doodle-ayun": { "0%, 100%": { transform: "translateY(0) rotate(0deg)" }, "50%": { transform: "translateY(-10px) rotate(4deg)" } },
+        "ob-doodle-goyang": { "0%, 100%": { transform: "rotate(-10deg)" }, "50%": { transform: "rotate(10deg)" } },
+        // Titik-titik jalur roadmap mengalir pelan ke bawah.
+        "ob-jalur": { to: { strokeDashoffset: "-28" } },
         "ob-blink": { "0%, 92%, 100%": { transform: "scaleY(1)" }, "94%": { transform: "scaleY(0.08)" }, "96%": { transform: "scaleY(1)" } },
         "ob-flow": { to: { strokeDashoffset: "-480" } },
         "ob-twinkle": { "0%, 100%": { opacity: "0.3", transform: "scale(0.7)" }, "50%": { opacity: "1", transform: "scale(1.15)" } },
@@ -226,9 +234,38 @@ export default {
         "ob-kilau": { from: { opacity: "0.65" }, to: { opacity: "1" } },
         "ob-denyut": { from: { transform: "scale(0.94)", opacity: "0.75" }, to: { transform: "scale(1.06)", opacity: "1" } },
         "ob-muncul": { from: { transform: "translateY(24px)", opacity: "0" }, to: { transform: "translateY(0)", opacity: "1" } },
+        // Ubin ikon hero Latihan Soal keluar dari tengah planet (--dx/--dy diisi LatihanHero).
+        "ob-keluar": {
+          "0%": { transform: "translate(var(--dx, 0px), var(--dy, 0px)) scale(0.15)", opacity: "0" },
+          "25%": { opacity: "1" },
+          "100%": { transform: "translate(0, 0) scale(1)", opacity: "1" },
+        },
+        // Planet mengitari orbit (ajakan penutup beranda)
+        "ob-orbit": { to: { transform: "rotate(360deg)" } },
+        // Carousel logo kampus: isi digandakan, jadi geser 50% terlihat tanpa sambungan
+        "ob-marquee": { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
+        // Kejadian maskot di garis orbit (motion/OrbitWalker.tsx)
+        "ob-tabrak": { from: { transform: "translate(260px, -230px)", opacity: "1" }, "92%": { opacity: "1" }, to: { transform: "translate(0, 0)", opacity: "0" } },
+        "ob-guncang": { "0%, 100%": { transform: "translateX(0)" }, "20%": { transform: "translateX(-14px) rotate(-6deg)" }, "40%": { transform: "translateX(12px) rotate(5deg)" }, "60%": { transform: "translateX(-8px) rotate(-3deg)" }, "80%": { transform: "translateX(5px)" } },
+        "ob-turun": { from: { transform: "translateY(-160px)", opacity: "0" }, to: { transform: "translateY(0)", opacity: "1" } },
+        "ob-naik-pergi": { from: { transform: "translateY(0)", opacity: "1" }, to: { transform: "translateY(-160px)", opacity: "0" } },
+        // Tentang Kami: aurora bergeser, batang naik-turun, jarum kompas, centang yang muncul bergiliran
+        "ob-aurora": { "0%, 100%": { transform: "translate(0, 0) scale(1)" }, "50%": { transform: "translate(8%, -6%) scale(1.18)" } },
+        "ob-batang": { "0%, 100%": { transform: "scaleY(0.45)" }, "50%": { transform: "scaleY(1)" } },
+        "ob-jarum": { "0%, 100%": { transform: "rotate(-28deg)" }, "40%": { transform: "rotate(22deg)" }, "70%": { transform: "rotate(8deg)" } },
+        "ob-centang": { "0%, 15%": { transform: "scale(0)", opacity: "0" }, "25%, 85%": { transform: "scale(1)", opacity: "1" }, "100%": { transform: "scale(0)", opacity: "0" } },
+        "ob-gores": { from: { strokeDashoffset: "1" }, to: { strokeDashoffset: "0" } },
+        "ob-isi": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
+        "ob-pop": { from: { transform: "scale(0)", opacity: "0" }, "70%": { transform: "scale(1.15)", opacity: "1" }, to: { transform: "scale(1)", opacity: "1" } },
+        // Burung dan satelit melintasi langit hero Eksplor (components/eksplor/SkyLife.tsx).
+        "ob-ayun": { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-14px)" } },
       },
       animation: {
         "ob-float": "ob-float 6s ease-in-out infinite",
+        "ob-doodle-ayun": "ob-doodle-ayun 7s ease-in-out infinite",
+        "ob-doodle-goyang": "ob-doodle-goyang 5s ease-in-out infinite",
+        "ob-doodle-putar": "ob-orbit 28s linear infinite",
+        "ob-jalur": "ob-jalur 1.6s linear infinite",
         "ob-blink": "ob-blink 5.5s infinite",
         "ob-flow": "ob-flow 18s linear infinite",
         "ob-twinkle": "ob-twinkle 4.2s ease-in-out infinite",
@@ -242,6 +279,25 @@ export default {
         "ob-kilau": "ob-kilau 5s ease-in-out infinite alternate",
         "ob-denyut": "ob-denyut 4s ease-in-out infinite alternate",
         "ob-muncul": "ob-muncul 0.7s cubic-bezier(.22,.8,.3,1) both",
+        "ob-keluar": "ob-keluar 1s cubic-bezier(.2,1.1,.35,1) both",
+        "ob-orbit": "ob-orbit 36s linear infinite",
+        "ob-orbit-balik": "ob-orbit 60s linear infinite reverse",
+        "ob-marquee": "ob-marquee 30s linear infinite",
+        "ob-marquee-balik": "ob-marquee 30s linear infinite reverse",
+        "ob-putar": "ob-orbit 1.4s linear infinite",
+        "ob-putar-pelan": "ob-orbit 2.4s linear infinite",
+        "ob-tabrak": "ob-tabrak 0.7s cubic-bezier(.5,0,.9,.6) both",
+        "ob-guncang": "ob-guncang 0.6s ease-in-out both",
+        "ob-turun": "ob-turun 0.8s cubic-bezier(.22,.8,.3,1) both",
+        "ob-naik-pergi": "ob-naik-pergi 0.7s ease-in both",
+        "ob-aurora": "ob-aurora 16s ease-in-out infinite",
+        "ob-batang": "ob-batang 1.8s ease-in-out infinite",
+        "ob-jarum": "ob-jarum 4s ease-in-out infinite",
+        "ob-centang": "ob-centang 4.5s ease-in-out infinite both",
+        "ob-gores": "ob-gores 1.2s cubic-bezier(.6,.1,.3,1) 0.5s both",
+        "ob-isi": "ob-isi 1.1s cubic-bezier(.22,.8,.3,1) both",
+        "ob-pop": "ob-pop 0.45s cubic-bezier(.22,.8,.3,1) both",
+        "ob-ayun": "ob-ayun 7s ease-in-out infinite",
       },
     },
   },

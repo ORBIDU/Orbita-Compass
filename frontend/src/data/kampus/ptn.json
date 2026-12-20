@@ -1,0 +1,1316 @@
+[
+ {
+  "id": "U1",
+  "nama": "Universitas Syiah Kuala",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Aceh",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.usk.ac.id/"
+ },
+ {
+  "id": "U2",
+  "nama": "Universitas Malikussaleh",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Aceh",
+  "akreditasi": "Unggul",
+  "website": "http://pmb.unimal.ac.id/"
+ },
+ {
+  "id": "U3",
+  "nama": "Universitas Teuku Umar",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Aceh",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.utu.ac.id/"
+ },
+ {
+  "id": "U4",
+  "nama": "Universitas Samudra",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Aceh",
+  "akreditasi": "Baik Sekali",
+  "website": "https://camaba.unsam.ac.id/"
+ },
+ {
+  "id": "U5",
+  "nama": "Institut Seni Budaya Indonesia Aceh",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Aceh",
+  "akreditasi": "Baik",
+  "website": "http://pmb.isbiaceh.ac.id/"
+ },
+ {
+  "id": "U6",
+  "nama": "Universitas Sumatera Utara",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Utara",
+  "akreditasi": "Unggul",
+  "website": "https://www.usu.ac.id/id/penerimaan"
+ },
+ {
+  "id": "U7",
+  "nama": "Universitas Negeri Medan",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Utara",
+  "akreditasi": "A",
+  "website": "https://www.unimed.ac.id/pmb/"
+ },
+ {
+  "id": "U8",
+  "nama": "Universitas Riau",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Riau",
+  "akreditasi": "Unggul",
+  "website": "https://registrasiulang.unri.ac.id/"
+ },
+ {
+  "id": "U9",
+  "nama": "Universitas Maritim Raja Ali Haji",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Kepulauan Riau",
+  "akreditasi": "Baik Sekali",
+  "website": "https://penerimaan.umrah.ac.id/"
+ },
+ {
+  "id": "U10",
+  "nama": "Universitas Andalas",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Barat",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.unand.ac.id/"
+ },
+ {
+  "id": "U11",
+  "nama": "Universitas Negeri Padang",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Barat",
+  "akreditasi": "Unggul",
+  "website": "https://spmb.unp.ac.id"
+ },
+ {
+  "id": "U12",
+  "nama": "Institut Seni Indonesia Padang Panjang",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Sumatera Barat",
+  "akreditasi": "Terakreditasi",
+  "website": "https://www.isi-padangpanjang.ac.id/"
+ },
+ {
+  "id": "U13",
+  "nama": "Universitas Jambi",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jambi",
+  "akreditasi": "Unggul",
+  "website": "https://regis.unja.ac.id/"
+ },
+ {
+  "id": "U14",
+  "nama": "Universitas Bengkulu",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Bengkulu",
+  "akreditasi": "Unggul",
+  "website": "https://portal.unib.ac.id"
+ },
+ {
+  "id": "U15",
+  "nama": "Universitas Sriwijaya",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Selatan",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.unsri.ac.id/"
+ },
+ {
+  "id": "U16",
+  "nama": "Universitas Bangka Belitung",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Kepulauan Bangka Belitung",
+  "akreditasi": "B",
+  "website": "https://pmb.ubb.ac.id"
+ },
+ {
+  "id": "U17",
+  "nama": "Universitas Lampung",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Lampung",
+  "akreditasi": "Unggul",
+  "website": "http://simanila.unila.ac.id/"
+ },
+ {
+  "id": "U18",
+  "nama": "Institut Teknologi Sumatera",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Lampung",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.itera.ac.id/"
+ },
+ {
+  "id": "U19",
+  "nama": "Universitas Sultan Ageng Tirtayasa",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Banten",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.untirta.ac.id/"
+ },
+ {
+  "id": "U20",
+  "nama": "Universitas Indonesia",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "DKI Jakarta",
+  "akreditasi": "Unggul",
+  "website": "https://enrollment.ui.ac.id/"
+ },
+ {
+  "id": "U21",
+  "nama": "Universitas Negeri Jakarta",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "DKI Jakarta",
+  "akreditasi": "Unggul",
+  "website": "http://penmaba.unj.ac.id/"
+ },
+ {
+  "id": "U22",
+  "nama": "UPN \"Veteran\" Jakarta",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "DKI Jakarta",
+  "akreditasi": "Baik Sekali",
+  "website": "https://penmaru.upnvj.ac.id/"
+ },
+ {
+  "id": "U23",
+  "nama": "Universitas Terbuka",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Banten",
+  "akreditasi": "A",
+  "website": "https://www.ut.ac.id/sistem-registrasi"
+ },
+ {
+  "id": "U24",
+  "nama": "Universitas Singaperbangsa Karawang",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "B",
+  "website": "https://pmb.unsika.ac.id/"
+ },
+ {
+  "id": "U25",
+  "nama": "Institut Teknologi Bandung",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Unggul",
+  "website": "https://admission.itb.ac.id"
+ },
+ {
+  "id": "U26",
+  "nama": "Universitas Padjadjaran",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Unggul",
+  "website": "https://smup.unpad.ac.id/"
+ },
+ {
+  "id": "U27",
+  "nama": "Universitas Pendidikan Indonesia",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.upi.edu/"
+ },
+ {
+  "id": "U28",
+  "nama": "Institut Seni Budaya Indonesia Bandung",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.isbi.ac.id/"
+ },
+ {
+  "id": "U29",
+  "nama": "Institut Pertanian Bogor",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Unggul",
+  "website": "https://registrasi.admisi.ipb.ac.id"
+ },
+ {
+  "id": "U30",
+  "nama": "Universitas Siliwangi",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.unsil.ac.id/"
+ },
+ {
+  "id": "U31",
+  "nama": "Universitas Jenderal Soedirman",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Unggul",
+  "website": "http://admisi.unsoed.ac.id/"
+ },
+ {
+  "id": "U32",
+  "nama": "Universitas Tidar",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "B",
+  "website": "https://smart.untidar.ac.id"
+ },
+ {
+  "id": "U33",
+  "nama": "Universitas Sebelas Maret",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://spmb.uns.ac.id"
+ },
+ {
+  "id": "U34",
+  "nama": "Institut Seni Indonesia Surakarta",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Terakreditasi",
+  "website": "https://spmb.isi-ska.ac.id/"
+ },
+ {
+  "id": "U35",
+  "nama": "Universitas Diponegoro",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.undip.ac.id/"
+ },
+ {
+  "id": "U36",
+  "nama": "Universitas Negeri Semarang",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://unnes.ac.id/admission"
+ },
+ {
+  "id": "U37",
+  "nama": "Universitas Gadjah Mada",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "DI Yogyakarta",
+  "akreditasi": "Unggul",
+  "website": "https://admissions.ugm.ac.id"
+ },
+ {
+  "id": "U38",
+  "nama": "Universitas Negeri Yogyakarta",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "DI Yogyakarta",
+  "akreditasi": "Unggul",
+  "website": "http://pmb.uny.ac.id"
+ },
+ {
+  "id": "U39",
+  "nama": "UPN \"Veteran\" Yogyakarta",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "DI Yogyakarta",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.upnyk.ac.id/"
+ },
+ {
+  "id": "U40",
+  "nama": "Institut Seni Indonesia Yogyakarta",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "DI Yogyakarta",
+  "akreditasi": "A",
+  "website": "https://pmb.isi.ac.id/"
+ },
+ {
+  "id": "U41",
+  "nama": "Universitas Jember",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.unej.ac.id"
+ },
+ {
+  "id": "U42",
+  "nama": "Universitas Brawijaya",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://selma.ub.ac.id/"
+ },
+ {
+  "id": "U43",
+  "nama": "Universitas Negeri Malang",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "http://seleksi.um.ac.id/"
+ },
+ {
+  "id": "U44",
+  "nama": "Universitas Airlangga",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://ppmb.unair.ac.id"
+ },
+ {
+  "id": "U45",
+  "nama": "Institut Teknologi Sepuluh Nopember",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://www.its.ac.id/admission/"
+ },
+ {
+  "id": "U46",
+  "nama": "Universitas Negeri Surabaya",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://admisi.unesa.ac.id/"
+ },
+ {
+  "id": "U47",
+  "nama": "Universitas Trunojoyo Madura",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.trunojoyo.ac.id"
+ },
+ {
+  "id": "U48",
+  "nama": "UPN \"Veteran\" Jawa Timur",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://simaba.upnjatim.ac.id/"
+ },
+ {
+  "id": "U49",
+  "nama": "Universitas Tanjungpura",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Kalimantan Barat",
+  "akreditasi": "Unggul",
+  "website": "https://scmb.untan.ac.id"
+ },
+ {
+  "id": "U50",
+  "nama": "Universitas Palangkaraya",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Kalimantan Tengah",
+  "akreditasi": "Terakreditasi",
+  "website": "https://pmb.upr.ac.id/"
+ },
+ {
+  "id": "U51",
+  "nama": "Universitas Lambung Mangkurat",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Kalimantan Selatan",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.ulm.ac.id/"
+ },
+ {
+  "id": "U52",
+  "nama": "Universitas Mulawarman",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Kalimantan Timur",
+  "akreditasi": "Unggul",
+  "website": "https://unmul.ac.id"
+ },
+ {
+  "id": "U53",
+  "nama": "Institut Teknologi Kalimantan",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Kalimantan Timur",
+  "akreditasi": "Baik Sekali",
+  "website": "http://pmb.itk.ac.id/"
+ },
+ {
+  "id": "U54",
+  "nama": "Universitas Borneo Tarakan",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Kalimantan Utara",
+  "akreditasi": "Baik Sekali",
+  "website": "https://www.ubt.ac.id/pmb/pengumuman-snbt/"
+ },
+ {
+  "id": "U55",
+  "nama": "Universitas Udayana",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Bali",
+  "akreditasi": "Unggul",
+  "website": "https://www.unud.ac.id/"
+ },
+ {
+  "id": "U56",
+  "nama": "Universitas Pendidikan Ganesha",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Bali",
+  "akreditasi": "Unggul",
+  "website": "https://penerimaan.undiksha.ac.id/"
+ },
+ {
+  "id": "U57",
+  "nama": "Institut Seni Indonesia Bali",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Bali",
+  "akreditasi": "Unggul",
+  "website": "https://isibali.ac.id/"
+ },
+ {
+  "id": "U58",
+  "nama": "Universitas Mataram",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Nusa Tenggara Barat",
+  "akreditasi": "Unggul",
+  "website": "https://unram.ac.id/"
+ },
+ {
+  "id": "U59",
+  "nama": "Universitas Nusa Cendana",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Nusa Tenggara Timur",
+  "akreditasi": "Unggul",
+  "website": "https://undana.ac.id/admissions/"
+ },
+ {
+  "id": "U60",
+  "nama": "Universitas Timor",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Nusa Tenggara Timur",
+  "akreditasi": "Baik Sekali",
+  "website": "https://www.unimor.ac.id"
+ },
+ {
+  "id": "U61",
+  "nama": "Universitas Hasanuddin",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Selatan",
+  "akreditasi": "Unggul",
+  "website": "https://regpmb.unhas.ac.id"
+ },
+ {
+  "id": "U62",
+  "nama": "Universitas Negeri Makassar",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Selatan",
+  "akreditasi": "Unggul",
+  "website": "https://unm.ac.id/info-pmb/"
+ },
+ {
+  "id": "U63",
+  "nama": "Institut Teknologi BJ. Habibie Sulawesi Selatan",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Sulawesi Selatan",
+  "akreditasi": "Baik",
+  "website": "https://admission.ith.ac.id/"
+ },
+ {
+  "id": "U64",
+  "nama": "Universitas Sam Ratulangi",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Utara",
+  "akreditasi": "Unggul",
+  "website": "https://regmaba.unsrat.ac.id"
+ },
+ {
+  "id": "U65",
+  "nama": "Universitas Negeri Manado",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Utara",
+  "akreditasi": "Unggul",
+  "website": "https://penerimaan.unima.ac.id/"
+ },
+ {
+  "id": "U66",
+  "nama": "Universitas Tadulako",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.untad.ac.id/"
+ },
+ {
+  "id": "U67",
+  "nama": "Universitas Sulawesi Barat",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Barat",
+  "akreditasi": "Terakreditasi",
+  "website": "https://pmb.unsulbar.ac.id/"
+ },
+ {
+  "id": "U68",
+  "nama": "Universitas Haluoleo",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Tenggara",
+  "akreditasi": "Unggul",
+  "website": "https://spmb.uho.ac.id/"
+ },
+ {
+  "id": "U69",
+  "nama": "Universitas Negeri Gorontalo",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Gorontalo",
+  "akreditasi": "Unggul",
+  "website": "https://spmb.ung.ac.id/"
+ },
+ {
+  "id": "U70",
+  "nama": "Universitas Sembilan Belas November Kolaka",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Tenggara",
+  "akreditasi": "Baik Sekali",
+  "website": "https://spmb.usn.ac.id/"
+ },
+ {
+  "id": "U71",
+  "nama": "Universitas Pattimura",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Maluku",
+  "akreditasi": "B",
+  "website": "https://pmb.unpatti.ac.id"
+ },
+ {
+  "id": "U72",
+  "nama": "Universitas Khairun",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Maluku Utara",
+  "akreditasi": "B",
+  "website": "http://ukt.unkhair.ac.id/"
+ },
+ {
+  "id": "U73",
+  "nama": "Universitas Cenderawasih",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Papua",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.uncen.ac.id"
+ },
+ {
+  "id": "U74",
+  "nama": "Universitas Musamus Merauke",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Papua Selatan",
+  "akreditasi": "Baik Sekali",
+  "website": "http://admisi.unmus.ac.id/"
+ },
+ {
+  "id": "U75",
+  "nama": "Institut Seni Budaya Indonesia Tanah Papua",
+  "jenis": "PTN Akademik",
+  "bentuk": "Institut",
+  "provinsi": "Papua",
+  "akreditasi": "Baik",
+  "website": "https://www.pmb.isbi-tanahpapua.ac.id"
+ },
+ {
+  "id": "U76",
+  "nama": "Universitas Papua",
+  "jenis": "PTN Akademik",
+  "bentuk": "Universitas",
+  "provinsi": "Papua Barat",
+  "akreditasi": "Baik Sekali",
+  "website": "https://bpak.unipa.ac.id/"
+ },
+ {
+  "id": "U77",
+  "nama": "Politeknik Negeri Lhokseumawe",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Aceh",
+  "akreditasi": "Baik Sekali",
+  "website": "http://pmb.pnl.ac.id/"
+ },
+ {
+  "id": "U78",
+  "nama": "Politeknik Negeri Medan",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Sumatera Utara",
+  "akreditasi": "B",
+  "website": "https://polmed.ac.id/"
+ },
+ {
+  "id": "U79",
+  "nama": "Politeknik Negeri Batam",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kepulauan Riau",
+  "akreditasi": "Baik Sekali",
+  "website": "http://registrasi.polibatam.ac.id/"
+ },
+ {
+  "id": "U80",
+  "nama": "Politeknik Negeri Bengkalis",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Riau",
+  "akreditasi": "Baik Sekali",
+  "website": "http://pmb.polbeng.ac.id/"
+ },
+ {
+  "id": "U81",
+  "nama": "Politeknik Negeri Padang",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Sumatera Barat",
+  "akreditasi": "Terakreditasi",
+  "website": "https://penerimaan.pnp.ac.id/"
+ },
+ {
+  "id": "U82",
+  "nama": "Politeknik Pertanian Negeri Payakumbuh",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Sumatera Barat",
+  "akreditasi": "B",
+  "website": "https://infopmb.ppnp.ac.id"
+ },
+ {
+  "id": "U83",
+  "nama": "Politeknik Negeri Sriwijaya",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Sumatera Selatan",
+  "akreditasi": "Terakreditasi",
+  "website": "https://spmb.polsri.ac.id"
+ },
+ {
+  "id": "U84",
+  "nama": "Politeknik Manufaktur Negeri Bangka Belitung",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kepulauan Bangka Belitung",
+  "akreditasi": "Terakreditasi",
+  "website": "http://pmb.polman-babel.ac.id/"
+ },
+ {
+  "id": "U85",
+  "nama": "Politeknik Negeri Lampung",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Lampung",
+  "akreditasi": "Baik Sekali",
+  "website": "https://polinela.ac.id/"
+ },
+ {
+  "id": "U86",
+  "nama": "Politeknik Negeri Jakarta",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Unggul",
+  "website": "https://penerimaan.pnj.ac.id/"
+ },
+ {
+  "id": "U87",
+  "nama": "Politeknik Negeri Media Kreatif",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "DKI Jakarta",
+  "akreditasi": "Terakreditasi",
+  "website": "https://pmb.polimedia.ac.id/"
+ },
+ {
+  "id": "U88",
+  "nama": "Politeknik Negeri Bandung",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Unggul",
+  "website": "https://smb.polban.ac.id/"
+ },
+ {
+  "id": "U89",
+  "nama": "Politeknik Manufaktur Bandung",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Terakreditasi",
+  "website": "https://pmb.polman-bandung.ac.id/"
+ },
+ {
+  "id": "U90",
+  "nama": "Politeknik Negeri Indramayu",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Baik",
+  "website": "https://pmb.polindra.ac.id/"
+ },
+ {
+  "id": "U91",
+  "nama": "Politeknik Negeri Subang",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Terakreditasi",
+  "website": "https://pmb.polsub.ac.id/"
+ },
+ {
+  "id": "U92",
+  "nama": "Politeknik Negeri Semarang",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "A",
+  "website": "https://pmb.polines.ac.id"
+ },
+ {
+  "id": "U93",
+  "nama": "Politeknik Negeri Cilacap",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Terakreditasi",
+  "website": "https://pmb.pnc.ac.id/"
+ },
+ {
+  "id": "U94",
+  "nama": "Politeknik Maritim Negeri Indonesia",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.polimarin.ac.id/"
+ },
+ {
+  "id": "U95",
+  "nama": "Politeknik Negeri Banyuwangi",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Baik Sekali",
+  "website": "https://www.poliwangi.ac.id"
+ },
+ {
+  "id": "U96",
+  "nama": "Politeknik Negeri Jember",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "B",
+  "website": "https://www.polije.ac.id/"
+ },
+ {
+  "id": "U97",
+  "nama": "Politeknik Negeri Madiun",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.pnm.ac.id/"
+ },
+ {
+  "id": "U98",
+  "nama": "Politeknik Negeri Malang",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "http://spmb.polinema.ac.id/"
+ },
+ {
+  "id": "U99",
+  "nama": "Politeknik Perkapalan Negeri Surabaya",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.ppns.ac.id/"
+ },
+ {
+  "id": "U100",
+  "nama": "Politeknik Elektronika Negeri Surabaya (PENS)",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://pmb.pens.ac.id/"
+ },
+ {
+  "id": "U101",
+  "nama": "Politeknik Negeri Madura",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Baik Sekali",
+  "website": "https://www.portal-pmb.poltera.ac.idb.poltera.ac.id"
+ },
+ {
+  "id": "U102",
+  "nama": "Politeknik Negeri Pontianak",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kalimantan Barat",
+  "akreditasi": "B",
+  "website": "https://spmb.polnep.ac.id/"
+ },
+ {
+  "id": "U103",
+  "nama": "Politeknik Negeri Ketapang",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kalimantan Barat",
+  "akreditasi": "Baik",
+  "website": "https://pmb.politap.ac.id"
+ },
+ {
+  "id": "U104",
+  "nama": "Politeknik Negeri Sambas",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kalimantan Barat",
+  "akreditasi": "Baik Sekali",
+  "website": "https://poltesa.ac.id/"
+ },
+ {
+  "id": "U105",
+  "nama": "Politeknik Negeri Banjarmasin",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kalimantan Selatan",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.poliban.ac.id/"
+ },
+ {
+  "id": "U106",
+  "nama": "Politeknik Negeri Tanah Laut",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kalimantan Selatan",
+  "akreditasi": "Baik Sekali",
+  "website": "https://sinema.politala.ac.id"
+ },
+ {
+  "id": "U107",
+  "nama": "Politeknik Negeri Nunukan",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kalimantan Utara",
+  "akreditasi": "Baik",
+  "website": "http://pnn.ac.id/"
+ },
+ {
+  "id": "U108",
+  "nama": "Politeknik Pertanian Negeri Samarinda",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kalimantan Timur",
+  "akreditasi": "Terakreditasi",
+  "website": "https://politanisamarinda.ac.id/"
+ },
+ {
+  "id": "U109",
+  "nama": "Politeknik Negeri Samarinda",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kalimantan Timur",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.polnes.ac.id/"
+ },
+ {
+  "id": "U110",
+  "nama": "Politeknik Negeri Balikpapan",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Kalimantan Timur",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.poltekba.ac.id/"
+ },
+ {
+  "id": "U111",
+  "nama": "Politeknik Negeri Bali",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Bali",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pnb.ac.id/"
+ },
+ {
+  "id": "U112",
+  "nama": "Politeknik Negeri Kupang",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Nusa Tenggara Timur",
+  "akreditasi": "Terakreditasi",
+  "website": "https://sidalang.pnk.ac.id/login"
+ },
+ {
+  "id": "U113",
+  "nama": "Politeknik Pertanian Negeri Kupang",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Nusa Tenggara Timur",
+  "akreditasi": "Terakreditasi",
+  "website": "http://pmb.politanikoe.ac.id/"
+ },
+ {
+  "id": "U114",
+  "nama": "Politeknik Negeri Ujung Pandang",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Sulawesi Selatan",
+  "akreditasi": "Baik Sekali",
+  "website": "https://pmb.poliupg.ac.id/pengumuman"
+ },
+ {
+  "id": "U115",
+  "nama": "Politeknik Pertanian Negeri Pangkajene Kepulauan",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Sulawesi Selatan",
+  "akreditasi": "Baik Sekali",
+  "website": "https://polipangkep.ac.id/"
+ },
+ {
+  "id": "U116",
+  "nama": "Politeknik Negeri Manado",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Sulawesi Utara",
+  "akreditasi": "B",
+  "website": "https://polimdo.ac.id/"
+ },
+ {
+  "id": "U117",
+  "nama": "Politeknik Negeri Nusa Utara",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Sulawesi Utara",
+  "akreditasi": "Terakreditasi",
+  "website": "https://www.polnustar.ac.id/"
+ },
+ {
+  "id": "U118",
+  "nama": "Politeknik Negeri Ambon",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Maluku",
+  "akreditasi": "Baik",
+  "website": "http://pmb.polnam.ac.id"
+ },
+ {
+  "id": "U119",
+  "nama": "Politeknik Perikanan Negeri Tual",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Maluku",
+  "akreditasi": "Baik Sekali",
+  "website": "http://www.polikant.ac.id/"
+ },
+ {
+  "id": "U120",
+  "nama": "Politeknik Negeri Fakfak",
+  "jenis": "PTN Vokasi",
+  "bentuk": "Politeknik",
+  "provinsi": "Papua Barat",
+  "akreditasi": "Baik",
+  "website": "https://www.polinef.ac.id/"
+ },
+ {
+  "id": "U121",
+  "nama": "UIN Ar-Raniry",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Aceh",
+  "akreditasi": "Unggul",
+  "website": "https://ar-raniry.ac.id/"
+ },
+ {
+  "id": "U122",
+  "nama": "UIN Sumatera Utara",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Utara",
+  "akreditasi": "Unggul",
+  "website": "https://uinsu.ac.id/"
+ },
+ {
+  "id": "U123",
+  "nama": "UIN Syekh Ali Hasan Ahmad Addary Padangsidimpuan",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Utara",
+  "akreditasi": "Unggul",
+  "website": "https://www.uinsyahada.ac.id/"
+ },
+ {
+  "id": "U124",
+  "nama": "UIN Sultan Syarif Kasim",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Riau",
+  "akreditasi": "Unggul",
+  "website": "https://uin-suska.ac.id/"
+ },
+ {
+  "id": "U125",
+  "nama": "UIN Imam Bonjol Padang",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Barat",
+  "akreditasi": "Unggul",
+  "website": "https://uinib.ac.id/"
+ },
+ {
+  "id": "U126",
+  "nama": "UIN Sultan Thaha Saifuddin Jambi",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Jambi",
+  "akreditasi": "Unggul",
+  "website": "https://uinjambi.ac.id/"
+ },
+ {
+  "id": "U127",
+  "nama": "UIN Raden Fatah",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Selatan",
+  "akreditasi": "Unggul",
+  "website": "https://radenfatah.ac.id/"
+ },
+ {
+  "id": "U128",
+  "nama": "UIN Raden Intan Lampung",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Lampung",
+  "akreditasi": "Unggul",
+  "website": "https://radenintan.ac.id/"
+ },
+ {
+  "id": "U129",
+  "nama": "UIN Mahmud Yunus Batusangkar",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Barat",
+  "akreditasi": "Unggul",
+  "website": "https://uinmybatusangkar.ac.id/"
+ },
+ {
+  "id": "U130",
+  "nama": "UIN Sjech M. Djamil Djambek Bukittinggi",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Sumatera Barat",
+  "akreditasi": "Unggul",
+  "website": "https://uinbukittinggi.ac.id/"
+ },
+ {
+  "id": "U131",
+  "nama": "UIN Sultan Maulana Hasanuddin Banten",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Banten",
+  "akreditasi": "Unggul",
+  "website": "https://uinbanten.ac.id/"
+ },
+ {
+  "id": "U132",
+  "nama": "UIN Syarif Hidayatullah Jakarta",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "DKI Jakarta",
+  "akreditasi": "Unggul",
+  "website": "https://uinjkt.ac.id/"
+ },
+ {
+  "id": "U133",
+  "nama": "UIN Sunan Gunung Djati",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Barat",
+  "akreditasi": "Unggul",
+  "website": "https://uinsgd.ac.id/"
+ },
+ {
+  "id": "U134",
+  "nama": "UIN Walisongo",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://walisongo.ac.id/"
+ },
+ {
+  "id": "U135",
+  "nama": "UIN Raden Mas Said Surakarta",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://uinsaid.ac.id/"
+ },
+ {
+  "id": "U136",
+  "nama": "UIN Sunan Kalijaga",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "DI Yogyakarta",
+  "akreditasi": "Unggul",
+  "website": "https://uin-suka.ac.id/"
+ },
+ {
+  "id": "U137",
+  "nama": "UIN Profesor Kiai Haji Saifuddin Zuhri Purwokerto",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://uinsaizu.ac.id/"
+ },
+ {
+  "id": "U138",
+  "nama": "UIN Salatiga",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://uinsalatiga.ac.id/"
+ },
+ {
+  "id": "U139",
+  "nama": "UIN K.H. Abdurrahman Wahid Pekalongan",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://uingusdur.ac.id/"
+ },
+ {
+  "id": "U140",
+  "nama": "UIN Maulana Malik Ibrahim Malang",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://uin-malang.ac.id/"
+ },
+ {
+  "id": "U141",
+  "nama": "UIN Sunan Ampel Surabaya",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Jawa Timur",
+  "akreditasi": "Unggul",
+  "website": "https://uinsa.ac.id/"
+ },
+ {
+  "id": "U142",
+  "nama": "UIN Antasari Banjarmasin",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Kalimantan Selatan",
+  "akreditasi": "Unggul",
+  "website": "https://uin-antasari.ac.id/"
+ },
+ {
+  "id": "U143",
+  "nama": "UIN Sultan Aji Muhammad Idris Samarinda",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Kalimantan Timur",
+  "akreditasi": "Unggul",
+  "website": "https://uinsi.ac.id/"
+ },
+ {
+  "id": "U144",
+  "nama": "UIN Mataram",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Nusa Tenggara Barat",
+  "akreditasi": "Unggul",
+  "website": "https://uinmataram.ac.id/"
+ },
+ {
+  "id": "U145",
+  "nama": "UIN Alauddin Makassar",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Selatan",
+  "akreditasi": "Unggul",
+  "website": "https://uin-alauddin.ac.id/"
+ },
+ {
+  "id": "U146",
+  "nama": "UIN Datokarama Palu",
+  "jenis": "PTKIN",
+  "bentuk": "Universitas",
+  "provinsi": "Sulawesi Tengah",
+  "akreditasi": "Unggul",
+  "website": "https://uindatokarama.ac.id/"
+ }
+]

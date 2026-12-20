@@ -12,7 +12,7 @@ import type {
   TryoutReport,
   TryoutView,
 } from "@/types/soal";
-import { SECONDS_PER_QUESTION } from "@/config/practice";
+import { SECONDS_PER_QUESTION, SESSION_SIZE } from "@/config/practice";
 import { ApiError } from "@/services/http";
 import { formatWeekday, toDateKey } from "@/lib/datetime";
 import { PRACTICE_SERVER_MSG } from "@/content/pengerjaan";
@@ -21,6 +21,9 @@ import { bankFor, findQuestion } from "./soal";
 import { TRYOUT_PACKAGES, tryoutItems } from "./tryout";
 
 // Sementara, dipakai juga di mode backend sampai endpoint latihan dan tryout (API_CONTRACT 12.5–12.6) ada.
+// Kalau store punya `questions` (mode backend, VITE_LATIHAN_SERVER=true), soal latihan
+// diambil dari server (API_CONTRACT bagian 22) dan kuncinya dicek di server; bank lokal
+// hanya dipakai mode dummy, riwayat contoh Action Plan, dan tryout.
 //
 // "SERVER" SIMULASI untuk latihan dan tryout (API_CONTRACT 12.5–12.6).
 // Hanya file ini yang membaca kunci jawaban di bank. Halaman pengerjaan hanya
@@ -40,6 +43,25 @@ export interface PracticeSession {
   answers: Record<string, number>;
   startedAt: string;
   finishedAt: string | null;
+  /** Soal dari server (tanpa kunci). Kosong = soal dari bank lokal. */
+  snapshot?: Record<string, PublicQuestion>;
+  /** Kunci + pembahasan dari server, terisi setelah jawaban dicek / latihan selesai. */
+  keys?: Record<string, QuestionKey>;
+}
+
+export interface QuestionKey {
+  answer: number;
+  explanation: string;
+}
+
+/** Sumber soal latihan di server (mode backend). */
+export interface QuestionSource {
+  /** Soal baru tanpa kunci untuk satu sesi. */
+  draw(exam: ExamId, subject: string, count: number): Promise<PublicQuestion[]>;
+  /** Periksa satu jawaban: kunci + pembahasan soal itu saja. */
+  check(questionId: string, choice: number): Promise<QuestionKey>;
+  /** Catat sesi yang selesai (soal yang sudah dijawab tidak diulang); balikan kunci semua soal. */
+  record(exam: ExamId, questionIds: string[], answers: Record<string, number>): Promise<Record<string, QuestionKey>>;
 }
 
 export interface TryoutSection {
@@ -74,6 +96,8 @@ export interface PracticeStore {
   saveAttempts(attempts: Record<string, TryoutAttempt>): Promise<void>;
   /** Siswa sudah punya data latihan → status "aktif" (mode dummy). */
   markActive(): Promise<void>;
+  /** Ada = soal latihan dari server (mode backend). */
+  questions?: QuestionSource;
 }
 
 // ─── Bantuan umum ────────────────────────────────────────────────────────────
@@ -94,7 +118,24 @@ const toPublic = ({ id, subject, passage, text, options }: BankQuestion): Public
   ...(passage ? { passage } : {}),
 });
 
-const isCorrect = (q: BankQuestion, choice: number | undefined) => choice === q.answer;
+const isCorrect = (q: BankQuestion, choice: number | undefined) => choice !== undefined && choice === q.answer;
+
+/** Soal sebuah sesi: dari snapshot server (kunci -1 sampai diketahui) atau bank lokal. */
+function questionOf(s: PracticeSession, id: string): BankQuestion {
+  const p = s.snapshot?.[id];
+  if (!p) return findQuestion(id)!;
+  const k = s.keys?.[id];
+  return { ...p, exam: s.exam, answer: k?.answer ?? -1, explanation: k?.explanation ?? "" };
+}
+
+function shuffle<T>(items: T[]): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 function checked(q: BankQuestion, choice: number): CheckedAnswer {
   return {
@@ -106,9 +147,14 @@ function checked(q: BankQuestion, choice: number): CheckedAnswer {
   };
 }
 
-function review(questionIds: string[], answers: Record<string, number>, flags: string[] = []): (ReviewItem & { subject: string })[] {
+function review(
+  questionIds: string[],
+  answers: Record<string, number>,
+  flags: string[] = [],
+  get: (id: string) => BankQuestion = (id) => findQuestion(id)!,
+): (ReviewItem & { subject: string })[] {
   return questionIds.map((id, i) => {
-    const q = findQuestion(id)!;
+    const q = get(id);
     const choice = answers[id] ?? null;
     return {
       no: i + 1,
@@ -176,7 +222,7 @@ function findPlanPractice(state: PlanState | null, id: string): { date: string; 
 
 function sessionView(s: PracticeSession, title: string): PracticeSessionView {
   const answers: Record<string, CheckedAnswer> = {};
-  for (const [id, choice] of Object.entries(s.answers)) answers[id] = checked(findQuestion(id)!, choice);
+  for (const [id, choice] of Object.entries(s.answers)) answers[id] = checked(questionOf(s, id), choice);
   return {
     id: s.id,
     exam: s.exam,
@@ -184,7 +230,7 @@ function sessionView(s: PracticeSession, title: string): PracticeSessionView {
     subjectName: subjectName(s.exam, s.subject),
     title,
     planDate: s.planDate,
-    questions: s.questionIds.map((id) => toPublic(findQuestion(id)!)),
+    questions: s.questionIds.map((id) => toPublic(questionOf(s, id))),
     answers,
     startedAt: s.startedAt,
     finished: s.finishedAt !== null,
@@ -203,11 +249,16 @@ async function planSession(store: PracticeStore, planPracticeId: string): Promis
   if (!found) throw new ApiError(404, PRACTICE_SERVER_MSG.notFound);
   const { date, practice } = found;
   const exam = EXAM_OF[practice.category];
-  const bank = bankFor(exam, practice.subject);
-  if (bank.length === 0) throw new ApiError(404, PRACTICE_SERVER_MSG.noBank);
-
   const sessions = await store.loadSessions();
   let session = sessions[planPracticeId];
+  // Latihan rencana yang belum disentuh: soal dari server (mode backend).
+  if (!session && store.questions && practice.status !== "done" && practice.answered === 0) {
+    session = await remoteSession(store, { id: planPracticeId, exam, subject: practice.subject, planPracticeId, planDate: date });
+    sessions[planPracticeId] = session;
+    await store.saveSessions(sessions);
+  }
+  const bank = session ? [] : bankFor(exam, practice.subject);
+  if (!session && bank.length === 0) throw new ApiError(404, PRACTICE_SERVER_MSG.noBank);
   if (!session) {
     const questionIds = bank.map((q) => q.id);
     const done = practice.status === "done";
@@ -231,6 +282,24 @@ async function planSession(store: PracticeStore, planPracticeId: string): Promis
   return { session, title: practice.title, sessions };
 }
 
+/** Sesi baru berisi soal dari server (tanpa kunci). */
+async function remoteSession(
+  store: PracticeStore,
+  base: Pick<PracticeSession, "id" | "exam" | "subject" | "planPracticeId" | "planDate">,
+): Promise<PracticeSession> {
+  const questions = await store.questions!.draw(base.exam, base.subject, SESSION_SIZE);
+  if (questions.length === 0) throw new ApiError(404, PRACTICE_SERVER_MSG.noBank);
+  return {
+    ...base,
+    questionIds: questions.map((q) => q.id),
+    snapshot: Object.fromEntries(questions.map((q) => [q.id, q])),
+    keys: {},
+    answers: {},
+    startedAt: store.now().toISOString(),
+    finishedAt: null,
+  };
+}
+
 /** Mulai atau lanjutkan latihan. `free` = latihan bebas (sesi baru setiap kali). */
 export async function startPractice(
   store: PracticeStore,
@@ -240,8 +309,6 @@ export async function startPractice(
     const { session, title } = await planSession(store, req.planPracticeId);
     return sessionView(session, title);
   }
-  const bank = bankFor(req.exam, req.subject);
-  if (bank.length === 0) throw new ApiError(404, PRACTICE_SERVER_MSG.noBank);
   const now = store.now();
   const sessions = await store.loadSessions();
   // Sesi latihan bebas subtes yang sama yang belum selesai dilanjutkan, supaya
@@ -250,17 +317,16 @@ export async function startPractice(
     .filter((s) => !s.planPracticeId && !s.finishedAt && s.exam === req.exam && s.subject === req.subject)
     .sort((x, y) => y.startedAt.localeCompare(x.startedAt))[0];
   if (unfinished) return sessionView(unfinished, practiceTitle(req.exam, req.subject));
-  const session: PracticeSession = {
-    id: `bebas-${req.exam}-${now.getTime().toString(36)}`,
-    exam: req.exam,
-    subject: req.subject,
-    planPracticeId: null,
-    planDate: null,
-    questionIds: bank.map((q) => q.id),
-    answers: {},
-    startedAt: now.toISOString(),
-    finishedAt: null,
-  };
+  const base = { id: `bebas-${req.exam}-${now.getTime().toString(36)}`, exam: req.exam, subject: req.subject, planPracticeId: null, planDate: null };
+  let session: PracticeSession;
+  if (store.questions) {
+    session = await remoteSession(store, base);
+  } else {
+    const bank = bankFor(req.exam, req.subject);
+    if (bank.length === 0) throw new ApiError(404, PRACTICE_SERVER_MSG.noBank);
+    // Bank contoh kecil: urutan diacak supaya tiap sesi terasa berbeda.
+    session = { ...base, questionIds: shuffle(bank).map((q) => q.id), answers: {}, startedAt: now.toISOString(), finishedAt: null };
+  }
   sessions[session.id] = session;
   await store.saveSessions(sessions);
   return sessionView(session, practiceTitle(req.exam, req.subject));
@@ -280,11 +346,15 @@ export async function checkAnswer(store: PracticeStore, sessionId: string, quest
   const sessions = await store.loadSessions();
   const s = sessions[sessionId];
   if (!s || !s.questionIds.includes(questionId)) throw new ApiError(404, PRACTICE_SERVER_MSG.notFound);
-  const q = findQuestion(questionId)!;
+  let q = questionOf(s, questionId);
   // Jawaban yang sudah dicek tidak bisa diubah (termasuk lewat refresh).
   if (s.answers[questionId] !== undefined) return checked(q, s.answers[questionId]);
   if (s.finishedAt) throw new ApiError(409, PRACTICE_SERVER_MSG.finished);
   if (!Number.isInteger(choice) || choice < 0 || choice >= q.options.length) throw new ApiError(400, PRACTICE_SERVER_MSG.invalid);
+  if (s.snapshot && store.questions) {
+    s.keys = { ...s.keys, [questionId]: await store.questions.check(questionId, choice) };
+    q = questionOf(s, questionId);
+  }
   s.answers[questionId] = choice;
   await store.saveSessions(sessions);
 
@@ -306,10 +376,12 @@ export async function finishPractice(store: PracticeStore, sessionId: string): P
   const s = sessions[sessionId];
   if (!s) throw new ApiError(404, PRACTICE_SERVER_MSG.notFound);
   if (s.finishedAt) return;
+  // Soal dari server: catat di server dulu (sekaligus ambil kunci semua soal untuk pembahasan).
+  if (s.snapshot && store.questions) s.keys = { ...s.keys, ...(await store.questions.record(s.exam, s.questionIds, s.answers)) };
   const now = store.now().toISOString();
   s.finishedAt = now;
   await store.saveSessions(sessions);
-  const correct = s.questionIds.filter((id) => isCorrect(findQuestion(id)!, s.answers[id])).length;
+  const correct = s.questionIds.filter((id) => isCorrect(questionOf(s, id), s.answers[id])).length;
 
   if (s.planPracticeId) {
     const plan = await store.loadPlan();
@@ -332,7 +404,7 @@ export async function practiceResult(store: PracticeStore, sessionId: string): P
   if (!s && !sessionId.startsWith("bebas-")) s = (await planSession(store, sessionId)).session;
   if (!s) throw new ApiError(404, PRACTICE_SERVER_MSG.notFound);
   if (!s.finishedAt) throw new ApiError(409, PRACTICE_SERVER_MSG.notFinished);
-  const items = review(s.questionIds, s.answers);
+  const items = review(s.questionIds, s.answers, [], (id) => questionOf(s!, id));
   const title = s.planPracticeId ? (findPlanPractice(await store.loadPlan(), s.planPracticeId)?.practice.title ?? practiceTitle(s.exam, s.subject)) : practiceTitle(s.exam, s.subject);
   return {
     id: s.id,

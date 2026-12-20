@@ -5,16 +5,18 @@ import { useAuth } from "@/context/AuthContext";
 import { useStudentStatus } from "@/context/StudentStatusContext";
 import { activationStep, fromState, portalTarget } from "@/lib/activation";
 import { saveConsents, setFirstPassword } from "@/services/authService";
+import { savePublicProfile } from "@/services/profileService";
+import { isPublicAccount, publicTarget } from "@/lib/account";
 import PageLoader from "@/components/ui/PageLoader";
-import { ConsentForm, FirstPasswordForm } from "@/components/auth/ActivationForms";
+import { ConsentForm, FirstPasswordForm, PublicProfileForm } from "@/components/auth/ActivationForms";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { PAGE_TITLES, UI } from "@/content/common";
-import { STAFF_HOME } from "@/config/navigation";
+import { ROUTES, STAFF_HOME } from "@/config/navigation";
 
 /**
  * Aktivasi akun saat pertama masuk (/aktivasi, SPEK bagian 3): akun dibuat
  * admin dengan password awal, jadi siswa wajib (1) mengganti password lalu
- * (2) mencentang dua persetujuan sebelum bisa membuka portal. Langkah yang
+ * (2) mencentang persetujuan Syarat & Ketentuan sebelum bisa membuka portal. Langkah yang
  * sudah beres dilewati. Mode backend: penandanya belum ada, jadi halaman ini
  * tidak pernah tampil (lib/activation.ts).
  */
@@ -40,17 +42,22 @@ export default function AktivasiPage() {
   if (!step) {
     const staffHome = user ? STAFF_HOME[user.role] : undefined;
     if (staffHome) return <Navigate to={staffHome} replace />;
+    if (isPublicAccount(user)) return <Navigate to={publicTarget(from, ROUTES.portal)} replace />;
     if (user?.role === "STUDENT" && !ready) return <PageLoader label={UI.preparingPortal} />;
     return <Navigate to={portalTarget(studentStatus, from)} replace />;
   }
 
-  const copy = step === "password" ? AKTIVASI.password : AKTIVASI.consent;
+  const copy = AKTIVASI[step];
+  // Akun sekolah: ganti password lalu persetujuan (2 langkah). Akun publik: lengkapi data lalu persetujuan.
+  const stepNo = step === "consent" ? 2 : 1;
+  // Daftar dengan email sudah mencentang persetujuan; kalau hanya kurang kelas, cukup satu langkah (tanpa label).
+  const totalSteps = step === "profile" && user?.termsAcceptedAt ? 1 : 2;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <p className="font-accent text-[26px] font-bold leading-none text-sun-1 lg:text-[28px]">{AUTH_PANEL.greeting}</p>
-        <p className="text-[13px] font-semibold uppercase tracking-[0.6px] text-orbit-1">{AKTIVASI.step(step === "password" ? 1 : 2, 2)}</p>
+        {totalSteps > 1 && <p className="text-[13px] font-semibold uppercase tracking-[0.6px] text-orbit-1">{AKTIVASI.step(stepNo, totalSteps)}</p>}
         <h1
           ref={headingRef}
           tabIndex={-1}
@@ -61,7 +68,16 @@ export default function AktivasiPage() {
         <p className="text-[15px] leading-[1.55] text-prose">{copy.subtitle}</p>
       </div>
 
-      {step === "password" ? (
+      {step === "profile" && user ? (
+        <PublicProfileForm
+          key="profile"
+          initial={{ grade: user.profile?.grade || null, schoolName: user.profile?.schoolName || null, city: user.profile?.city || null }}
+          onSubmit={async (input) => {
+            await savePublicProfile(input);
+            await refreshUser();
+          }}
+        />
+      ) : step === "password" ? (
         <FirstPasswordForm
           key="password"
           onSubmit={async (next) => {

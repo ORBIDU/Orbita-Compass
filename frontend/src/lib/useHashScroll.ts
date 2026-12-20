@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 /**
- * Halaman publik dengan #section di alamat (mis. /#perjalanan, /faq#kontak):
+ * Halaman publik dengan #section di alamat (mis. /#rasionalisasi, /faq#kontak):
  * gulir ke section itu setelah tampil. Tanpa hash, mulai dari atas.
  */
 export function useHashScroll(): void {

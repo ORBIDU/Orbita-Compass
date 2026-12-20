@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, FileText, Shield, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, FileText, Shield, Target, type LucideIcon } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { NEXT_STEPS } from "@/content/compass";
 
@@ -30,7 +30,6 @@ export default function NextSteps({ showSkd }: { showSkd: boolean }) {
               <span className="text-sm leading-normal text-prose">{item.desc}</span>
               <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-orbit-1">
                 {item.cta}
-                <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>
           );

@@ -1,21 +1,22 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
-import { BarChart3, BookOpen, CalendarDays, ChevronRight, Clock } from "lucide-react";
+import { useParams, useSearchParams } from "react-router-dom";
+import { BarChart3, BookOpen, CalendarDays, Clock } from "lucide-react";
 import { ROUTES, UJIAN_KEYS } from "@/config/navigation";
 import { EXAM_COPY, UJIAN_HEADER, UJIAN_TABS, type UjianTab } from "@/content/siapUjian";
 import { useAuth } from "@/context/AuthContext";
+import { isPublicAccount } from "@/lib/account";
 import { useStudentStatus } from "@/context/StudentStatusContext";
 import { useAsync } from "@/lib/useAsync";
 import { examSchedule, getExamOverview } from "@/services/practiceService";
 import type { ExamId } from "@/types/practice";
 import PageLoader from "@/components/ui/PageLoader";
+import PortalHero from "@/components/portal/PortalHero";
 import { PanelError, PanelSkeleton } from "@/components/ui/PanelState";
 import LatihanTab from "@/components/ujian/LatihanTab";
 import TryoutTab from "@/components/ujian/TryoutTab";
 import PerformanceTab from "@/components/ujian/PerformanceTab";
 import NotFoundPage from "./NotFoundPage";
 import { usePageTitle } from "@/lib/usePageTitle";
-import { UI } from "@/content/common";
 
 const TAB_ICON: Record<UjianTab, typeof BookOpen> = { latihan: BookOpen, tryout: Clock, performance: BarChart3 };
 const isTab = (v: string | null): v is UjianTab => UJIAN_TABS.some((t) => t.id === v);
@@ -39,7 +40,7 @@ function SiapUjian({ exam }: { exam: ExamId }) {
   const [now] = useState(() => new Date());
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const overview = useAsync(() => getExamOverview(user?.id ?? "", user?.profile?.grade ?? 12, exam, now), [user?.id, status, exam]);
+  const overview = useAsync(() => getExamOverview(user?.id ?? "", user?.profile?.grade ?? 12, exam, now, isPublicAccount(user)), [user?.id, status, exam]);
   const copy = EXAM_COPY[exam];
   usePageTitle(`${UJIAN_TABS.find((t) => t.id === tab)?.label} · ${copy.title}`);
 
@@ -74,27 +75,16 @@ function SiapUjian({ exam }: { exam: ExamId }) {
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-5 lg:px-10 lg:pb-12 lg:pt-7">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
-          <div className="flex max-w-[760px] flex-col gap-1.5 lg:gap-2">
-            <nav aria-label={UI.breadcrumb} className="hidden items-center gap-2 text-[13px] text-prose-dim lg:flex">
-              <Link to={ROUTES.portal} className="rounded hover:text-space-2 hover:underline">
-                {UJIAN_HEADER.breadcrumbHome}
-              </Link>
-              <ChevronRight size={12} strokeWidth={2.4} aria-hidden="true" className="text-prose-faint" />
-              <span>{UJIAN_HEADER.breadcrumbSection}</span>
-              <ChevronRight size={12} strokeWidth={2.4} aria-hidden="true" className="text-prose-faint" />
-              <span aria-current="page" className="font-semibold text-space-2">
-                {copy.title}
-              </span>
-            </nav>
-            <h1 className="text-2xl font-bold leading-tight text-space-2 lg:text-[30px] lg:tracking-[-0.5px]">{copy.title}</h1>
-            <p className="text-sm leading-relaxed text-prose lg:text-[15px]">{copy.description}</p>
-          </div>
-          <span className="flex items-center gap-2 self-start rounded-full border border-rim-soft bg-white px-3.5 py-2 text-[13px] font-semibold text-space-1 lg:shrink-0 lg:self-auto">
-            <CalendarDays size={16} aria-hidden="true" className="text-tint-orange-fg" />
+        <PortalHero
+          crumbs={[{ label: UJIAN_HEADER.breadcrumbHome, to: ROUTES.portal }, { label: UJIAN_HEADER.breadcrumbSection }]}
+          title={copy.title}
+          description={copy.description}
+        >
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3.5 py-2 text-[13px] font-semibold text-night-light ring-1 ring-white/10">
+            <CalendarDays size={16} aria-hidden="true" className="text-sun-2" />
             {examSchedule(exam, now)}
           </span>
-        </div>
+        </PortalHero>
 
         {/* Di HP ikon tab disembunyikan supaya tiga tab muat; kalau tetap sempit, tab bisa digeser tanpa membuat halaman melebar. */}
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">

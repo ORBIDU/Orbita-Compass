@@ -3,6 +3,7 @@ import { TENANG } from "@/content/landing";
 import { BRAND } from "@/config/brand";
 import MascotFigure from "@/components/mascot/MascotFigure";
 import { CONTAINER } from "../primitives";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 // Wordmark besar seperti desain: tiga huruf pertama biru, sisanya oranye.
 const SPLIT = 3;
@@ -10,7 +11,8 @@ const SPLIT = 3;
 /** "Tenang Bifriends, ada ORBIDU" + empat hal yang dibantu ORBIDU. */
 export default function TenangSection() {
   return (
-    <section id="tenang" className="scroll-mt-16 overflow-hidden bg-white py-16 lg:scroll-mt-20 lg:py-24">
+    <section id="tenang" className="relative isolate scroll-mt-16 overflow-hidden bg-white py-16 lg:scroll-mt-20 lg:py-24">
+      <DoodleLatar />
       <div className={`${CONTAINER} grid items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6`}>
         {/* Maskot besar; di desktop terpotong di tepi kiri layar seperti desain. */}
         <svg viewBox="150 130 360 300" aria-hidden="true" className="mx-auto w-[70%] max-w-[360px] overflow-visible lg:-ml-[22%] lg:w-[125%] lg:max-w-none">

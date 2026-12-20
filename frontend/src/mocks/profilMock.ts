@@ -51,3 +51,24 @@ export async function mockChangePassword(token: string | null, current: string, 
     acc.password = next;
   });
 }
+
+/**
+ * Tiruan PUT /profile untuk akun publik Siap SNBP (API_CONTRACT 19.4): kelas,
+ * sekolah, dan kota diisi sendiri. Akun sekolah tidak boleh mengubahnya.
+ */
+export async function mockSavePublicProfile(
+  token: string | null,
+  input: { grade: number; schoolName: string | null; city: string | null },
+): Promise<void> {
+  await delay(400);
+  const a = requireAccount(token);
+  if (a.accountType !== "PUBLIC") throw new ApiError(403, "Data sekolah diisi oleh pihak sekolah.");
+  if (![10, 11, 12].includes(input.grade)) throw new ApiError(400, "Kelas harus 10, 11, atau 12.");
+  updateAccount(a.id, (acc) => {
+    if (!acc.profile) return;
+    acc.profile.grade = input.grade;
+    acc.profile.schoolName = input.schoolName ?? "";
+    acc.profile.city = input.city ?? "";
+    acc.profile.updatedAt = new Date().toISOString();
+  });
+}

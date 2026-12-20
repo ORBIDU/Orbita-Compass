@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { prisma } from '../config/prisma';
 import { AuthRequest } from '../middleware/auth';
 import { generateQuestions, getBlueprintTaxonomy } from '../services/aiQuestionService';
+import { drawPracticeQuestions } from '../services/practiceDrawService';
 
 export const getUniversities = async (req: Request, res: Response) => {
   try {
@@ -173,11 +174,12 @@ export const getPracticeQuestions = async (req: Request, res: Response) => {
       whereCondition.subtest = { contains: subtestStr, mode: 'insensitive' };
     }
 
-    let dbQuestions = await prisma.questionBank.findMany({
-      where: whereCondition,
-      take: limitNum,
-      orderBy: { createdAt: 'asc' }
-    });
+    // Diacak supaya soal tidak selalu sama (sebelumnya selalu soal terlama).
+    const ids = (await prisma.questionBank.findMany({ where: whereCondition, select: { id: true } }))
+      .map((q) => q.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, limitNum);
+    let dbQuestions = await prisma.questionBank.findMany({ where: { id: { in: ids } } });
 
     // Fallback if specific subtest or category not yet in DB
     if (dbQuestions.length === 0) {
@@ -240,15 +242,17 @@ export const submitPracticeAnswers = async (req: AuthRequest, res: Response) => 
       });
 
       for (const q of questions) {
-        const chosen = answersObj[q.id];
-        const isCorrect = chosen !== undefined && Number(chosen) === q.answerIndex;
+        const raw = answersObj[q.id];
+        // null/undefined/bukan angka = tidak dijawab (sebelumnya null terbaca 0 dan bisa dihitung benar).
+        const chosen = raw === null || raw === undefined || raw === '' || !Number.isInteger(Number(raw)) ? undefined : Number(raw);
+        const isCorrect = chosen !== undefined && chosen === q.answerIndex;
         if (isCorrect) correctCount++;
 
         reviewItems.push({
           questionId: q.id,
           subtest: q.subtest,
           topic: q.topic || undefined,
-          chosenIndex: chosen !== undefined ? Number(chosen) : null,
+          chosenIndex: chosen !== undefined ? chosen : null,
           answerIndex: q.answerIndex,
           isCorrect,
           explanation: q.explanation || `Jawaban benar: pilihan ke-${q.answerIndex + 1}.`
@@ -282,5 +286,65 @@ export const submitPracticeAnswers = async (req: AuthRequest, res: Response) => 
   } catch (error) {
     console.error('submitPracticeAnswers error:', error);
     return res.status(500).json({ error: 'Failed to process tryout submission' });
+  }
+};
+
+
+/**
+ * POST /ptn/practice/start (login): soal latihan acak yang belum pernah dikerjakan siswa,
+ * ditambah soal baru dari AI kalau stok habis. Tanpa kunci jawaban.
+ * Body: { category: "snbt"|"tka"|"skd", subtest: string, count?: number }
+ */
+export const startPracticeSession = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+    const { category, subtest, count = 5 } = req.body || {};
+    if (!category || !subtest) return res.status(400).json({ error: 'category dan subtest wajib diisi' });
+
+    const profile = await prisma.studentProfile.findUnique({ where: { userId: req.user.id }, select: { id: true } });
+    if (!profile) return res.status(404).json({ error: 'Profile not found' });
+
+    const result = await drawPracticeQuestions({
+      profileId: profile.id,
+      category: String(category),
+      subtest: String(subtest),
+      count: Number(count)
+    });
+    if (!result || result.questions.length === 0) {
+      return res.status(404).json({ error: 'Soal untuk subtes ini belum tersedia', code: 'NO_QUESTIONS' });
+    }
+    return res.json({ category: String(category).toLowerCase(), ...result });
+  } catch (error) {
+    console.error('startPracticeSession error:', error);
+    return res.status(500).json({ error: 'Failed to start practice' });
+  }
+};
+
+/**
+ * POST /ptn/practice/check (login): periksa satu jawaban latihan di server.
+ * Kunci dan pembahasan hanya untuk soal ini, setelah siswa memilih jawaban.
+ * Body: { questionId: string, choice: number }
+ */
+export const checkPracticeAnswer = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+    const { questionId, choice } = req.body || {};
+    const q = questionId ? await prisma.questionBank.findUnique({ where: { id: String(questionId) } }) : null;
+    if (!q) return res.status(404).json({ error: 'Soal tidak ditemukan' });
+    const options: unknown[] = typeof q.optionsJson === 'string' ? JSON.parse(q.optionsJson) : (q.optionsJson as any);
+    const picked = Number(choice);
+    if (!Number.isInteger(picked) || picked < 0 || picked >= options.length) {
+      return res.status(400).json({ error: 'Pilihan jawaban tidak valid' });
+    }
+    return res.json({
+      questionId: q.id,
+      choice: picked,
+      correct: picked === q.answerIndex,
+      answerIndex: q.answerIndex,
+      explanation: q.explanation || `Jawaban benar: pilihan ke-${q.answerIndex + 1}.`
+    });
+  } catch (error) {
+    console.error('checkPracticeAnswer error:', error);
+    return res.status(500).json({ error: 'Failed to check answer' });
   }
 };

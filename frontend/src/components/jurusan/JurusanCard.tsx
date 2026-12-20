@@ -1,4 +1,4 @@
-import type { FocusEventHandler, MouseEventHandler } from "react";
+import type { FocusEventHandler, MouseEventHandler, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ROUTES } from "@/config/navigation";
 import type { FitLabel, JurusanSummary } from "@/types/jurusan";
@@ -15,10 +15,12 @@ interface JurusanCardProps {
   onClickCapture?: MouseEventHandler<HTMLAnchorElement>;
   /** Mencegah gambar/link ikut terseret saat carousel di-swipe. */
   draggable?: boolean;
+  /** Baris kecil di bawah kartu, mis. jumlah PTN yang membuka jurusan ini. */
+  meta?: ReactNode;
 }
 
 /** Kartu jurusan: sampul, nama, dan deskripsi singkat. Membuka /jurusan/:slug. */
-export default function JurusanCard({ jurusan, photoPlaceholder, fit, className = "", onFocus, onClickCapture, draggable }: JurusanCardProps) {
+export default function JurusanCard({ jurusan, photoPlaceholder, fit, className = "", onFocus, onClickCapture, draggable, meta }: JurusanCardProps) {
   return (
     <Link
       to={ROUTES.jurusanDetail(jurusan.slug)}
@@ -37,6 +39,7 @@ export default function JurusanCard({ jurusan, photoPlaceholder, fit, className 
         <span className="text-lg font-semibold leading-[1.3] text-space-2 group-hover:text-orbit-1 lg:text-[19px]">{jurusan.name}</span>
         <span className="line-clamp-3 text-sm leading-[1.55] text-prose lg:leading-[1.6]">{jurusan.description}</span>
       </div>
+      {meta && <div className="mt-auto border-t border-rim px-4 py-3 text-[13px] font-medium text-prose lg:px-[18px]">{meta}</div>}
     </Link>
   );
 }

@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 import { BIDANG, COVER_CLASSES } from "@/config/bidang";
 import type { JurusanSummary } from "@/types/jurusan";
+import type { KreditFoto } from "@/data/jurusanFoto";
+import FotoKredit from "./FotoKredit";
 
 interface JurusanCoverProps {
+  /** Pembuat dan lisensi foto; tampil di sampul besar (detail jurusan). */
+  kredit?: KreditFoto;
   jurusan: Pick<JurusanSummary, "name" | "bidang" | "imageUrl">;
   /** "card" untuk kartu (dengan label bidang), "hero" untuk sampul besar di halaman detail. */
   variant?: "card" | "hero";
@@ -17,7 +21,7 @@ interface JurusanCoverProps {
  * Sampul jurusan. Jika `imageUrl` sudah ada, tampil fotonya.
  * Jika belum, tampil sampul berwarna dengan ikon sesuai bidang.
  */
-export default function JurusanCover({ jurusan, variant = "card", placeholderLabel, topLeft, className = "" }: JurusanCoverProps) {
+export default function JurusanCover({ jurusan, variant = "card", placeholderLabel, topLeft, kredit, className = "" }: JurusanCoverProps) {
   const bidang = BIDANG[jurusan.bidang];
   const theme = COVER_CLASSES[bidang.theme];
   const Icon = bidang.icon;
@@ -26,7 +30,10 @@ export default function JurusanCover({ jurusan, variant = "card", placeholderLab
   return (
     <div className={`relative flex items-center justify-center overflow-hidden ${jurusan.imageUrl ? "bg-surface-soft" : theme.bg} ${className}`}>
       {jurusan.imageUrl ? (
-        <img src={jurusan.imageUrl} alt={jurusan.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <>
+          <img src={jurusan.imageUrl} alt={jurusan.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <FotoKredit kredit={kredit} />
+        </>
       ) : (
         <>
           {hero ? (

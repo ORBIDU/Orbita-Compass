@@ -7,6 +7,7 @@ import balonKotakKiri from "@/assets/publik/masalah/balon-kotak-kiri.webp";
 import balonOval from "@/assets/publik/masalah/balon-oval.webp";
 import balonBebas from "@/assets/publik/masalah/balon-bebas.webp";
 import { CONTAINER } from "../primitives";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 
 type Shape = (typeof PROBLEM.bubbles)[number]["shape"];
 
@@ -49,7 +50,8 @@ function SpeechBubble({ text, shape, className = "", style }: { text: string; sh
 /** "Masih bingung harus mulai dari mana?" dengan siswa yang bingung dan empat gelembung pertanyaan. */
 export default function ProblemSection() {
   return (
-    <section id="masalah" className="scroll-mt-16 overflow-hidden bg-masalah-glow pt-14 lg:scroll-mt-20 lg:pt-20">
+    <section id="masalah" className="relative isolate scroll-mt-16 overflow-hidden bg-masalah-glow pt-14 lg:scroll-mt-20 lg:pt-20">
+      <DoodleLatar />
       <div className={CONTAINER}>
         {/* Judul memakai gambar tulisan dari desain; alt menjadi teks judul untuk pembaca layar. */}
         <h2>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { AP_LOCKED, AP_SETUP } from "@/content/actionPlan";
 
@@ -17,7 +17,6 @@ export function LockedPlan() {
         className="mt-2 inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-sun-x px-[22px] text-[15px] font-semibold text-space-2 hover:brightness-105"
       >
         {AP_LOCKED.cta}
-        <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
       </Link>
     </section>
   );
@@ -37,7 +36,6 @@ export function SetupHero({ onOpen }: { onOpen: () => void }) {
           className="mt-2 inline-flex h-[50px] items-center justify-center gap-2 self-stretch rounded-xl bg-gradient-sun-x px-6 text-[15px] font-semibold text-space-2 hover:brightness-105 sm:self-start"
         >
           {AP_SETUP.cta}
-          <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
         </button>
       </div>
       <ol className="flex flex-col gap-2.5">

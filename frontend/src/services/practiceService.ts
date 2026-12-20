@@ -1,5 +1,5 @@
 import type { PlanPractice, PlanSettings } from "@/types/actionPlan";
-import { KEDINASAN_TESTS, TKA_REQUIRED } from "@/types/actionPlan";
+import { KEDINASAN_TESTS, TKA_ELECTIVES, TKA_REQUIRED } from "@/types/actionPlan";
 import { SNBT_SUBTESTS, type PracticeSummary, type SnbtSubtest } from "@/types/dashboard";
 import {
   EXAM_CATEGORY,
@@ -17,6 +17,7 @@ import { isSkdRelevant } from "@/lib/persiapan";
 import { SELECTION_TIMELINE } from "@/data/timeline";
 import { tryoutItems } from "@/data/tryout";
 import { tryoutSubjects } from "@/data/practiceServer";
+import { bankFor } from "@/data/soal";
 import { SECONDS_PER_QUESTION, SESSION_SIZE } from "@/config/practice";
 import { getActionPlan, getPlanSettings } from "./actionPlanService";
 import { getCompassRecommendations } from "./jurusanService";
@@ -54,10 +55,11 @@ function donePlanPractices(days: Record<string, PlanPractice[]>, exam: ExamId): 
     .filter((p) => p.category === EXAM_CATEGORY[exam] && p.status === "done" && p.correct !== null);
 }
 
-function subjectStats(exam: ExamId, settings: PlanSettings | null, days: Record<string, PlanPractice[]>, log: PracticeLog): SubjectStat[] {
+/** Akurasi tiap subtes/mapel di `list` (default: examSubjects). */
+function subjectStats(exam: ExamId, settings: PlanSettings | null, days: Record<string, PlanPractice[]>, log: PracticeLog, list = examSubjects(exam, settings)): SubjectStat[] {
   const plan = donePlanPractices(days, exam);
   const free = log.free.filter((f) => f.exam === exam);
-  return examSubjects(exam, settings).map(({ subject, name }) => {
+  return list.map(({ subject, name }) => {
     let answered = 0;
     let correct = 0;
     for (const p of plan) {
@@ -100,11 +102,14 @@ const lastResult = (items: TryoutItem[]) =>
     .sort(byDate)
     .pop() ?? null;
 
-/** Semua data halaman Siap SNBT/TKA/SKD. */
-export async function getExamOverview(userId: string, grade: number, exam: ExamId, now = new Date()): Promise<ExamOverview> {
-  const [plan, log] = await Promise.all([getActionPlan(userId, grade, now), getPracticeLog(userId)]);
+/**
+ * Semua data halaman Siap SNBT/TKA/SKD. `publik` = akun daftar mandiri: tanpa Action
+ * Plan, dan TKA ikut menampilkan mapel pilihan yang sudah punya soal contoh.
+ */
+export async function getExamOverview(userId: string, grade: number, exam: ExamId, now = new Date(), publik = false): Promise<ExamOverview> {
+  const [plan, log] = await Promise.all([publik ? null : getActionPlan(userId, grade, now), getPracticeLog(userId)]);
   const settings = plan?.settings ?? null;
-  const subjects = subjectStats(exam, settings, plan?.days ?? {}, log);
+  const subjects = subjectStats(exam, settings, plan?.days ?? {}, log, publik ? publicSubjects(exam, settings) : undefined);
   const answered = subjects.reduce((a, s) => a + s.answered, 0);
   const correct = subjects.reduce((a, s) => a + s.correct, 0);
   const tryouts = tryoutItems(exam, log);
@@ -115,9 +120,22 @@ export async function getExamOverview(userId: string, grade: number, exam: ExamI
     accuracy: answered ? { answered, correct, percent: Math.round((correct / answered) * 100) } : null,
     weakest: weakestSubject(exam, subjects, lastResult(tryouts)),
     tryoutMinutes: Math.round((tryoutSubjects(exam, settings).length * SESSION_SIZE * SECONDS_PER_QUESTION[exam]) / 60),
-    missingElectives: exam === "tka" && !(settings?.focus.includes("TKA") && settings.tkaElectives.length > 0),
+    missingElectives: !publik && exam === "tka" && !(settings?.focus.includes("TKA") && settings.tkaElectives.length > 0),
+    actionPlan: !publik,
     plan: plan ? planForExam(plan.days, plan.today, exam) : null,
   };
+}
+
+/**
+ * Subtes/mapel untuk akun daftar mandiri: sama dengan akun sekolah, ditambah mapel
+ * pilihan TKA yang sudah punya soal contoh (akun ini tidak punya Action Plan untuk
+ * memilih mapel pilihan).
+ */
+function publicSubjects(exam: ExamId, settings: PlanSettings | null): { subject: string; name: string }[] {
+  const list = examSubjects(exam, settings);
+  if (exam !== "tka") return list;
+  const extra = TKA_ELECTIVES.filter((s) => !list.some((l) => l.subject === s) && bankFor("tka", s).length > 0);
+  return [...list, ...extra.map((s) => ({ subject: s, name: s }))];
 }
 
 /** Latihan ujian ini hari ini, dan hari belajar berikutnya yang punya latihan ujian ini. */

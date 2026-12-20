@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { COMPASS_SCHOLARSHIPS } from "@/content/beasiswa";
 import type { Scholarship } from "@/types/beasiswa";
@@ -20,7 +19,6 @@ export default function ScholarshipSection({ items }: { items: Scholarship[] }) 
           className="flex h-[42px] shrink-0 items-center justify-center gap-1.5 self-start rounded-xl border-[1.5px] border-rim bg-white px-4 text-sm font-semibold text-orbit-1 hover:bg-surface-sky sm:self-auto"
         >
           {COMPASS_SCHOLARSHIPS.cta}
-          <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
         </Link>
       </div>
       {items.length === 0 ? (

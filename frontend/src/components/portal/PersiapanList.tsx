@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
-import { PERSIAPAN_ITEMS, ROUTES } from "@/config/navigation";
+import { ROUTES } from "@/config/navigation";
+import { usePersiapanItems } from "@/lib/usePersiapanItems";
 import { useSkdRelevance } from "@/lib/useSkdRelevant";
 import { PERSIAPAN_LABELS } from "@/content/common";
 
@@ -11,7 +12,7 @@ import { PERSIAPAN_LABELS } from "@/content/common";
  */
 export default function PersiapanList() {
   const { mismatch } = useSkdRelevance();
-  const items = PERSIAPAN_ITEMS;
+  const items = usePersiapanItems();
   return (
     <>
       {items.map((item) => {

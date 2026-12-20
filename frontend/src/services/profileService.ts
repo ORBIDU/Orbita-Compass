@@ -2,7 +2,7 @@ import type { MeUser } from "@/types/backend";
 import { NICKNAME_MAX, type ProfilView, type SchoolProfile } from "@/types/profil";
 import { EMPTY_SCHOOL_PROFILE } from "@/data/profilKosong";
 import { readLocal, writeLocal } from "@/lib/localStore";
-import { getToken } from "./http";
+import { getToken, request } from "./http";
 
 // Mode dummy: dimuat hanya di cabang USE_MOCK, jadi tidak ikut di build mode backend.
 const mock = () => import("@/mocks/profilMock");
@@ -75,4 +75,14 @@ export function withLocalProfil(user: MeUser): MeUser {
     avatarUrl: local.avatarUrl ?? user.avatarUrl ?? null,
     profile: user.profile ? { ...user.profile, nickname: local.nickname ?? user.profile.nickname ?? null } : user.profile,
   };
+}
+
+/**
+ * Akun publik Siap SNBP mengisi kelas, sekolah, dan kota sendiri (API_CONTRACT
+ * 19.4). Backend saat ini mengabaikan field ini dari siswa, jadi di mode
+ * backend baru tersimpan setelah pengecualian untuk akun publik ada.
+ */
+export async function savePublicProfile(input: { grade: number; schoolName: string | null; city: string | null }): Promise<void> {
+  if (USE_MOCK) return (await mock()).mockSavePublicProfile(getToken(), input);
+  await request("/profile", { method: "PUT", body: input });
 }

@@ -2,11 +2,11 @@ import type { AdminUser } from "@/types/admin";
 
 /**
  * Akun belum aktivasi: masih memakai password awal, atau siswa yang belum
- * mengisi dua persetujuan (API_CONTRACT 2.4 dan 14.2).
+ * menyetujui Syarat & Ketentuan (API_CONTRACT 2.4 dan 14.2).
  */
 export function isPendingActivation(u: AdminUser): boolean {
   if (u.mustChangePassword) return true;
-  return u.role === "STUDENT" && (!u.parentConsentAt || !u.termsAcceptedAt);
+  return u.role === "STUDENT" && !u.termsAcceptedAt;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

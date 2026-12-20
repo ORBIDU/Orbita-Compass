@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CircleCheck, ChevronDown, Sparkles } from "lucide-react";
+import { ArrowLeft, CircleCheck, ChevronDown, Sparkles } from "lucide-react";
 import { TEST } from "@/content/analisis";
 import { answeredCount, isSectionDone, questionNumbers, withDefaultRankings } from "@/lib/asesmen";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -212,7 +212,6 @@ export default function TestForm({ doc, userId, initialDraft, onProgress, onAnal
                   className="flex h-[50px] items-center justify-center gap-2 rounded-xl bg-orbit-1 px-5 text-[15px] font-semibold text-white hover:brightness-95 lg:h-[46px] lg:text-sm"
                 >
                   {TEST.next(index + 2)}
-                  <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
                 </button>
               ) : (
                 <button

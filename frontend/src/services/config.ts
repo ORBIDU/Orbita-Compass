@@ -11,7 +11,23 @@
 
 export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? "http://localhost:5000/api/v1" : "/api/v1");
+  "/api/v1";
 
-/** Kunci localStorage untuk token login (sama di mode dummy dan backend). */
+/**
+ * Kunci localStorage penanda sudah masuk. Mode dummy: berisi token tiruan. Mode backend: hanya
+ * penanda (SESSION_MARKER); sesi aslinya cookie httpOnly dari Better Auth yang tidak bisa dibaca
+ * JavaScript, jadi tidak bisa dicuri lewat XSS.
+ */
 export const TOKEN_KEY = "orbidu_token";
+
+/**
+ * Scan foto rapor (API_CONTRACT bagian 21). Mode dummy: simulasi. Mode backend: baru tampil
+ * kalau VITE_RAPOR_SCAN=true, yaitu setelah endpoint POST /rapor/scan tersedia.
+ */
+export const RAPOR_SCAN_TERSEDIA: boolean = USE_MOCK || import.meta.env.VITE_RAPOR_SCAN === "true";
+
+/**
+ * Soal latihan dari server (API_CONTRACT bagian 22): acak, tidak mengulang soal yang sudah
+ * dijawab, ditambah soal AI kalau stok habis. Hanya mode backend, setelah endpoint-nya terpasang.
+ */
+export const LATIHAN_DARI_SERVER: boolean = !USE_MOCK && import.meta.env.VITE_LATIHAN_SERVER === "true";

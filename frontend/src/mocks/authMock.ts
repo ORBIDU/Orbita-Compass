@@ -32,7 +32,7 @@ export async function mockSignup(input: {
   password: string;
   schoolName?: string;
   grade?: number | null;
-  parentConsent: boolean;
+  city?: string;
   termsAccepted: boolean;
 }): Promise<LoginResponse> {
   await delay(500);
@@ -40,7 +40,7 @@ export async function mockSignup(input: {
   const name = input.name.trim();
   if (!name || !email || !input.password) throw new ApiError(400, "Nama, email, dan password wajib diisi.");
   if (findAccountByEmail(email)) throw new ApiError(409, "Email ini sudah dipakai akun lain.");
-  if (!input.parentConsent || !input.termsAccepted) throw new ApiError(400, "Kedua persetujuan wajib dicentang.");
+  if (!input.termsAccepted) throw new ApiError(400, "Centang persetujuan Syarat & Ketentuan dulu.");
   const now = new Date().toISOString();
   const account = addStudentAccount({
     name,
@@ -48,12 +48,42 @@ export async function mockSignup(input: {
     password: input.password,
     schoolName: input.schoolName?.trim() || null,
     grade: input.grade ?? null,
-    city: null,
+    city: input.city?.trim() || null,
     mustChangePassword: false,
-    parentConsentAt: now,
+    parentConsentAt: null,
     termsAcceptedAt: now,
+    // Daftar sendiri = akun publik Siap SNBP (API_CONTRACT 19.2–19.3): portal ringan, rapor diisi sendiri.
+    accountType: "PUBLIC",
   });
   return { message: "Registration successful", token: mockTokenFor(account.id), user: toLoginUser(account) };
+}
+
+/** Akun Google contoh untuk simulasi tombol Google di mode dummy. */
+const GOOGLE_DEMO = { email: "siswa.google@gmail.com", name: "Salsa Ramadhani" };
+
+/**
+ * Tiruan POST /auth/google (API_CONTRACT 19.1). Tidak ada Google sungguhan:
+ * `idToken` diabaikan dan yang masuk selalu akun Google contoh. Akun baru
+ * dibuat tanpa kelas, sekolah, kota, dan persetujuan, jadi aktivasi akun
+ * publik ("Lengkapi datamu" lalu persetujuan) bisa dicoba.
+ */
+export async function mockGoogleLogin(idToken: string): Promise<LoginResponse> {
+  await delay(700);
+  if (!idToken) throw new ApiError(400, "Token Google tidak ada.");
+  const account =
+    findAccountByEmail(GOOGLE_DEMO.email) ??
+    addStudentAccount({
+      name: GOOGLE_DEMO.name,
+      email: GOOGLE_DEMO.email,
+      // Akun Google tidak punya password; nilai acak supaya tidak bisa dipakai di form Masuk.
+      password: crypto.randomUUID(),
+      schoolName: null,
+      grade: null,
+      city: null,
+      mustChangePassword: false,
+      accountType: "PUBLIC",
+    });
+  return { message: "Login successful", token: mockTokenFor(account.id), user: toLoginUser(account) };
 }
 
 /** Tiruan GET /auth/me. */
@@ -73,6 +103,7 @@ export async function mockMe(token: string | null): Promise<MeResponse> {
       mustChangePassword: account.mustChangePassword ?? false,
       parentConsentAt: account.parentConsentAt ?? null,
       termsAcceptedAt: account.termsAcceptedAt ?? null,
+      accountType: account.accountType ?? "SCHOOL",
     },
   };
 }
@@ -96,13 +127,12 @@ export async function mockSetFirstPassword(token: string | null, newPassword: st
  * Tiruan POST /auth/consent (API_CONTRACT 2.4). Waktu tiap persetujuan diisi
  * "server", bukan dikirim browser. Persetujuan yang sudah ada tidak ditimpa.
  */
-export async function mockSaveConsents(token: string | null, consent: { parent: boolean; terms: boolean }): Promise<void> {
+export async function mockSaveConsents(token: string | null, consent: { terms: boolean }): Promise<void> {
   await delay(400);
   const account = requireAccount(token);
-  if (!consent.parent || !consent.terms) throw new ApiError(400, "Kedua persetujuan wajib dicentang.");
+  if (!consent.terms) throw new ApiError(400, "Centang persetujuan Syarat & Ketentuan dulu.");
   const now = new Date().toISOString();
   updateAccount(account.id, (a) => {
-    a.parentConsentAt = a.parentConsentAt ?? now;
     a.termsAcceptedAt = a.termsAcceptedAt ?? now;
   });
 }

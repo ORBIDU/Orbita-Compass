@@ -1,26 +1,13 @@
 // Teks halaman Siap SNBP, mengikuti docs/design/portal/Portal-SiapSNBP.dc.html.
 
 import { BRAND } from "@/config/brand";
-import type { EligibleStatus, SnbpCategory } from "@/types/snbp";
+import type { SnbpCategory } from "@/types/snbp";
 
 export const SNBP_HEADER = {
   breadcrumbHome: "Dashboard",
   breadcrumbSection: "Persiapan",
   title: "Siap SNBP",
   description: "Perkirakan peluangmu di SNBP dari nilai rapor, nilai TKA, prestasi, dan pilihan prodi, lalu susun strategi pendaftaranmu.",
-};
-
-export const SNBP_ELIGIBLE = {
-  body: "SNBP hanya bisa diikuti siswa eligible yang ditentukan sekolah berdasarkan peringkat dan kuota. Hasil rasionalisasi tetap berguna untuk menyusun strategi, termasuk kalau nanti kamu lewat SNBT.",
-  bodyStrong: "eligible",
-  label: "Status eligible",
-  options: [
-    { value: "menunggu", label: "Menunggu pengumuman sekolah" },
-    { value: "eligible", label: "Eligible" },
-    { value: "tidak", label: "Tidak eligible" },
-  ] as { value: EligibleStatus; label: string }[],
-  notEligible: "Kamu tetap bisa melihat hasilnya sebagai bahan strategi. Fokus utamamu sekarang SNBT.",
-  notEligibleCta: "Buka Siap SNBT",
 };
 
 /** Label daftar langkah (untuk pembaca layar). */
@@ -44,6 +31,78 @@ export const SNBP_RAPOR = {
       : `SNBP memakai nilai semester 1 sampai 5. Rata-rata dihitung dari ${used}.`,
   emptyTitle: "Nilai rapormu belum diinput sekolah",
   emptyBody: "Rasionalisasi SNBP butuh nilai rapor. Kalau rapor sudah dibagikan tapi belum muncul, tanyakan ke wali kelasmu.",
+};
+
+/**
+ * Rapor diisi sendiri oleh akun publik Siap SNBP (API_CONTRACT 19.5).
+ * Akun sekolah tetap memakai SNBP_RAPOR (rapor dari sekolah).
+ */
+export const SNBP_RAPOR_SELF = {
+  badge: "Diisi sendiri",
+  note: (used: string, missing: string | null) =>
+    missing
+      ? `SNBP memakai nilai semester 1 sampai 5. Untuk sekarang dihitung dari ${used}. Lengkapi ${missing} supaya hasilnya lebih tepat.`
+      : `SNBP memakai nilai semester 1 sampai 5. Rata-rata dihitung dari ${used}.`,
+  emptyTitle: "Isi nilai rapormu dulu",
+  emptyBody: "Rasionalisasi SNBP butuh nilai rapor semester 1 sampai 5. Siapkan rapormu, lalu isi nilai akhir tiap mapel.",
+  open: "Isi nilai rapor",
+  edit: "Ubah nilai rapor",
+  editor: {
+    title: "Isi nilai rapor",
+    close: "Tutup",
+    honesty: "Isi sesuai rapor aslimu ya. Nilai yang tidak sesuai bikin hasil rasionalisasi meleset.",
+    tabsLabel: "Pilih semester",
+    tab: (n: number) => `Sem ${n}`,
+    filled: "terisi",
+    semesterTitle: (n: number, grade: number, term: string) => `Semester ${n} · Kelas ${["X", "XI", "XII"][grade - 10]} ${term}`,
+    subject: "Mapel",
+    score: "Nilai",
+    subjectLabel: (i: number) => `Nama mapel ke-${i}`,
+    scoreLabel: (subject: string, i: number) => (subject ? `Nilai ${subject}` : `Nilai mapel ke-${i}`),
+    remove: (subject: string) => (subject ? `Hapus ${subject}` : "Hapus baris ini"),
+    add: "Tambah mapel",
+    copyFrom: (n: number) => `Pakai daftar mapel semester ${n}`,
+    resetDefault: "Pakai mapel inti (B. Indonesia, Matematika, B. Inggris)",
+    placeholderScore: "Nilai 0–100",
+    placeholderSubject: "Nama mapel",
+    save: (n: number) => `Simpan semester ${n}`,
+    saveShort: "Simpan",
+    saving: "Menyimpan...",
+    saved: (n: number) => `Nilai semester ${n} tersimpan.`,
+    unsaved: "Belum disimpan",
+    errors: {
+      scoreEmpty: "Isi nilainya, atau hapus mapel ini.",
+      scoreInvalid: "Nilai harus angka 0 sampai 100.",
+      subjectEmpty: "Isi nama mapelnya.",
+      duplicate: "Mapel ini sudah ada di semester ini.",
+      summary: "Masih ada isian yang perlu dicek.",
+      save: "Nilai belum tersimpan. Coba lagi sebentar lagi.",
+    },
+    emptySemester: "Semester ini belum ada nilainya. Kosongkan saja kalau rapornya belum dibagikan.",
+    /** Scan foto rapor (API_CONTRACT bagian 21). */
+    scan: {
+      title: "Isi otomatis dari foto rapor",
+      body: (sem: number) => `Foto halaman nilai rapor semester ${sem}. Kami ambil nilai pengetahuan tiap mapel, nilai keterampilan diabaikan.`,
+      pick: "Pilih atau ambil foto",
+      change: "Ganti foto",
+      read: "Baca nilai",
+      reading: "Membaca nilai pengetahuan...",
+      previewAlt: (sem: number) => `Pratinjau foto rapor semester ${sem}`,
+      tips: "Foto lurus dari atas, terang, dan semua angka kelihatan jelas.",
+      done: (n: number) => `${n} nilai terbaca dan sudah diisi di bawah. Cek lagi sebelum disimpan.`,
+      doneUnsure: (n: number) => `${n} nilai ditandai kuning karena kurang jelas. Cocokkan dengan rapormu.`,
+      empty: "Tidak ada nilai yang terbaca. Coba foto ulang dengan cahaya lebih terang.",
+      replaceNote: "Isian semester ini akan diganti hasil foto.",
+      errors: {
+        tipe: "Pakai foto berformat JPG, PNG, atau WEBP.",
+        ukuran: "Fotonya terlalu besar (maksimal 15 MB).",
+        baca: "Foto tidak bisa dibuka. Coba foto lain.",
+        gagal: "Nilai belum bisa dibaca. Coba lagi sebentar lagi, atau isi manual.",
+      },
+    },
+    unsure: "Cek lagi",
+    unsureLabel: (subject: string) => `Nilai ${subject} kurang jelas di foto, cek lagi`,
+  },
 };
 
 export const SNBP_TKA = {
@@ -83,6 +142,7 @@ export const SNBP_CHOICES = {
   prodiPlaceholder: "Pilih prodi",
   prodiDisabled: "Pilih kampus dulu",
   clear: "Kosongkan",
+  locked: "Isi Pilihan 1 dulu, ya",
   campusNote: "Daftar kampus berisi PTN akademik, PTN vokasi, dan PTKIN. Kampus peserta SNBP mengikuti ketentuan resmi SNPMB setiap tahun.",
   rulesNote: "Aturan pemilihan prodi SNBP bisa berubah tiap tahun. Cek ketentuan terbaru di laman resmi SNPMB sebelum mendaftar.",
   same: "Pilihan 2 sama dengan pilihan 1. Pilih prodi atau kampus lain.",
@@ -106,6 +166,18 @@ export const SNBP_CHECK = {
   needRapor: "Butuh nilai rapor untuk melanjutkan.",
   needChoice: "Pilih minimal satu prodi untuk melanjutkan.",
   needValidTka: "Perbaiki nilai TKA yang belum sesuai.",
+  progress: (done: number, total: number) => `${done} dari ${total} bagian terisi`,
+  siap: "Siap direview",
+  belum: "Lengkapi dulu, ya",
+  pilihanTitle: "Pilihanmu",
+  pilihanKosong: "Belum ada kampus yang dipilih. Pilih di bagian D, nanti muncul di sini.",
+  prodiBelum: "Prodi belum dipilih",
+  tipsTitle: "Tips biar hasilnya akurat",
+  tips: [
+    "Isi nilai rapor sesuai rapor aslimu, semester 1 sampai 5.",
+    "Pilih prestasi yang paling tinggi tingkatnya.",
+    "Coba dua pilihan dengan tingkat persaingan berbeda.",
+  ],
 };
 
 export const SNBP_REVIEW = {

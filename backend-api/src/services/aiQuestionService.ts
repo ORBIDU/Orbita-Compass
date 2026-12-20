@@ -230,7 +230,8 @@ INSTRUKSI PENTING:
 - Jangan gunakan markdown code blocks jika schema JSON sudah ditentukan.
 - Setiap soal harus relevan dengan kurikulum dan standar seleksi perguruan tinggi/kedinasan Indonesia.`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+  const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   const requestBody = {
     contents: [{ parts: [{ text: prompt }] }],
@@ -283,6 +284,69 @@ INSTRUKSI PENTING:
     difficultyWeight: q.difficultyWeight || (difficulty === 'hard' ? 1.3 : difficulty === 'easy' ? 0.9 : 1.0),
     source: `ORBIDU AI (${subtest})`
   }));
+}
+
+/** Sumber soal buatan AI yang disimpan ke bank (dipakai juga untuk menghitung kuota harian). */
+export const AI_SOURCE_PREFIX = 'ORBIDU AI';
+
+/**
+ * Soal BARU dari Gemini saja (tanpa cadangan arsip, supaya bank tidak berisi duplikat),
+ * divalidasi, lalu disimpan ke QuestionBank. Mengembalikan id soal yang tersimpan.
+ * Dipakai saat stok soal yang belum dikerjakan siswa habis (practiceDrawService).
+ */
+export async function generateFreshQuestions(category: string, subtest: string, count: number): Promise<string[]> {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey || count <= 0) return [];
+  const blueprints = Object.values(loadBlueprints());
+  const sameCat = blueprints.filter((bp: any) => bp.category === category);
+  const bp: any =
+    sameCat.find((b: any) => String(b.subtest).toLowerCase() === subtest.toLowerCase()) ??
+    sameCat.find((b: any) => String(b.subtest).toLowerCase().includes(subtest.toLowerCase()));
+
+  let generated: GeneratedQuestionItem[] = [];
+  try {
+    generated = await callGeminiGenerate({
+      category,
+      subtest,
+      topic: `Materi Standar ${subtest}`,
+      count: Math.min(10, count),
+      difficulty: 'medium',
+      exemplars: bp?.exemplars || [],
+      guidelines: bp?.generation_guidelines,
+      apiKey
+    });
+  } catch (err) {
+    console.warn('generateFreshQuestions: Gemini gagal', err);
+    return [];
+  }
+
+  const valid = generated.filter(
+    (q) =>
+      typeof q.question === 'string' && q.question.trim() !== '' &&
+      q.options.length >= 3 && q.options.every((o) => typeof o === 'string' && o.trim() !== '') &&
+      Number.isInteger(q.answerIndex) && q.answerIndex >= 0 && q.answerIndex < q.options.length
+  );
+  if (valid.length === 0) return [];
+
+  const rows = await prisma.$transaction(
+    valid.map((q) =>
+      prisma.questionBank.create({
+        data: {
+          category,
+          subtest,
+          topic: q.topic,
+          question: q.question,
+          optionsJson: JSON.stringify(q.options),
+          answerIndex: q.answerIndex,
+          explanation: q.explanation,
+          source: `${AI_SOURCE_PREFIX} (${subtest})`,
+          difficultyWeight: q.difficultyWeight
+        },
+        select: { id: true }
+      })
+    )
+  );
+  return rows.map((r) => r.id);
 }
 
 function synthesizeFromArchive(

@@ -38,8 +38,8 @@ ENV HOME=/home/user \
     PATH=/home/user/.local/bin:$PATH \
     PORT=7860 \
     DATABASE_URL="file:/home/user/app/backend-api/dev.db" \
-    AI_ENGINE_URL="http://127.0.0.1:8000" \
-    JWT_SECRET="orbidu_compass_super_secret_jwt_key_2026"
+    AI_ENGINE_URL="http://127.0.0.1:8000"
+# BETTER_AUTH_SECRET wajib diisi sebagai secret saat menjalankan container (tidak ditulis di sini).
 
 WORKDIR $HOME/app
 

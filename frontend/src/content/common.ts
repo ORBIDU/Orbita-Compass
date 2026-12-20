@@ -8,20 +8,8 @@ export const RETRY = "Coba lagi";
 /** Label kecil yang selalu tampil di mode dummy (VITE_USE_MOCK=true). */
 export const DEMO_LABEL = "Versi demo, data contoh";
 
-/**
- * Cara mendapatkan akun (tidak ada pendaftaran mandiri). Dipakai halaman
- * Masuk, FAQ beranda, dan kartu ajakan di detail jurusan. Teks sementara yang
- * netral; ganti di sini kalau tim sudah memutuskan siapa yang membuat akun.
- */
-export const ACCOUNT_ACCESS = {
-  note: "Akunmu dibuat setelah berlangganan.",
-  question: "Belum punya akun?",
-  cta: `Hubungi tim ${BRAND.name}`,
-  /** Kalimat lengkap untuk tempat tanpa link (mis. jawaban FAQ). */
-  full: `Akunmu dibuat setelah berlangganan. Belum punya akun? Hubungi tim ${BRAND.name}.`,
-  /** Label tombol utama untuk tamu (membuka WhatsApp). */
-  subscribe: "Berlangganan",
-};
+/** Label kartu contoh UI di situs publik, supaya tidak dikira data sungguhan. */
+export const CONTOH_TAMPILAN = "Contoh tampilan";
 
 /** Halaman error (errorElement router) saat komponen crash atau file halaman gagal dimuat. */
 export const ERROR_PAGE = {
@@ -44,6 +32,7 @@ export const PAGE_TITLES = {
   notFound: "Halaman tidak ditemukan",
   error: "Terjadi kesalahan",
   latihan: "Latihan",
+  latihanSoal: "Latihan Soal",
 };
 
 /** Label kecil yang dipakai banyak komponen (tombol ikon, area memuat, navigasi). */
@@ -69,6 +58,13 @@ export const NOT_FOUND = {
 };
 
 /** Menu notifikasi dan menu akun di header portal. */
+/** Sidebar portal di laptop. */
+export const SIDEBAR = {
+  beranda: "Kembali ke beranda",
+  menu: "Menu",
+  lainnya: "Lainnya",
+};
+
 export const HEADER_MENU = {
   notifications: "Notifikasi",
   notificationsEmpty: "Belum ada notifikasi",
@@ -77,6 +73,7 @@ export const HEADER_MENU = {
   profile: "Profil",
   explore: "Explore Jurusan",
   logout: "Keluar",
+  beranda: "Beranda",
 };
 
 /** Label Persiapan yang dipakai dropdown desktop dan bottom sheet HP. */

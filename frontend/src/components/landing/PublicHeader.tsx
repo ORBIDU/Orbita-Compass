@@ -7,22 +7,23 @@ import Logo from "@/components/ui/Logo";
 import { useDismiss } from "@/lib/useDismiss";
 import { CONTAINER, pillClasses } from "./primitives";
 import { useLandingNav } from "./useLandingNav";
+import PublicAccountMenu, { PublicAccountLinks } from "./PublicAccountMenu";
 
 // Di 1024–1279px menu dipadatkan supaya lima item tetap satu baris.
-const ITEM = "flex items-center whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors xl:px-5 xl:text-[15px]";
+const ITEM = "flex items-center whitespace-nowrap rounded-full px-2 py-2 text-[13px] transition-colors xl:px-3.5 xl:text-[15px] 2xl:px-5";
 const ITEM_ACTIVE = "bg-white font-semibold text-orbit-1 shadow-card ring-1 ring-rim-soft";
 const ITEM_IDLE = "font-medium text-prose hover:text-space-2";
 
-/** Link ke section halaman (mis. `/#perjalanan`) tidak pernah ditandai aktif. */
+/** Link ke section halaman (mis. `/#rasionalisasi`) tidak pernah ditandai aktif. */
 const isSectionLink = (to: string) => to.includes("#");
 
 /**
  * Header semua halaman publik (desain docs/design/publik): logo, menu di tengah,
- * Masuk + Berlangganan di kanan. Di bawah lg menu pindah ke panel yang dibuka
- * tombol hamburger.
+ * Masuk + Daftar di kanan (SPEK bagian 13; ajakan berlangganan untuk sekolah ada
+ * di halaman Untuk Sekolah). Di bawah lg menu pindah ke panel yang dibuka tombol hamburger.
  */
 export default function PublicHeader() {
-  const { loggedIn, portalTo, subscribeHref } = useLandingNav();
+  const { loggedIn, portalTo } = useLandingNav();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -49,9 +50,11 @@ export default function PublicHeader() {
 
   const accountLinks = (mobile: boolean) =>
     loggedIn ? (
-      <Link to={portalTo} className={pillClasses("blue", mobile ? "h-12 w-full" : "h-11 px-5 text-[15px]")}>
-        {HEADER.bukaPortal}
-      </Link>
+      mobile ? (
+        <PublicAccountLinks portalTo={portalTo} />
+      ) : (
+        <PublicAccountMenu portalTo={portalTo} />
+      )
     ) : (
       <>
         <Link
@@ -59,34 +62,35 @@ export default function PublicHeader() {
           className={
             mobile
               ? pillClasses("outline", "h-12 w-full")
-              : "flex h-11 items-center px-2 text-[15px] font-semibold text-space-1 transition hover:text-orbit-1"
+              : "flex h-11 items-center px-1.5 text-sm font-semibold xl:px-2 xl:text-[15px] text-space-1 transition hover:text-orbit-1"
           }
         >
           {HEADER.masuk}
         </Link>
-        <a
-          href={subscribeHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={pillClasses("sun", mobile ? "h-12 w-full" : "h-11 px-5 text-[15px]")}
-        >
-          {HEADER.berlangganan}
-        </a>
+        <Link to={ROUTES.daftar} className={pillClasses("sun", mobile ? "h-12 w-full" : "h-11 whitespace-nowrap px-3.5 text-[13px] xl:px-5 xl:text-[15px]")}>
+          {HEADER.daftar}
+        </Link>
       </>
     );
 
   return (
     <div ref={panelRef} className="sticky top-0 z-30 border-b border-rim-soft bg-white/95 backdrop-blur">
-      <header className={`${CONTAINER} flex h-16 items-center justify-between gap-4 lg:h-20`}>
-        <Link to={ROUTES.landing} aria-label={HEADER.logoLabel} className="shrink-0">
+      <header className={`${CONTAINER} flex h-16 items-center justify-between gap-4 lg:h-20 lg:gap-3 xl:gap-4`}>
+        <Link to={ROUTES.landing} aria-label={HEADER.logoLabel} className="flex shrink-0 items-center gap-2.5">
           <Logo size="sm" className="lg:hidden" />
           <Logo size="md" className="hidden lg:inline-flex" />
         </Link>
 
         <nav aria-label={NAV.label} className="hidden lg:block">
           <ul className="flex items-center gap-1 rounded-full bg-surface-soft p-1.5 ring-1 ring-rim-soft">
-            {NAV.items.map((item) => (
-              <li key={item.label}>
+            {NAV.items.map((item, i) => (
+              <li key={item.label} className="flex items-center gap-1">
+                {/* Kilau kecil sebagai pemisah antarmenu. */}
+                {i > 0 && (
+                  <svg aria-hidden="true" viewBox="0 0 10 10" className="h-2 w-2 shrink-0 text-orbit-2/60">
+                    <path d="M5 0 C5.4 3.6 6.4 4.6 10 5 C6.4 5.4 5.4 6.4 5 10 C4.6 6.4 3.6 5.4 0 5 C3.6 4.6 4.6 3.6 5 0Z" fill="currentColor" />
+                  </svg>
+                )}
                 <NavLink to={item.to} end={item.to === ROUTES.landing} className={navClass(item.to, false)}>
                   {item.label}
                 </NavLink>
@@ -95,7 +99,7 @@ export default function PublicHeader() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">{accountLinks(false)}</div>
+        <div className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-3">{accountLinks(false)}</div>
 
         <button
           ref={buttonRef}

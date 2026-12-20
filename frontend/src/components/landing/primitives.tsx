@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 
 // Potongan kecil yang dipakai berulang di beranda dan halaman publik.
 
@@ -21,6 +21,17 @@ export function H2({ children, className = "" }: { children: ReactNode; classNam
   );
 }
 
+/** Label kecil biru + judul section + keterangan, rata tengah atau kiri. */
+export function SectionHead({ kicker, title, subtitle, center = true }: { kicker: string; title: ReactNode; subtitle?: string; center?: boolean }) {
+  return (
+    <div className={`flex flex-col gap-3 ${center ? "mx-auto max-w-[760px] items-center text-center" : "items-start"}`}>
+      <span className="text-xs font-bold uppercase tracking-[0.14em] text-orbit-1 lg:text-sm">{kicker}</span>
+      <H2>{title}</H2>
+      {subtitle && <p className="text-base leading-[1.65] text-prose lg:text-lg">{subtitle}</p>}
+    </div>
+  );
+}
+
 // ─── Tombol berbentuk pil ─────────────────────────────────────────────────────
 
 type PillVariant = "sun" | "blue" | "outline";
@@ -37,12 +48,12 @@ export function pillClasses(variant: PillVariant, extra = "") {
   return `inline-flex items-center justify-center gap-2.5 rounded-full px-6 text-base font-semibold transition ${PILL_VARIANT[variant]} ${extra}`;
 }
 
-type PillIcon = "right" | "down" | "none";
+/** Tombol pil tidak memakai panah kanan (permintaan Maulana); panah bawah untuk gulir ke section. */
+type PillIcon = "down" | "none";
 
 function PillIconEl({ icon }: { icon: PillIcon }) {
   if (icon === "none") return null;
-  const Icon = icon === "down" ? ArrowDown : ArrowRight;
-  return <Icon size={19} strokeWidth={2.2} aria-hidden="true" />;
+  return <ArrowDown size={19} strokeWidth={2.2} aria-hidden="true" />;
 }
 
 interface PillCommon {
@@ -52,10 +63,13 @@ interface PillCommon {
   children: ReactNode;
 }
 
-/** Tombol pil yang berpindah halaman di dalam aplikasi. */
-export function PillLink({ to, variant = "blue", icon = "right", className = "", children }: PillCommon & { to: string }) {
+/**
+ * Tombol pil yang berpindah halaman di dalam aplikasi. `state` diteruskan ke
+ * halaman tujuan (mis. `{ from }` supaya setelah daftar langsung ke fitur yang dipilih).
+ */
+export function PillLink({ to, state, variant = "blue", icon = "none", className = "", children }: PillCommon & { to: string; state?: unknown }) {
   return (
-    <Link to={to} className={pillClasses(variant, className)}>
+    <Link to={to} state={state} className={pillClasses(variant, className)}>
       {children}
       <PillIconEl icon={icon} />
     </Link>
@@ -63,7 +77,7 @@ export function PillLink({ to, variant = "blue", icon = "right", className = "",
 }
 
 /** Tombol pil ke situs luar (mis. WhatsApp Berlangganan), dibuka di tab baru. */
-export function PillExternal({ href, variant = "blue", icon = "right", className = "", children }: PillCommon & { href: string }) {
+export function PillExternal({ href, variant = "blue", icon = "none", className = "", children }: PillCommon & { href: string }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={pillClasses(variant, className)}>
       {children}
@@ -75,7 +89,7 @@ export function PillExternal({ href, variant = "blue", icon = "right", className
 /** Tombol pil untuk aksi (scroll, dll.). */
 export function PillButton({
   variant = "blue",
-  icon = "right",
+  icon = "none",
   className = "",
   children,
   ...props
@@ -101,5 +115,18 @@ export function ExternalLink({ children, ...props }: AnchorHTMLAttributes<HTMLAn
 export function Badge({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <span className={`inline-block rounded-full bg-sun-2/20 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-sun-1 ${className}`}>{children}</span>
+  );
+}
+
+/**
+ * Judul section gaya beranda: bagian depan tebal navy, lalu 1-3 kata aksen dengan
+ * font Pecita bergradient oranye. Rata tengah.
+ */
+export function JudulAksen({ lead, accent, id, className = "" }: { lead: string; accent: string; id?: string; className?: string }) {
+  return (
+    <h2 id={id} className={`text-balance text-center text-[28px] font-bold leading-[1.15] tracking-[-0.6px] text-space-2 sm:text-[36px] lg:text-[46px] ${className}`}>
+      {lead}{" "}
+      <span className="inline-block bg-gradient-sun bg-clip-text pr-2 font-accent text-[1.25em] font-normal leading-none text-transparent">{accent}</span>
+    </h2>
   );
 }

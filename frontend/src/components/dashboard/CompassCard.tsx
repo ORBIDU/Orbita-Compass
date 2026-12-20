@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronRight, Compass } from "lucide-react";
+import { ChevronRight, Compass } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { BIDANG, COVER_CLASSES } from "@/config/bidang";
 import { COMPASS, LOCKED } from "@/content/dashboard";
@@ -77,7 +77,6 @@ function CompassBody({ data }: { data: CompassHighlights }) {
         className="inline-flex h-[46px] items-center justify-center gap-2 rounded-xl border-[1.5px] border-rim px-[18px] text-sm font-semibold text-orbit-1 transition-colors hover:bg-surface-sky lg:h-11 lg:self-start"
       >
         {COMPASS.open}
-        <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" className="hidden lg:block" />
       </Link>
     </div>
   );

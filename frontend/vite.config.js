@@ -23,6 +23,13 @@ export default defineConfig(({ mode }) => {
     define: {
       USE_MOCK: JSON.stringify(useMock),
     },
+    // Dev: /api diteruskan ke backend supaya frontend dan backend satu alamat, sama seperti
+    // produksi, sehingga cookie sesi Better Auth ikut terkirim. Ganti tujuan lewat VITE_DEV_API_PROXY.
+    server: {
+      proxy: {
+        '/api': { target: env.VITE_DEV_API_PROXY || 'http://localhost:5000', changeOrigin: false },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, './src'),

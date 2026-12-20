@@ -1,6 +1,6 @@
+import 'dotenv/config';
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
 import authRoutes from './routes/authRoutes';
@@ -11,16 +11,18 @@ import bkRoutes from './routes/bkRoutes';
 import actionPlanRoutes from './routes/actionPlanRoutes';
 import feedbackRoutes from './routes/feedbackRoutes';
 import adminRoutes from './routes/adminRoutes';
+import { allowedOrigins } from './config/auth';
 
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swaggerConfig';
 
-dotenv.config();
-
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+// Di belakang proxy (Vercel/Render): req.ip dibaca dari X-Forwarded-For untuk batas percobaan login.
+app.set('trust proxy', 1);
+// Sesi memakai cookie, jadi CORS hanya untuk alamat frontend yang dikenal (CORS_ORIGINS).
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 
 // OpenAPI Swagger UI Documentation Endpoint

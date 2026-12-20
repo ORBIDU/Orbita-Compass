@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { Navigate, createBrowserRouter } from "react-router-dom";
+import { ROUTES } from "@/config/navigation";
 import PortalLayout from "@/layouts/PortalLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 import AdaptiveLayout from "@/layouts/AdaptiveLayout";
@@ -7,18 +8,18 @@ import PublicLayout from "@/layouts/PublicLayout";
 import PageLoader from "@/components/ui/PageLoader";
 // Tidak lazy: halaman error harus tetap bisa tampil walau file halaman lain gagal dimuat.
 import ErrorPage from "@/app/ErrorPage";
-import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireWali } from "@/routes/guards";
+import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireMember, RequireWali } from "@/routes/guards";
 
 const LandingPage = lazy(() => import("@/app/LandingPage"));
 const UntukSekolahPage = lazy(() => import("@/app/UntukSekolahPage"));
 const TentangKamiPage = lazy(() => import("@/app/TentangKamiPage"));
-const FaqPage = lazy(() => import("@/app/FaqPage"));
 const ProfilPage = lazy(() => import("@/app/ProfilPage"));
 
 const AuthPage = lazy(() => import("@/app/AuthPage"));
 const DaftarPage = lazy(() => import("@/app/DaftarPage"));
 const AktivasiPage = lazy(() => import("@/app/AktivasiPage"));
 const DashboardPage = lazy(() => import("@/app/DashboardPage"));
+const PrestasiPage = lazy(() => import("@/app/PrestasiPage"));
 const AnalisisPotensiPage = lazy(() => import("@/app/AnalisisPotensiPage"));
 const CompassPage = lazy(() => import("@/app/CompassPage"));
 const BeasiswaPage = lazy(() => import("@/app/BeasiswaPage"));
@@ -30,8 +31,12 @@ const TryoutRunPage = lazy(() => import("@/app/TryoutRunPage"));
 const LatihanHasilPage = lazy(() => import("@/app/LatihanHasilPage"));
 const LaporanPage = lazy(() => import("@/app/LaporanPage"));
 const NotFoundPage = lazy(() => import("@/app/NotFoundPage"));
-const JurusanListPage = lazy(() => import("@/app/JurusanListPage"));
+const EksplorPage = lazy(() => import("@/app/EksplorPage"));
+const KeEksplor = lazy(() => import("@/app/EksplorPage").then((m) => ({ default: m.KeEksplor })));
 const JurusanDetailPage = lazy(() => import("@/app/JurusanDetailPage"));
+const ProdiDayaTampungPage = lazy(() => import("@/app/ProdiDayaTampungPage"));
+const KampusDetailPage = lazy(() => import("@/app/KampusDetailPage"));
+const LatihanSoalPage = lazy(() => import("@/app/LatihanSoalPage"));
 
 // Portal Wali Kelas
 const WaliLayout = lazy(() => import("@/layouts/WaliLayout"));
@@ -71,24 +76,57 @@ export const router = createBrowserRouter([
             errorElement: <ErrorPage inLayout />,
             children: [
               { path: "/", element: <LandingPage /> },
-              { path: "/untuk-sekolah", element: <UntukSekolahPage /> },
+              { path: "/sekolah", element: <UntukSekolahPage /> },
+              { path: "/untuk-sekolah", element: <Navigate to={ROUTES.untukSekolah} replace /> },
               { path: "/tentang-kami", element: <TentangKamiPage /> },
-              { path: "/faq", element: <FaqPage /> },
+              // FAQ pindah ke bagian bawah beranda.
+              { path: "/faq", element: <Navigate to={ROUTES.faq} replace /> },
+              // Pengenalan Latihan Soal (12E): terbuka untuk semua, tombolnya ke dashboard atau Daftar.
+              { path: "/latihan-soal", element: <LatihanSoalPage /> },
             ],
           },
         ],
       },
+      // ── Situs publik, wajib login (SPEK bagian 13, 12B) ─────────────────────
+      // Tamu → /daftar, lalu kembali ke sini. Daftar alamatnya di MEMBER_PATHS
+      // (config/navigation.ts).
       {
-        // Selalu tampil sebagai situs publik (juga untuk siswa yang sudah masuk),
-        // sama seperti beranda; siswa kembali ke portal lewat "Buka Portal" di navbar.
-        path: "/jurusan",
-        element: <PublicLayout />,
+        element: <RequireMember />,
         children: [
           {
-            errorElement: <ErrorPage inLayout />,
+            // Eksplor Jurusan & Kampus dalam satu halaman (?mode=kampus).
+            path: "/eksplor",
+            element: <PublicLayout />,
+            children: [{ errorElement: <ErrorPage inLayout />, children: [{ index: true, element: <EksplorPage /> }] }],
+          },
+          {
+            // Selalu tampil sebagai situs publik (juga untuk siswa yang sudah masuk),
+            // sama seperti beranda; siswa kembali ke portal lewat "Buka Portal" di navbar.
+            path: "/jurusan",
+            element: <PublicLayout />,
             children: [
-              { index: true, element: <JurusanListPage /> },
-              { path: ":slug", element: <JurusanDetailPage /> },
+              {
+                errorElement: <ErrorPage inLayout />,
+                children: [
+                  { index: true, element: <KeEksplor mode="jurusan" /> },
+                  { path: "prodi/:kunci", element: <ProdiDayaTampungPage /> },
+                  { path: ":slug", element: <JurusanDetailPage /> },
+                ],
+              },
+            ],
+          },
+          {
+            // Eksplor Kampus (12D): sementara berisi PTN dari data tim.
+            path: "/kampus",
+            element: <PublicLayout />,
+            children: [
+              {
+                errorElement: <ErrorPage inLayout />,
+                children: [
+                  { index: true, element: <KeEksplor mode="kampus" /> },
+                  { path: ":slug", element: <KampusDetailPage /> },
+                ],
+              },
             ],
           },
         ],
@@ -131,6 +169,8 @@ export const router = createBrowserRouter([
                   { path: "latihan/:id/hasil", element: <LatihanHasilPage /> },
                   { path: "tryout/:id/laporan", element: <LaporanPage /> },
                   { path: "profil", element: <ProfilPage /> },
+                  // Khusus akun publik Siap SNBP; akun sekolah memakai tab Prestasi di Analisis Potensi.
+                  { path: "prestasi", element: <PrestasiPage /> },
                   { path: "*", element: <NotFoundPage /> },
                 ],
               },

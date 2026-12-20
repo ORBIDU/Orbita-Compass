@@ -1,52 +1,9 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { Check, Info } from "lucide-react";
-import { ROUTES } from "@/config/navigation";
-import { SNBP_ELIGIBLE, SNBP_STEPS, SNBP_STEPS_LABEL } from "@/content/siapSnbp";
-import type { EligibleStatus } from "@/types/snbp";
+import { Check } from "lucide-react";
+import { SNBP_STEPS, SNBP_STEPS_LABEL } from "@/content/siapSnbp";
 import { UI } from "@/content/common";
 
 export type SnbpStep = 0 | 1 | 2;
-
-/** Catatan eligible + pilihan status yang diisi siswa sendiri. */
-export function EligibleBar({ value, onChange }: { value: EligibleStatus; onChange: (v: EligibleStatus) => void }) {
-  const [before, after] = SNBP_ELIGIBLE.body.split(SNBP_ELIGIBLE.bodyStrong);
-  return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-surface-blue px-4 py-3.5 lg:flex-row lg:items-center lg:gap-3.5 lg:px-[18px]">
-      <div className="flex flex-1 gap-3">
-        <Info size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-orbit-1 lg:mt-0" />
-        <p className="text-sm leading-normal text-space-1">
-          {before}
-          <strong>{SNBP_ELIGIBLE.bodyStrong}</strong>
-          {after}
-          {value === "tidak" && (
-            <>
-              {" "}
-              <span className="font-semibold">{SNBP_ELIGIBLE.notEligible}</span>{" "}
-              <Link to={ROUTES.persiapanUjian("snbt")} className="font-semibold text-orbit-1 underline">
-                {SNBP_ELIGIBLE.notEligibleCta}
-              </Link>
-            </>
-          )}
-        </p>
-      </div>
-      <label className="flex shrink-0 flex-col gap-1.5 text-[13px] font-semibold text-space-1 sm:flex-row sm:items-center sm:gap-2">
-        {SNBP_ELIGIBLE.label}
-        <select
-          value={value}
-          onChange={(e) => onChange(e.target.value as EligibleStatus)}
-          className="h-10 rounded-[10px] border-[1.5px] border-rim-strong bg-white px-2.5 text-[13px] text-space-2"
-        >
-          {SNBP_ELIGIBLE.options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </label>
-    </div>
-  );
-}
 
 /** Penanda langkah 1-2-3. */
 export function StepIndicator({ step }: { step: SnbpStep }) {

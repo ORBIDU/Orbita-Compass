@@ -79,6 +79,8 @@ export interface ExamOverview {
   tryoutMinutes: number;
   /** true untuk TKA tanpa pengaturan mapel pilihan di Action Plan. */
   missingElectives: boolean;
+  /** false untuk akun daftar mandiri: tidak punya Action Plan, jadi kartu dan ajakannya disembunyikan. */
+  actionPlan: boolean;
   /** Latihan Action Plan ujian ini hari ini dan hari belajar berikutnya. null = belum ada rencana. */
   plan: { today: PlanPractice[]; next: { date: string; count: number } | null } | null;
 }

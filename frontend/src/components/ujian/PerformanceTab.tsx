@@ -84,7 +84,7 @@ export default function PerformanceTab({ overview, onTab }: { overview: ExamOver
           <span className="text-[13px] text-tint-orange-ink">{PERFORMANCE.weakest}</span>
           <span className="text-xl font-bold text-space-2">{weakest ? subjectName(weakest.subject) : "–"}</span>
           <span className="text-xs text-tint-orange-ink">
-            {!weakest ? PERFORMANCE.noPracticeBody : weakest.from === "practice" ? PERFORMANCE.weakestNote : PERFORMANCE.weakestFromTryout}
+            {!weakest ? PERFORMANCE.noPracticeBody : weakest.from === "practice" ? (overview.actionPlan ? PERFORMANCE.weakestNote : PERFORMANCE.weakestNotePublic) : PERFORMANCE.weakestFromTryout}
           </span>
         </div>
       </div>

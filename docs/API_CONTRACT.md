@@ -34,6 +34,11 @@ diberi catatan lain. Detail tiap baris ada di bagian yang disebut.
 | 15 | Portal Wali Kelas: peran `WALI_KELAS`, profil wali, dashboard kelas, daftar dan detail siswa, impor rapor | 🔴 | Naufal |
 | 16 | Portal Guru BK: profil konselor, dashboard sekolah, daftar & detail siswa lintas kelas, catatan konseling | 🔴 | Naufal |
 | 17 | Pesan "Hubungi Kami" dari halaman FAQ (publik) | 🔴 | Naufal |
+| 18 | Portal Admin: reset password, nonaktifkan akun, ubah data, akun guru | 🔴 | Naufal |
+| 19 | Siap SNBP publik: masuk/daftar Google, jenis akun, rapor diisi sendiri, rasionalisasi data Dwi, CORS dan OAuth | 🔴 🟡 | Naufal; 19.1 dan 19.7 diperbarui di bagian 20 |
+| 20 | Peluncuran publik `orbidu.com`: data kampus tim, daftar/detail kampus, riwayat latihan, berita, keamanan, Better Auth (ditunda) | 🔴 | Naufal |
+| 21 | Scan foto rapor: baca nilai pengetahuan dari foto rapor (Gemini Vision lewat ai-engine) | 🔴 | Naufal |
+| 22 | Soal latihan dari server: acak, tidak mengulang, soal AI kalau stok habis, saringan soal rusak | 🟢 sudah dibuat di `frontend-siswa` | Maulana; perlu dicek Naufal |
 
 ---
 
@@ -68,6 +73,7 @@ Hasil pengecekan kode backend (2026-09-28):
 - **Keputusan tim:** ORBIDU hanya untuk siswa yang sudah berlangganan. **Tidak ada pendaftaran mandiri**; semua akun dibuat admin (bagian 14).
 - **Dibutuhkan:** `POST /auth/register` **ditutup untuk publik**: wajib login sebagai `ADMIN` (`requireRole("ADMIN")`), atau dihapus dan diganti `POST /admin/students` (bagian 14.1). `role` tetap tidak boleh diambil mentah dari body siswa; admin yang menentukan peran lewat endpoint admin. Ini sekaligus menutup celah daftar sebagai `ADMIN`.
 - **Frontend:** halaman Daftar dan `authService.register` sudah dihapus. Frontend tidak memanggil `POST /auth/register` sama sekali.
+- **Pengecualian (16 Desember 2026):** akun publik Siap SNBP boleh daftar sendiri lewat endpoint terpisah (`POST /auth/google`, `POST /auth/signup`, bagian 19). Endpoint itu juga tidak menerima `role`. `POST /auth/register` tetap ditutup.
 
 ### 1.3 Endpoint admin tidak memeriksa role 🔴
 - **Dibutuhkan:** middleware `requireRole("ADMIN")` untuk semua `/admin/*`, dan `requireRole("STUDENT" | "BK_TEACHER")` di endpoint yang sesuai.
@@ -140,6 +146,8 @@ Dibutuhkan oleh `/portal/profil` (SPEK bagian 11) dan sapaan Dashboard.
 - **Alasan:** SPEK memisahkan data yang diisi sekolah (terkunci) dan data yang diisi siswa.
 
 ### 2.4 Persetujuan orang tua/wali dan Syarat & Ketentuan 🔴
+
+> **Diubah Des 2026:** persetujuan orang tua/wali **tidak lagi diminta** (keputusan tim). Hanya Syarat & Ketentuan yang wajib: frontend mengirim `{ termsAccepted: true }`, backend (`authController.ts`) tidak lagi mewajibkan `parentConsent`, dan aktivasi hanya melihat `termsAcceptedAt`. Field `parentConsentAt` tetap ada di database tetapi tidak dipakai. Isian sekolah/kelas/kota juga dihapus dari form Daftar (kelas diisi di langkah aktivasi).
 Pengguna ORBIDU siswa SMA yang sebagian besar belum dewasa, jadi persetujuan perlu bisa dibuktikan. Karena akun dibuat admin (bagian 14), persetujuan **tidak lagi diberikan saat daftar**, melainkan saat **login pertama** di halaman Aktivasi (`/aktivasi`, SPEK bagian 3). Ada **dua persetujuan terpisah, keduanya wajib**:
 1. "Orang tua/wali sudah mengetahui dan menyetujui aku memakai ORBIDU."
 2. "Aku setuju dengan Syarat & Ketentuan dan Kebijakan Privasi ORBIDU."
@@ -239,6 +247,7 @@ Daftar kebutuhan menurut fase pengerjaan frontend. Bentuk endpoint lengkapnya ad
 | Bank soal lengkap, soal tanpa kunci, paket tryout berurutan, riwayat latihan dan tryout, sesi latihan, timer tryout dari server (lihat bagian 12.4–12.6) | 7 | 🔴 |
 | Profil: data diri dari sekolah, nama panggilan, foto, ganti password (lihat bagian 13) | 8 | 🔴 |
 | Akun berlangganan: register khusus admin, admin membuat akun siswa (satuan/massal), wajib ganti password awal, dua persetujuan (lihat bagian 1.2, 2.4, 14) | 9 | 🔴 |
+| Siap SNBP publik: masuk/daftar Google, jenis akun, data awal dan rapor diisi sendiri, isian SNBP di server, rasionalisasi data Dwi, CORS dan OAuth (lihat bagian 19) | 11 | 🔴 |
 
 ---
 
@@ -623,6 +632,7 @@ POST /snbp/rationalization
 - **Faktor hanya dari data yang benar-benar ada**: rata-rata dan tren rapor, mapel pendukung prodi, prestasi terpilih, nilai TKA, semester yang belum ada.
 - **Data daya tampung dan keketatan per prodi dibutuhkan** untuk rasionalisasi yang lebih akurat (daya tampung SNBP resmi, jumlah peminat, dan keketatan tahun sebelumnya). **Hasil sekarang belum memperhitungkannya**, sehingga dua pilihan bisa berkategori sama; ini juga disebut di catatan "Ini estimasi, bukan jaminan" di halaman. Kolom `capacitySnbp` dan `passingGrade` di tabel `Major` sekarang hasil rumus seed, bukan data resmi, jadi tidak dipakai.
 - Rumus akhir perlu disetujui tim sebelum dipakai siswa.
+- **Update 16 Desember 2026:** menurut Naufal, rumus dengan data Dwi sudah selesai, tetapi belum ada di `origin/main`. Lihat bagian 19.6.
 
 ### 12.3 Kampus peserta SNBP 🟡
 Daftar kampus diambil dari `GET /ptn/universities?type=PTN Akademik|PTN Vokasi|PTKIN` (sudah ada), lengkap dengan prodinya.
@@ -774,7 +784,7 @@ PUT  /auth/password      ← { "currentPassword": "…", "newPassword": "…" }
 - Password baru: min. 8 karakter, berisi huruf dan angka, berbeda dari password lama. Server **wajib** mengecek password lama dan memberi batas percobaan.
 - `nickname` dikirim di `GET /auth/me` dan `GET /profile` (dipakai sapaan Dashboard); `avatarUrl` sudah ada di `User`.
 - **Sementara:** mode dummy menyimpan di data dummy. Mode backend menyimpan nama panggilan dan foto (gambar 256 px) di browser per akun (`orbita_profil_<userId>`, digabung ke data user saat `/auth/me` dibaca) dengan catatan "Tersimpan di perangkat ini"; ganti password dinonaktifkan dengan catatan.
-- Status persetujuan orang tua/wali di kartu Akun membaca `parentConsentAt` (bagian 2.4); dengan backend asli ditulis "belum bisa ditampilkan".
+- ~~Status persetujuan orang tua/wali di kartu Akun~~: dihapus (bagian 2.4).
 
 ### 13.4 Kondisi keluarga dan kondisi khusus: syarat sebelum diisi data asli 🔴
 Data ini sensitif (kondisi ekonomi, kebutuhan khusus, buta warna) dan hanya boleh terlihat oleh siswa itu sendiri, guru BK, dan wali kelas. **Jangan isi dengan data asli siswa sebelum:**
@@ -789,7 +799,7 @@ Frontend menyembunyikan dua bagian ini secara default (Tampilkan/Sembunyikan), t
 
 ## 14. Akun berlangganan (Fase 9)
 
-**Keputusan tim:** ORBIDU hanya bisa diakses siswa yang sudah berlangganan. Akun dibuat admin (pihak ORBIDU atau sekolah, belum diputuskan), jadi **tidak ada pendaftaran mandiri**. Dipakai halaman Masuk dan Aktivasi (SPEK bagian 3). Service: `frontend/src/services/authService.ts` (`setFirstPassword`, `saveConsents`); aturan langkah: `frontend/src/lib/activation.ts`; contoh: akun `dimas@orbita.id` di `frontend/src/mocks/db.ts`.
+**Keputusan tim:** ORBIDU hanya bisa diakses siswa yang sudah berlangganan (kecuali akun publik Siap SNBP, bagian 19). Akun dibuat admin (pihak ORBIDU atau sekolah, belum diputuskan), jadi **tidak ada pendaftaran mandiri**. Dipakai halaman Masuk dan Aktivasi (SPEK bagian 3). Service: `frontend/src/services/authService.ts` (`setFirstPassword`, `saveConsents`); aturan langkah: `frontend/src/lib/activation.ts`; contoh: akun `dimas@orbita.id` di `frontend/src/mocks/db.ts`.
 
 ### 14.1 Admin membuat akun siswa 🔴
 Wajib `requireRole("ADMIN")` (atau peran sekolah baru dengan cek peran dan batas sekolahnya sendiri).
@@ -912,3 +922,287 @@ POST  /admin/students/bulk        ← { students: NewStudentInput[] } → { crea
 - **Peran `WALI_KELAS`** (lihat 15.1): `PATCH /admin/users/:id/role` perlu menerima `WALI_KELAS` beserta kelas yang dipegang. Di dialog Ubah Peran pilihan ini belum ditampilkan.
 - **Pengaman peran:** backend sebaiknya menolak admin menurunkan perannya sendiri dan menolak perubahan yang membuat tidak ada admin tersisa (frontend sudah menyembunyikan tombol untuk akun sendiri, tetapi itu bukan pengaman).
 - **Paginasi daftar pengguna:** `GET /admin/users?search=&role=&page=&limit=` saat jumlah siswa sudah ratusan; sekarang pencarian dan filter dilakukan di frontend.
+
+---
+
+## 19. Siap SNBP publik (`siap-snbp.orbidu.com`)
+
+> **Diperbarui 17 Desember 2026:** subdomain tidak dipakai, semuanya di `orbidu.com` (bagian 20). 19.2–19.6 tetap berlaku. 19.1 (Google) menunggu keputusan Better Auth (20.7). 19.7 diganti 20.8.
+
+**Keputusan tim (16 Desember 2026):** sambil menunggu kerja sama dengan sekolah/dinas, fitur yang bisa berdiri sendiri dibuka untuk umum. Yang pertama adalah **rasionalisasi SNBP** ditambah dashboard ringan. Siswa **daftar sendiri** (utamanya dengan akun Google) tetapi **tetap wajib login** sebelum memakai fiturnya. Aplikasi, backend, database, dan akunnya **tetap satu dengan ORBIDU**. Subdomain hanya pintu masuk kedua, jadi siswa yang daftar sekarang bisa langsung memakai ORBIDU penuh saat sekolahnya sudah bekerja sama. Jumlah pengguna juga tercatat di satu sistem (dipakai untuk usulan hibah).
+
+Keputusan ini **mengubah** "tidak ada pendaftaran mandiri" di bagian 1.2 dan 14, **khusus untuk akun publik**. Akun dari sekolah tetap dibuat admin seperti bagian 14.
+
+### 19.1 Masuk dan daftar dengan Google 🔴
+Frontend memakai tombol resmi Google Identity Services, yang menghasilkan **ID token** (JWT dari Google). Backend memeriksa token itu, lalu membuat atau mencari akun.
+```
+POST /auth/google   ← { "idToken": "…" }
+                    → 200 { "token": "…", "user": PublicUser, "isNewUser": true }
+                    | 401 { "error": "Invalid Google token", "code": "GOOGLE_TOKEN_INVALID" }
+                    | 403 { "error": "…", "code": "GOOGLE_EMAIL_UNVERIFIED" }
+```
+- Server memverifikasi `idToken` dengan library resmi Google (`google-auth-library`, `verifyIdToken`), dengan `audience` = Client ID ORBIDU. Token tidak boleh hanya di-decode tanpa diverifikasi.
+- Hanya terima kalau `email_verified` bernilai `true`. Simpan `sub` Google di kolom baru, mis. `User.googleId` (unik).
+- **Akun baru:** `role` selalu `STUDENT` (tidak pernah dari body), `accountType: "PUBLIC"` (19.3), `mustChangePassword: false` (tidak ada password awal), `passwordHash` kosong, kedua persetujuan `null` (wajib diisi di 19.4). Nama dan foto diambil dari Google (`name`, `picture`).
+- **Email sudah terdaftar** (mis. akun sekolah): hubungkan `googleId` ke akun itu dan masuk sebagai akun itu. Jangan buat akun kedua, dan jangan ubah `role` atau `accountType`-nya.
+- `PublicUser` sama dengan bagian 1.1 (tanpa `passwordHash`), ditambah `accountType`, `mustChangePassword`, `parentConsentAt`, `termsAcceptedAt`.
+- Endpoint ini dan 19.2 diberi **pembatas jumlah permintaan** (rate limit) per IP.
+- **Frontend (Fase 11C):** `authService.googleLogin(idToken)` → `POST /auth/google`, tombol "Lanjut dengan Google" di Masuk dan Daftar (`components/auth/GoogleButton.tsx`). Di mode dummy disimulasikan (`mockGoogleLogin`, akun contoh tanpa kelas dan persetujuan). Di mode backend tombolnya belum tampil (`GOOGLE_LOGIN_READY`) sampai endpoint ini ada dan script Google Identity Services disetujui untuk dipasang.
+- **Better Auth** sudah dipasang (20.7). Endpoint ini nanti cukup memakai login Google bawaan Better Auth (`socialProviders.google`) setelah Client ID dari tim ada.
+
+### 19.2 Daftar dengan email dan password 🟡 (sudah ada, perlu tambahan)
+**Update 16 Desember 2026:** sudah dibuat Naufal di `main` (`registerPublic`, commit 30a8579), beserta halaman `/daftar`. Yang ada: `{ name, email, password, schoolName?, grade?, city?, parentConsent, termsAccepted }` → `201 { token, user }`, role selalu STUDENT, `mustChangePassword: false`, persetujuan dicatat kalau keduanya `true`.
+
+**Yang masih dibutuhkan:**
+- Akun dari `/auth/signup` disimpan dengan `accountType: "PUBLIC"` (19.3) dan nilainya dikirim di respons ini serta `GET /auth/me`. Tanpa ini akun daftar mandiri dianggap akun sekolah: menu lengkap terbuka dan rapor tidak bisa diisi sendiri.
+- Kalau `parentConsent`/`termsAccepted` tidak `true`, sebaiknya ditolak `400` (bukan akun tanpa persetujuan). Frontend sudah mewajibkan keduanya.
+- Respons 409 diberi `code: "EMAIL_TAKEN"` dan pesan berbahasa Indonesia, karena pesannya ditampilkan apa adanya di form.
+- Verifikasi email tetap disarankan (lihat di bawah).
+
+Usulan awal (sebelum dibuat), untuk catatan:
+```
+POST /auth/signup   ← { "name": "…", "email": "…", "password": "…" }
+                    → 201 { "token": "…", "user": PublicUser }
+                    | 409 { "error": "User with this email already exists", "code": "EMAIL_TAKEN" }
+```
+- Endpoint terpisah dari `POST /auth/register` (yang tetap khusus admin, bagian 1.2). **Tidak menerima `role`**: field `role`, `accountType`, dan field lain di luar tiga di atas diabaikan.
+- Aturan password sama dengan Profil (min. 8 karakter, huruf dan angka).
+- Sebaiknya ada verifikasi email (link sekali pakai) sebelum akun bisa dipakai, supaya orang tidak bisa mendaftarkan email orang lain.
+
+### 19.3 Jenis akun 🔴
+- Kolom baru `User.accountType`: `"SCHOOL"` (dibuat admin/sekolah) atau `"PUBLIC"` (daftar sendiri). Dikirim di `GET /auth/me` dan di respons login.
+- Frontend memakai nilai ini untuk menampilkan menu yang sesuai. Akun publik hanya melihat Dashboard ringan, Siap SNBP, dan Profil. Saat sekolahnya sudah bekerja sama, admin cukup mengubahnya menjadi `"SCHOOL"` dan mengisi sekolah, tanpa membuat akun baru.
+- Tidak ada pembatasan endpoint tambahan untuk akun publik selama cek kepemilikan data (bagian 1.4) sudah berlaku. Kalau nanti ada fitur berbayar, pembatasannya harus di backend, bukan hanya dengan menyembunyikan menu.
+
+### 19.4 Persetujuan dan data awal akun publik 🔴
+- Akun publik tetap wajib memberi **dua persetujuan** (bagian 2.4) sebelum memakai fitur, karena penggunanya kebanyakan siswa di bawah umur. Endpoint sama: `POST /auth/consent`.
+- Akun publik tidak punya data dari sekolah, jadi saat login pertama siswa mengisi sendiri:
+  ```
+  PUT /profile   ← { "grade": 12, "schoolName": "SMA Negeri 1 Palembang", "city": "Palembang" }
+  ```
+  `PUT /profile` sudah ada, tetapi **saat ini mengabaikan `grade`, `schoolName`, dan `city` dari siswa** (data sekolah dikunci, bagian 13.2). Yang dibutuhkan: pengecualian untuk `accountType: "PUBLIC"` supaya ketiga field itu boleh diubah sendiri. `grade` (10–12) wajib untuk akun publik; `schoolName` dan `city` opsional, teks bebas, tanpa nilai bawaan palsu (bagian 2.2). Akun sekolah tetap dikunci.
+- **Frontend (Fase 11C):** langkah aktivasi "Lengkapi datamu" muncul kalau akun publik belum punya kelas (mis. daftar lewat Google), dan Profil akun publik punya tombol "Ubah kelas, sekolah, dan kota". Keduanya memanggil `profileService.savePublicProfile()` → `PUT /profile`.
+- **Sebelum dibuka ke publik:** halaman Syarat & Ketentuan dan Kebijakan Privasi harus sudah ada. Keduanya juga diisi di Google Cloud Console (layar persetujuan OAuth).
+
+### 19.5 Rapor diisi sendiri 🔴
+Rasionalisasi butuh rapor semester 1–5. Untuk akun sekolah rapor datang dari sekolah dan hanya dibaca siswa (bagian 8.2), tetapi akun publik tidak punya sumber itu.
+```
+PUT /rapor/semesters/:semester   ← { "subjects": [ { "subject": "Matematika", "score": 86 } ] }   // semester 1–5
+                                 → { "semester": 1, "source": "SISWA", "updatedAt": "…", "subjects": [ … ] }
+                                 | 403 { "code": "RAPOR_FROM_SCHOOL" }   // akun SCHOOL dengan rapor dari sekolah
+```
+- Hanya untuk `accountType: "PUBLIC"`, atau semester yang belum diisi sekolah. Nilai 0–100.
+- `source: "SISWA"` dikirim di `GET /rapor` (lihat usulan bentuk di 8.2), supaya halaman bisa menandai "Diisi sendiri" dan rasionalisasi tetap jujur sebagai estimasi.
+- Isi semester **diganti seluruhnya** setiap kali disimpan; `subjects: []` menghapus nilai semester itu. Nama mapel teks bebas (unik per semester), nilai 0–100 boleh desimal.
+- **Frontend (Fase 11E):** `raporService.saveRaporSemester()` dan form di kartu A Siap SNBP (`components/snbp/RaporEditor.tsx`). Form hanya tampil untuk `accountType: "PUBLIC"`, jadi di mode backend baru aktif setelah 19.3 ada. Tiruan di mode dummy: `mockSaveRaporSemester` (`frontend/src/mocks/analisisMock.ts`).
+
+### 19.6 Rasionalisasi SNBP dengan data Dwi 🟡
+- Menurut Naufal, rumus rasionalisasi berbasis data Dwi sudah selesai. Per 16 Desember 2026, `GET /ptn/rationalization` di `origin/main` masih memakai rumus lama (`rata-rata × 0,85 + 2,5 per prestasi`, `BACKEND_MAP.md` poin 13), jadi versi barunya kemungkinan masih di branch lain.
+- **Dibutuhkan dari Naufal:** nama branch atau PR-nya, contoh respons, dan daftar data yang dipakai (mis. daya tampung, peminat, keketatan per prodi, tahun datanya).
+- Frontend butuh bentuk respons seperti bagian 12.2 (dua pilihan prodi, kategori tanpa persentase, faktor naik/turun). Kalau bentuknya berbeda, frontend menyesuaikan di `frontend/src/services/snbpService.ts`, dan bagian 12.2 diperbarui.
+- Isian SNBP perlu disimpan di server (`GET/PUT /snbp/draft`, bagian 12.1), karena akun publik bisa membuka dari beberapa perangkat.
+
+### 19.7 Konfigurasi deploy 🔴
+- **CORS backend** menerima `https://siap-snbp.orbidu.com` selain domain utama.
+- **Google Cloud Console:** satu OAuth Client ID (tipe Web), dengan Authorized JavaScript origins: domain utama, `https://siap-snbp.orbidu.com`, dan `http://localhost:5173` untuk pengembangan. Client ID dipakai frontend (`VITE_GOOGLE_CLIENT_ID`) dan backend (`audience` di 19.1).
+- **DNS dan hosting:** subdomain `siap-snbp` diarahkan ke hasil build frontend yang sama. Siapa yang mengatur domain belum diputuskan.
+
+## 20. Peluncuran publik `orbidu.com` (Fase 12)
+
+**Keputusan Maulana (17 Desember 2026):**
+- Semua fitur gratis ada di `orbidu.com`, tanpa subdomain.
+- Berita terbuka untuk semua.
+- Eksplor Jurusan, Eksplor Kampus, Rasionalisasi SNBP, Latihan Soal, dan Akunku wajib login.
+- Akun daftar sendiri tetap `accountType: "PUBLIC"` (19.3).
+
+Alasan dan detail ada di `docs/RENCANA_PELUNCURAN_PUBLIK.md`.
+
+### 20.1 Impor data kampus dari tim 🔴
+- Sumber: spreadsheet "Data Univ Orbidu" dari tim (tautan ada pada Maulana). Daya tampung PTN dari `snpmb.id/snbp/daya-tampung-snbp`.
+- Isi data:
+  - 146 PTN (76 akademik, 44 vokasi, 26 PTKIN) dengan 5.158 prodi.
+  - PTS beserta prodinya.
+  - Sekolah kedinasan.
+  - Kampus luar negeri (Asia beserta prodi, dan lainnya).
+- Data hasil script acak (`prisma/scrape_all_146_ptn.ts`, `scrape_and_seed_ptn.ts`, `snpmb_full_scraper.ts`) **dihapus dari database**. Daya tampung dan passing grade di sana dibuat dengan `Math.random`, dan semua akreditasi diisi "Unggul".
+- Rapikan saat impor: spasi di ujung teks, baris baru di nama kampus, dan salah ketik nama prodi. Akreditasi disimpan apa adanya sesuai sumber ("Unggul", "Baik Sekali", "A", "B", "Terakreditasi").
+- Perubahan tabel `University` dan `Major` yang dibutuhkan (detail di `RENCANA_PELUNCURAN_PUBLIK.md` 6.4):
+  - Kolom baru: `province`, `form` (Universitas/Institut/Politeknik), `website`, `agency` (kedinasan), `worldRank`, `country` (luar negeri).
+  - Di `Major`: `level` (S1/D3/D4), `portfolio`, `snbpYear`, `careerProspect`.
+  - `type` memakai nilai baku: `PTN_AKADEMIK`, `PTN_VOKASI`, `PTKIN`, `PTS`, `KEDINASAN`, `LUAR_NEGERI`.
+  - `category` (Saintek/Soshum) dan `accreditation` di `Major` dibuat opsional, karena datanya tidak ada.
+- Prediksi nilai per prodi (spreadsheet "Prediksi Nilai SNBP") **belum diimpor**. Asal datanya masih dibahas bersama rumus rasionalisasi (19.6).
+
+### 20.2 Daftar kampus 🟡
+```
+GET /ptn/universities?q=&type=&province=&page=1&limit=24
+→ {
+    "items": [ { "id": "U1", "name": "Universitas Syiah Kuala", "type": "PTN_AKADEMIK",
+                 "form": "Universitas", "province": "Aceh", "country": null,
+                 "accreditation": "Unggul", "worldRank": null, "majorCount": 80 } ],
+    "total": 146, "page": 1, "limit": 24
+  }
+```
+- Endpoint sudah ada, tetapi belum punya pencarian, filter, dan halaman (pagination), dan isinya data acak.
+- `q` mencari di nama kampus (tidak peka huruf besar/kecil). `province` dipakai untuk kampus dalam negeri, `country` untuk luar negeri.
+- Field yang datanya tidak ada dikirim `null`, bukan teks pengganti.
+
+### 20.3 Detail kampus 🔴
+```
+GET /ptn/universities/:id
+→ {
+    "id": "U1", "name": "…", "type": "PTN_AKADEMIK", "form": "Universitas",
+    "province": "Aceh", "country": null, "accreditation": "Unggul", "website": "https://pmb.usk.ac.id/",
+    "agency": null, "worldRank": null,
+    "majors": [ { "id": "U1001", "name": "Pendidikan Dokter Hewan", "level": "S1",
+                  "capacitySnbp": 72, "snbpYear": 2026, "portfolio": false, "careerProspect": null } ]
+  }
+| 404 { "error": "Kampus tidak ditemukan", "code": "UNIVERSITY_NOT_FOUND" }
+```
+
+### 20.3a Daya tampung per prodi dan ringkasan 🔴
+Dipakai Eksplor Jurusan ("Cari lewat program studi", halaman `/jurusan/prodi/:kunci`, dan daftar kampus di detail jurusan). Sementara dihitung di browser dari JSON `frontend/src/data/kampus/` oleh `services/kampusService.ts`.
+```
+GET /ptn/stats
+→ { "universities": 146, "majors": 5147, "capacitySnbp": 189109, "snbpYear": 2026 }
+
+GET /ptn/major-groups?q=&level=S1&page=1&limit=24
+→ { "items": [ { "key": "informatika-s1", "name": "Informatika", "level": "S1",
+                 "universityCount": 26, "capacitySnbp": 1127 } ],
+    "total": 1127, "page": 1, "limit": 24 }
+
+GET /ptn/major-groups/:key?province=
+→ { "key": "informatika-s1", "name": "Informatika", "level": "S1",
+    "items": [ { "majorId": "U1001", "majorName": "Informatika", "capacitySnbp": 105, "portfolio": false,
+                 "university": { "id": "U5", "name": "UPN \"Veteran\" Jawa Timur", "type": "PTN_AKADEMIK", "province": "Jawa Timur" } } ] }
+| 404 { "error": "Prodi tidak ditemukan", "code": "MAJOR_GROUP_NOT_FOUND" }
+```
+- **Kelompok prodi** = nama prodi tanpa keterangan kampus/lokasi (isi kurung, awalan dan akhiran "PSDKU", "Kampus …", "Kab. …", "Kota …") ditambah jenjang. `key` adalah slug-nya, mis. `informatika-s1`. Aturan lengkapnya di `namaDasar()` pada `kampusService.ts`; backend sebaiknya menyimpan nama dasar ini sebagai kolom supaya hasilnya sama.
+- `items` diurutkan dari daya tampung terbesar. Satu kampus bisa muncul lebih dari sekali kalau membuka prodi yang sama di beberapa lokasi.
+- Hubungan jurusan katalog → nama prodi kampus (mis. "Informatika" mencakup "Teknik Informatika" dan "Ilmu Komputer") sementara ada di `frontend/src/data/kampus/jurusanProdi.ts`. Kalau katalog jurusan pindah ke backend, daftar ini ikut pindah.
+
+### 20.3b Profil prodi, logo kampus, foto jurusan 🔴
+Sementara: profil prodi diambil dari katalog jurusan atau gambaran umum per rumpun (`frontend/src/data/prodiProfil.ts`), logo dan foto disimpan sebagai aset frontend.
+```
+GET /ptn/major-groups/:key/profile
+→ { "key": "agribisnis-s1", "cluster": "Pertanian", "about": "…", "topics": ["…"],
+    "careers": ["…"], "supportingSubjects": ["…"], "suitableFor": ["…"],
+    "photo": { "url": "…", "credit": "Nama pembuat, CC BY-SA 4.0", "source": "https://commons.wikimedia.org/…" } }
+```
+- Respons kampus (20.2, 20.3) perlu field `logoUrl` (boleh null) dan, untuk kampus selain PTN, `country`, `worldRank`, `agency` (instansi pembina kedinasan).
+- Foto berlisensi CC wajib menampilkan nama pembuat dan lisensinya, jadi `credit` dan `source` ikut dikirim.
+
+### 20.4 Riwayat latihan 🔴
+```
+GET /practice/history?category=snbt&page=1
+→ { "items": [ { "id": "…", "category": "snbt", "subtest": "Penalaran Umum",
+                 "correct": 7, "total": 10, "finishedAt": "…" } ],
+    "summary": [ { "subtest": "Penalaran Umum", "accuracy": 0.7, "sessions": 3 } ] }
+```
+- Hanya riwayat milik pengguna yang login. Hasil dari `POST /ptn/practice/submit` disimpan supaya bisa dibaca di sini (lihat juga 12.4).
+
+### 20.5 Berita (tahap berikutnya) 🔴
+```
+GET /news?page=1           → { "items": [ { "slug": "…", "title": "…", "summary": "…", "coverUrl": "…",
+                                            "publishedAt": "…", "updatedAt": "…" } ], "total": 12 }
+GET /news/:slug            → { "slug": "…", "title": "…", "body": "…(markdown)…", "sourceName": "SNPMB",
+                               "sourceUrl": "https://snpmb.id/…", "publishedAt": "…", "updatedAt": "…" }
+```
+- Terbuka tanpa login. Penulisan artikel oleh admin (endpoint tulis dan halaman admin) menyusul.
+- Sampai endpoint ini ada, artikel disimpan di `frontend/src/content/berita/`.
+
+### 20.6 Keamanan sebelum diumumkan 🔴
+- `POST /ptn/practice/generate-ai` wajib login dengan peran `ADMIN`. Sekarang terbuka tanpa login, sehingga siapa pun bisa menghabiskan kuota Gemini (lanjutan 1.6).
+- `/bk/*` wajib peran `BK_TEACHER`. Sekarang hanya mengecek login, jadi siswa pun bisa mengubah status booking.
+- Rate limit di `POST /auth/signup` dan `POST /auth/login` (lanjutan 19.1–19.2).
+
+### 20.7 Better Auth 🟢 (sudah dipasang, Des 2026)
+Login tidak lagi memakai JWT. Rincian di `docs/RENCANA_BETTER_AUTH.md`. **Naufal perlu meninjau sebelum digabung ke `main`.**
+- **Sesi = cookie httpOnly** `orbidu.session_token` (SameSite=Lax, 7 hari, diperpanjang sekali sehari). Tidak ada `token` di respons login/daftar; frontend mengirim `credentials: "include"` dan tidak lagi memakai header `Authorization`.
+- **Endpoint frontend tetap** `/api/v1/auth/login|signup|me|first-password|consent|password`, ditambah `POST /api/v1/auth/logout` (hapus sesi di server). Handler bawaan Better Auth `/api/auth/*` **belum** dipasang (baru perlu untuk Google/lupa password).
+- **Database** (`prisma db push`, tidak menghapus data): tabel `Session`, `Account`, `Verification`; `User.emailVerified` baru; `User.passwordHash` jadi opsional (kolom lama).
+- **Password tetap bcrypt.** Saat login, hash di `User.passwordHash` dipindah ke `Account` ("credential") lalu dikosongkan. Jadi seed, import Excel, dan akun buatan admin yang masih menulis `passwordHash` tetap jalan tanpa diubah. Akun demo tetap bisa masuk dengan password yang sama.
+- **Ganti password** (pertama atau biasa): sesi di perangkat lain dicabut, sesi yang sedang dipakai tetap.
+- **Batas percobaan** per IP: login 20/15 menit, daftar 10/jam (memori server; `trust proxy` = 1).
+- **Env baru:** `BETTER_AUTH_SECRET` (wajib, ≥32 karakter, server menolak jalan tanpanya), `BETTER_AUTH_URL`, `CORS_ORIGINS` (alamat frontend yang boleh mengirim cookie). `JWT_SECRET` dan `jsonwebtoken` dihapus.
+- **Syarat deploy:** frontend dan backend satu situs (mis. orbidu.com, atau Vercel/Docker yang sudah menyajikan keduanya). Frontend di domain lain (mis. Cloudflare Pages + Render) **tidak bisa** memakai cookie ini tanpa pengaturan tambahan.
+- **Dev:** `VITE_API_BASE_URL=/api/v1` dan Vite meneruskan `/api` ke `VITE_DEV_API_PROXY` (bawaan `http://localhost:5000`).
+- Backend tetap CommonJS (`tsconfig` `module: node20`); Node 20.19+ bisa memuat Better Auth (ESM). Konversi ke ESM di rencana awal tidak diperlukan.
+- **Sudah diuji** (database lokal sementara): 4 akun seed masuk dengan password lama, cookie httpOnly, token JWT lama ditolak, salah password 401, keluar mencabut sesi, ganti password mencabut sesi lain, akun buatan admin wajib ganti password, daftar baru, `role` dari body diabaikan, batas percobaan 429, server menolak jalan tanpa secret, build `dist` jalan dengan `node`, alur di browser lewat proxy Vite.
+
+### 20.8 Konfigurasi deploy 🔴
+Menggantikan 19.7:
+- Tidak ada subdomain. CORS cukup domain utama dan `http://localhost:5173` untuk pengembangan.
+- Kalau login Google dipasang: Authorized JavaScript origins dan redirect URI di Google Cloud Console memakai `https://orbidu.com`.
+
+---
+
+## 21. Scan foto rapor (Siap SNBP, isian rapor mandiri) 🔴
+
+Siswa memfoto halaman nilai rapor satu semester, lalu nilai **pengetahuan** tiap mapel dibaca otomatis dan diisikan ke tabel isian rapor. Hasilnya **hanya usulan**: tidak disimpan sampai siswa mengecek dan menekan "Simpan semester" (memakai `PUT /rapor/semesters/:semester`, bagian 19.5). Frontend sudah siap (`RaporScanPanel`, `raporService.scanRaporPhoto`); mode dummy memakai simulasi `src/mocks/raporScanMock.ts`.
+
+**Endpoint baru:** `POST /rapor/scan` 🔒 (siswa)
+
+Request (foto sudah diperkecil frontend ke sisi terpanjang 1600 px, JPEG, biasanya < 600 KB):
+```json
+{ "semester": 3, "imageBase64": "<JPEG base64 tanpa awalan data:>", "mimeType": "image/jpeg" }
+```
+
+Response 200:
+```json
+{
+  "subjects": [
+    { "subject": "Matematika", "score": 87, "yakin": true },
+    { "subject": "Bahasa Inggris", "score": 86, "yakin": false }
+  ],
+  "catatan": "Foto agak miring, 1 angka kurang jelas."
+}
+```
+
+Aturan yang dibutuhkan:
+- Ambil kolom **nilai pengetahuan** (atau "nilai akhir" untuk rapor Kurikulum Merdeka yang hanya punya satu kolom). Kolom keterampilan **diabaikan**.
+- Nama mapel dirapikan ke nama baku di `frontend/src/data/mapel.ts` kalau cocok (mis. "PAI dan Budi Pekerti" → "Pendidikan Agama dan Budi Pekerti", "PJOK"), selain itu biarkan apa adanya.
+- `score` angka 0–100. `yakin: false` kalau angka kurang terbaca; jangan menebak tanpa menandai.
+- **Tidak menyimpan apa pun ke database** dan tidak menyimpan fotonya (data pribadi siswa: nama, NISN). Foto cukup diproses lalu dibuang.
+- Kalau gambar bukan rapor atau tidak ada nilai terbaca: 200 dengan `subjects: []`, atau 422 dengan `{ "message": "..." }` berbahasa Indonesia.
+- Batasi ukuran body (mis. 5 MB) dan kuota per siswa per hari, karena setiap panggilan memakai kuota Gemini.
+- Saran implementasi: backend meneruskan ke ai-engine (Gemini Vision) dengan prompt yang meminta keluaran JSON sesuai bentuk di atas.
+
+**Jangan pakai `POST /rapor/upload-pdf` yang sekarang:** isinya palsu dan **menimpa nilai asli** dengan 5 nilai karangan (BACKEND_MAP bagian 6 nomor 9). Sebaiknya dihapus atau diganti endpoint ini.
+
+**Menyalakan di frontend mode backend:** setelah endpoint siap, isi `VITE_RAPOR_SCAN=true` di `.env`. Selama belum, panel scan tidak tampil di mode backend.
+
+---
+
+## 22. Soal latihan dari server (sudah dibuat) 🟢
+
+Dikerjakan langsung di `backend-api/` (branch `frontend-siswa`) atas permintaan Maulana. **Naufal perlu meninjau sebelum digabung ke `main`.** Tidak ada perubahan tabel database.
+
+**Masalah sebelumnya:** latihan memakai bank contoh di frontend (5 soal per subtes, selalu sama); `GET /ptn/practice/questions` selalu mengambil soal terlama; `POST /ptn/practice/generate-ai` bisa dipanggil siapa saja (menghabiskan kuota Gemini) dan mengirim kunci jawaban; submit menghitung jawaban `null` sebagai pilihan A.
+
+**Endpoint baru / diubah** (`ptnRoutes.ts`, `ptnController.ts`, `services/practiceDrawService.ts`, `services/aiQuestionService.ts`):
+
+| Method | URL | Login | Isi |
+|---|---|---|---|
+| POST | `/ptn/practice/start` | 🔒 | Body `{ category: "snbt"\|"tka"\|"skd", subtest, count? (maks. 20) }`. Balikan `{ category, subtest, questions: [{ id, subtest, topic?, question, options }], fresh, generated, repeated }`. Tanpa kunci. |
+| POST | `/ptn/practice/check` | 🔒 | Body `{ questionId, choice }`. Balikan `{ questionId, choice, correct, answerIndex, explanation }` untuk soal itu saja. 400 kalau pilihan di luar rentang. |
+| POST | `/ptn/practice/submit` | 🔒 | Dipakai juga untuk latihan dengan `type: "LATIHAN_SNBT" \| "LATIHAN_TKA" \| "LATIHAN_SKD"`. Jawaban `null` = tidak dijawab (tidak lagi terbaca 0). |
+| POST | `/ptn/practice/generate-ai` | 🔒 ADMIN | Khusus admin. |
+| GET | `/ptn/practice/questions` | 🔒 | Sekarang diacak. |
+
+**Aturan `start`:**
+1. Nama subtes dicocokkan tanpa huruf besar dan kata "dalam" (frontend "Literasi dalam Bahasa Indonesia" = arsip "Literasi Bahasa Indonesia"; "PPKn" = "PPKN"; SKD memakai kode TWK/TIU/TKP).
+2. Soal diacak dan diutamakan yang **belum pernah dijawab** siswa itu (dibaca dari `TryoutSession` bertipe `LATIHAN_*`; soal yang dilewati boleh muncul lagi).
+3. Kalau stok habis: soal baru dibuat Gemini, divalidasi, disimpan ke bank (`source` "ORBIDU AI (...)"), lalu dipakai. Kuota `AI_DAILY_LIMIT` soal per hari untuk seluruh aplikasi (bawaan 100). Model bisa diganti lewat `GEMINI_MODEL` (bawaan `gemini-2.0-flash`).
+4. Kalau masih kurang, soal lama diulang supaya sesi tetap terisi.
+5. **Soal rusak disaring:** pilihan kosong/ganda, kurang dari 3 pilihan, atau bergantung pada gambar/tabel yang tidak ikut terbawa dari PDF. Dari arsip 1.051 soal, ±223 tersaring (sisa ±828; TKA Matematika tinggal 31 dari 70, Matematika Tingkat Lanjut 16 dari 36).
+
+**Perlu tindak lanjut tim data:**
+- Perbaiki atau buang soal arsip yang rusak (pilihan kosong, gambar hilang) di `prisma/data/master_questions.json`.
+- 20 soal SNBT pembahasannya hanya "Jawaban yang tepat untuk nomor X adalah opsi Y".
+- Hak pakai arsip (sumber "UTBK Asli BPPP Kemdikbud 2024", "Alternatifa Project", "CAT SKD Kedinasan BKN") dicek sebelum rilis.
+- SKD TKP di arsip memakai satu jawaban benar, bukan poin 1–5 per pilihan.
+
+**Frontend:** `soalService.ts` (sumber soal server) dan `data/practiceServer.ts` (sesi menyimpan soal dari server; kunci baru masuk setelah dicek). Aktif dengan `VITE_LATIHAN_SERVER=true` di mode backend. Tryout tetap memakai paket lokal sampai paket resmi dari tim ada.
+
+**Sudah diuji** dengan database PostgreSQL lokal sementara (seed + 1.051 soal): tanpa login 401, `generate-ai` oleh siswa 403, soal acak tanpa kunci, check/submit benar, soal yang dijawab tidak diulang sampai stok habis, 600 soal acak dari subtes rawan tanpa soal rusak, dan alur latihan di browser (mulai, cek, selesai, hasil, latihan lagi). **Belum diuji:** pembuatan soal oleh Gemini (tidak ada kunci API di lingkungan lokal).

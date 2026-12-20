@@ -15,7 +15,10 @@ import PerformanceCard from "@/components/dashboard/PerformanceCard";
 import CompassCard from "@/components/dashboard/CompassCard";
 import TimelineCard from "@/components/dashboard/TimelineCard";
 import ExploreCard from "@/components/dashboard/ExploreCard";
+import PublicDashboard from "@/components/dashboard/PublicDashboard";
+import { isPublicAccount } from "@/lib/account";
 import { usePageTitle } from "@/lib/usePageTitle";
+import DoodleLatar from "@/components/landing/DoodleLatar";
 import { PAGE_TITLES } from "@/content/common";
 
 /**
@@ -36,7 +39,8 @@ export default function DashboardPage() {
   const planLocked = isLocked("actionPlan");
   const performaLocked = isLocked("performa");
   const compassLocked = isLocked("compass");
-  const canLoad = isStudent && ready && status !== null;
+  // Akun publik Siap SNBP memakai Dashboard ringan, jadi data dashboard lengkap tidak dimuat.
+  const canLoad = isStudent && ready && status !== null && !isPublicAccount(user);
 
   // `status` ikut jadi deps supaya data dimuat ulang saat status diganti di Mode Demo.
   // Sumber sama dengan halaman Action Plan.
@@ -47,11 +51,15 @@ export default function DashboardPage() {
   const compass = useAsync(() => getCompassHighlights(3), [status, user?.id], canLoad && !compassLocked);
   const timeline = useAsync(() => getSelectionTimeline(now), []);
 
+  if (user && isPublicAccount(user)) return <PublicDashboard user={user} />;
   if (!user || (isStudent && !ready)) return <PageLoader />;
   const display = toDisplayUser(user);
 
   return (
     <div className="flex-1 overflow-y-auto bg-surface-soft">
+      {/* Pembungkus setinggi isi supaya latar doodle ikut sepanjang halaman yang digulir. */}
+      <div className="relative isolate min-h-full">
+      <DoodleLatar ubin={6} />
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-10 lg:pb-12 lg:pt-8">
         <DashboardHero
           now={now}
@@ -76,6 +84,7 @@ export default function DashboardPage() {
         {!status && <TimelineCard state={timeline} />}
 
         <ExploreCard />
+      </div>
       </div>
     </div>
   );
