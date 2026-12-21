@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
+import path from 'path';
+import { pathToFileURL } from 'url';
 import bcrypt from 'bcryptjs';
-import { betterAuth } from 'better-auth';
-import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { prisma } from './prisma';
 
 /**
@@ -16,6 +16,8 @@ import { prisma } from './prisma';
  * - Login Google aktif kalau GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET diisi (docs/LANGKAH_AKUN_SISWA.md
  *   Tahap 2). Akun Google tidak disambungkan otomatis ke akun email yang belum diverifikasi
  *   (bawaan Better Auth), supaya orang lain tidak bisa mendaftar duluan memakai email kita.
+ * - better-auth dimuat secara dinamis lewat native ESM import() agar kompatibel dengan runtime
+ *   CommonJS/bytecode di Vercel serverless tanpa error ERR_REQUIRE_ESM.
  */
 
 const secret = process.env.BETTER_AUTH_SECRET;
@@ -40,61 +42,102 @@ export const GOOGLE_LOGIN_ENABLED = Boolean(googleClientId && googleClientSecret
 /** Alamat handler Better Auth yang dibuka ke luar: hanya untuk login Google. */
 export const GOOGLE_LOGIN_PATHS = ['/api/auth/sign-in/social', '/api/auth/callback/google', '/api/auth/error'];
 
-const baseURL = process.env.BETTER_AUTH_URL || `http://localhost:${process.env.PORT || 5000}`;
+type BetterAuthModule = typeof import('better-auth');
+type PrismaAdapterModule = typeof import('better-auth/adapters/prisma');
+type BetterAuthNodeModule = typeof import('better-auth/node');
 
-export const auth = betterAuth({
-  secret,
-  baseURL,
-  // Login Google gagal sebelum tahu tujuan kembali (mis. tautan kedaluwarsa): kembali ke halaman Masuk,
-  // bukan halaman error bawaan Better Auth. Frontend membaca ?google=gagal&error=...
-  onAPIError: { errorURL: `${baseURL}/masuk?google=gagal` },
-  basePath: '/api/auth',
-  trustedOrigins: allowedOrigins,
-  database: prismaAdapter(prisma, { provider: 'postgresql' }),
-  user: {
-    // Kolom User yang sudah ada: avatarUrl dipakai sebagai "image" Better Auth.
-    fields: { image: 'avatarUrl' },
-    additionalFields: {
-      role: { type: 'string', input: false, defaultValue: 'STUDENT' },
-    },
-  },
-  emailAndPassword: {
-    enabled: true,
-    minPasswordLength: PASSWORD_MIN,
-    password: {
-      hash: (password) => bcrypt.hash(password, 10),
-      verify: ({ hash, password }) => bcrypt.compare(password, hash),
-    },
-  },
-  socialProviders: GOOGLE_LOGIN_ENABLED
-    ? { google: { clientId: googleClientId!, clientSecret: googleClientSecret!, prompt: 'select_account' } }
-    : {},
-  databaseHooks: {
+// Native dynamic import via Function agar compiler CJS/Vercel tidak mengubah import() menjadi require().
+const importEsm = new Function('specifier', 'return import(specifier)') as <T>(specifier: string) => Promise<T>;
+
+function createAuthContextPaths() {
+  return [__dirname, path.resolve(__dirname, '../..'), process.cwd(), path.join(process.cwd(), 'backend-api')];
+}
+
+async function createAuthContext() {
+  // require.resolve dengan string literal langsung agar @vercel/nft ikut membundel better-auth dan dependensi ESM-nya.
+  const searchPaths = createAuthContextPaths();
+  const authPath = require.resolve('better-auth', { paths: searchPaths });
+  const adapterPath = require.resolve('better-auth/adapters/prisma', { paths: searchPaths });
+  const nodePath = require.resolve('better-auth/node', { paths: searchPaths });
+
+  const [{ betterAuth }, { prismaAdapter }, { fromNodeHeaders, toNodeHandler }] = await Promise.all([
+    importEsm<BetterAuthModule>(pathToFileURL(authPath).href),
+    importEsm<PrismaAdapterModule>(pathToFileURL(adapterPath).href),
+    importEsm<BetterAuthNodeModule>(pathToFileURL(nodePath).href),
+  ]);
+
+  const baseURL = process.env.BETTER_AUTH_URL || `http://localhost:${process.env.PORT || 5000}`;
+
+  const auth = betterAuth({
+    secret,
+    baseURL,
+    // Login Google gagal sebelum tahu tujuan kembali (mis. tautan kedaluwarsa): kembali ke halaman Masuk,
+    // bukan halaman error bawaan Better Auth. Frontend membaca ?google=gagal&error=...
+    onAPIError: { errorURL: `${baseURL}/masuk?google=gagal` },
+    basePath: '/api/auth',
+    trustedOrigins: allowedOrigins,
+    database: prismaAdapter(prisma, { provider: 'postgresql' }),
     user: {
-      create: {
-        // Setiap akun siswa butuh StudentProfile (akun Google dibuat Better Auth, bukan lewat /auth/signup).
-        after: async (user) => {
-          await prisma.studentProfile.upsert({
-            where: { userId: user.id },
-            create: { userId: user.id },
-            update: {},
-          });
+      // Kolom User yang sudah ada: avatarUrl dipakai sebagai "image" Better Auth.
+      fields: { image: 'avatarUrl' },
+      additionalFields: {
+        role: { type: 'string', input: false, defaultValue: 'STUDENT' },
+      },
+    },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: PASSWORD_MIN,
+      password: {
+        hash: (password) => bcrypt.hash(password, 10),
+        verify: ({ hash, password }) => bcrypt.compare(password, hash),
+      },
+    },
+    socialProviders: GOOGLE_LOGIN_ENABLED
+      ? { google: { clientId: googleClientId!, clientSecret: googleClientSecret!, prompt: 'select_account' as const } }
+      : {},
+    databaseHooks: {
+      user: {
+        create: {
+          // Setiap akun siswa butuh StudentProfile (akun Google dibuat Better Auth, bukan lewat /auth/signup).
+          after: async (user) => {
+            await prisma.studentProfile.upsert({
+              where: { userId: user.id },
+              create: { userId: user.id },
+              update: {},
+            });
+          },
         },
       },
     },
-  },
-  session: {
-    expiresIn: 60 * 60 * 24 * 7, // 7 hari, sama dengan token lama
-    updateAge: 60 * 60 * 24, // diperpanjang sekali sehari selama masih dipakai
-  },
-  rateLimit: { enabled: true },
-  advanced: {
-    cookiePrefix: 'orbidu',
-    // UUID dibuat di server (kolom id tabel Better Auth tidak punya nilai bawaan di database).
-    database: { generateId: () => randomUUID() },
-  },
-  telemetry: { enabled: false },
-});
+    session: {
+      expiresIn: 60 * 60 * 24 * 7, // 7 hari, sama dengan token lama
+      updateAge: 60 * 60 * 24, // diperpanjang sekali sehari selama masih dipakai
+    },
+    rateLimit: { enabled: true },
+    advanced: {
+      cookiePrefix: 'orbidu',
+      // UUID dibuat di server (kolom id tabel Better Auth tidak punya nilai bawaan di database).
+      database: { generateId: () => randomUUID() },
+    },
+    telemetry: { enabled: false },
+  });
+
+  // Handler Node untuk alamat login Google (server.ts).
+  return { auth, fromNodeHeaders, handler: toNodeHandler(auth) };
+}
+
+let authContextPromise: ReturnType<typeof createAuthContext> | undefined;
+
+/** Mengambil instance Better Auth + helper header Node (di-cache per proses/cold start). */
+export function getAuth() {
+  if (!authContextPromise) {
+    authContextPromise = createAuthContext().catch((err) => {
+      authContextPromise = undefined;
+      throw err;
+    });
+  }
+  return authContextPromise;
+}
 
 /**
  * Akun yang password-nya masih di kolom lama User.passwordHash (seed, import Excel, akun buatan

@@ -11,8 +11,7 @@ import bkRoutes from './routes/bkRoutes';
 import actionPlanRoutes from './routes/actionPlanRoutes';
 import feedbackRoutes from './routes/feedbackRoutes';
 import adminRoutes from './routes/adminRoutes';
-import { toNodeHandler } from 'better-auth/node';
-import { allowedOrigins, auth, GOOGLE_LOGIN_PATHS } from './config/auth';
+import { allowedOrigins, getAuth, GOOGLE_LOGIN_PATHS } from './config/auth';
 
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swaggerConfig';
@@ -26,8 +25,14 @@ app.set('trust proxy', 1);
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 // Login Google lewat handler Better Auth. Harus sebelum express.json (Better Auth membaca body sendiri).
 // Hanya alamat Google yang dibuka; daftar/masuk email tetap lewat /api/v1/auth (validasi dan pesan sendiri).
-const betterAuthHandler = toNodeHandler(auth);
-app.all(GOOGLE_LOGIN_PATHS, (req: Request, res: Response) => betterAuthHandler(req, res));
+app.all(GOOGLE_LOGIN_PATHS, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { handler } = await getAuth();
+    await handler(req, res);
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.use(express.json({ limit: '10mb' }));
 

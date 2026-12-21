@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { fromNodeHeaders } from 'better-auth/node';
-import { auth } from '../config/auth';
+import { getAuth } from '../config/auth';
 
 export interface AuthRequest<P = any, ResBody = any, ReqBody = any, ReqQuery = any> extends Request<P, ResBody, ReqBody, ReqQuery> {
   user?: {
@@ -25,6 +24,7 @@ export function forwardCookies(from: Headers | null | undefined, res: Response) 
  */
 export const authenticateToken = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    const { auth, fromNodeHeaders } = await getAuth();
     const { headers, response: session } = await auth.api.getSession({
       headers: fromNodeHeaders(req.headers),
       returnHeaders: true,
