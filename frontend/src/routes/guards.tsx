@@ -35,22 +35,6 @@ export function RequireAuth() {
 }
 
 /**
- * Halaman situs publik yang wajib login (Eksplor Jurusan, dan nanti Kampus,
- * Rasionalisasi, Latihan Soal, Akunku; SPEK bagian 13). Tamu diarahkan ke
- * Daftar (kebanyakan pengunjung belum punya akun; dari sana ada tautan Masuk),
- * lalu kembali ke halaman ini. Semua peran yang sudah masuk boleh membuka.
- */
-export function RequireMember() {
-  const { status, user } = useAuth();
-  const location = useLocation();
-  if (status === "loading") return <PageLoader fullscreen label={UI.loadingApp} />;
-  const from = location.pathname + location.search;
-  if (status === "guest") return <Navigate to={ROUTES.daftar} replace state={{ from }} />;
-  if (activationStep(user)) return <Navigate to={ROUTES.aktivasi} replace state={{ from }} />;
-  return <Outlet />;
-}
-
-/**
  * Halaman Masuk. Satu-satunya tempat yang menentukan tujuan setelah berhasil
  * masuk (form tidak berpindah sendiri, supaya tidak saling balapan).
  */

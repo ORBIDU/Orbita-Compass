@@ -80,8 +80,7 @@ function SimilarCard({ jurusan }: { jurusan: JurusanSummary }) {
 
 /**
  * Kartu ajakan "Cocok nggak sih buatku?" yang isinya menyesuaikan akun. Halaman
- * ini wajib login (RequireMember), jadi selalu ada pengguna. Guru/admin tidak
- * diberi kartu ini.
+ * ini terbuka untuk tamu; tamu, guru, dan admin tidak diberi kartu ini.
  */
 function FitCta({ jurusan, fit }: { jurusan: JurusanDetail; fit: FitLabel | undefined }) {
   const { user } = useAuth();

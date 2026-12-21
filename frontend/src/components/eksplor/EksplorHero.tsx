@@ -75,11 +75,11 @@ export default function EksplorHero({ mode, stats }: EksplorHeroProps) {
   const T = EKSPLOR_HERO[mode];
   const L = JURUSAN_LIST;
 
-  // Halaman ini wajib login (RequireMember). Akun daftar mandiri belum punya Compass,
-  // jadi diajak ke Rasionalisasi SNBP. Guru/admin ke portalnya masing-masing.
+  // Akun daftar mandiri belum punya Compass, jadi diajak ke Rasionalisasi SNBP.
+  // Tamu dan siswa ke Compass (tamu masuk dulu, lalu kembali ke Compass). Guru/admin ke portalnya.
   const ajakan = isPublicAccount(user)
     ? { text: L.snbpText, cta: L.snbpCta, to: ROUTES.persiapanSnbp }
-    : { text: L.compassText, cta: L.compassCta, to: user?.role === "STUDENT" ? ROUTES.compass : ROUTES.portal };
+    : { text: L.compassText, cta: L.compassCta, to: !user || user.role === "STUDENT" ? ROUTES.compass : ROUTES.portal };
 
   const S = EKSPLOR_HERO.stats;
   const cards = [

@@ -11,8 +11,11 @@ import { prisma } from './prisma';
  *   Sesi bisa dicabut (keluar, ganti password).
  * - Password tetap bcrypt, jadi hash lama, akun seed, import Excel, dan akun buatan admin tetap cocok.
  * - Endpoint yang dipakai frontend tetap di /api/v1/auth/* (authController.ts); di dalamnya memanggil
- *   auth.api.*. Handler bawaan Better Auth (/api/auth/*) belum dipasang. Pasang nanti saat login
- *   Google atau lupa password dibutuhkan.
+ *   auth.api.*. Dari handler bawaan Better Auth (/api/auth/*) hanya login Google yang dibuka
+ *   (server.ts, GOOGLE_LOGIN_PATHS).
+ * - Login Google aktif kalau GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET diisi (docs/LANGKAH_AKUN_SISWA.md
+ *   Tahap 2). Akun Google tidak disambungkan otomatis ke akun email yang belum diverifikasi
+ *   (bawaan Better Auth), supaya orang lain tidak bisa mendaftar duluan memakai email kita.
  * - better-auth dimuat secara dinamis lewat native ESM import() agar kompatibel dengan runtime
  *   CommonJS/bytecode di Vercel serverless tanpa error ERR_REQUIRE_ESM.
  */
@@ -32,6 +35,13 @@ export const allowedOrigins: string[] = (process.env.CORS_ORIGINS ?? '')
 
 export const PASSWORD_MIN = 8;
 
+const googleClientId = process.env.GOOGLE_CLIENT_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+export const GOOGLE_LOGIN_ENABLED = Boolean(googleClientId && googleClientSecret);
+
+/** Alamat handler Better Auth yang dibuka ke luar: hanya untuk login Google. */
+export const GOOGLE_LOGIN_PATHS = ['/api/auth/sign-in/social', '/api/auth/callback/google', '/api/auth/error'];
+
 type BetterAuthModule = typeof import('better-auth');
 type PrismaAdapterModule = typeof import('better-auth/adapters/prisma');
 type BetterAuthNodeModule = typeof import('better-auth/node');
@@ -50,15 +60,20 @@ async function createAuthContext() {
   const adapterPath = require.resolve('better-auth/adapters/prisma', { paths: searchPaths });
   const nodePath = require.resolve('better-auth/node', { paths: searchPaths });
 
-  const [{ betterAuth }, { prismaAdapter }, { fromNodeHeaders }] = await Promise.all([
+  const [{ betterAuth }, { prismaAdapter }, { fromNodeHeaders, toNodeHandler }] = await Promise.all([
     importEsm<BetterAuthModule>(pathToFileURL(authPath).href),
     importEsm<PrismaAdapterModule>(pathToFileURL(adapterPath).href),
     importEsm<BetterAuthNodeModule>(pathToFileURL(nodePath).href),
   ]);
 
+  const baseURL = process.env.BETTER_AUTH_URL || `http://localhost:${process.env.PORT || 5000}`;
+
   const auth = betterAuth({
     secret,
-    baseURL: process.env.BETTER_AUTH_URL || `http://localhost:${process.env.PORT || 5000}`,
+    baseURL,
+    // Login Google gagal sebelum tahu tujuan kembali (mis. tautan kedaluwarsa): kembali ke halaman Masuk,
+    // bukan halaman error bawaan Better Auth. Frontend membaca ?google=gagal&error=...
+    onAPIError: { errorURL: `${baseURL}/masuk?google=gagal` },
     basePath: '/api/auth',
     trustedOrigins: allowedOrigins,
     database: prismaAdapter(prisma, { provider: 'postgresql' }),
@@ -77,6 +92,23 @@ async function createAuthContext() {
         verify: ({ hash, password }) => bcrypt.compare(password, hash),
       },
     },
+    socialProviders: GOOGLE_LOGIN_ENABLED
+      ? { google: { clientId: googleClientId!, clientSecret: googleClientSecret!, prompt: 'select_account' as const } }
+      : {},
+    databaseHooks: {
+      user: {
+        create: {
+          // Setiap akun siswa butuh StudentProfile (akun Google dibuat Better Auth, bukan lewat /auth/signup).
+          after: async (user) => {
+            await prisma.studentProfile.upsert({
+              where: { userId: user.id },
+              create: { userId: user.id },
+              update: {},
+            });
+          },
+        },
+      },
+    },
     session: {
       expiresIn: 60 * 60 * 24 * 7, // 7 hari, sama dengan token lama
       updateAge: 60 * 60 * 24, // diperpanjang sekali sehari selama masih dipakai
@@ -90,7 +122,8 @@ async function createAuthContext() {
     telemetry: { enabled: false },
   });
 
-  return { auth, fromNodeHeaders };
+  // Handler Node untuk alamat login Google (server.ts).
+  return { auth, fromNodeHeaders, handler: toNodeHandler(auth) };
 }
 
 let authContextPromise: ReturnType<typeof createAuthContext> | undefined;

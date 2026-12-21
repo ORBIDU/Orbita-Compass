@@ -1,6 +1,8 @@
 import type { LoginResponse, MeResponse, MeUser } from "@/types/backend";
 import { withLocalProfil } from "./profileService";
-import { clearToken, getToken, request, SESSION_MARKER, setToken } from "./http";
+import { ROUTES } from "@/config/navigation";
+import { AUTH_HANDLER_URL } from "./config";
+import { ApiError, clearToken, getToken, request, SESSION_MARKER, setToken } from "./http";
 
 // Mode dummy: dimuat hanya di cabang USE_MOCK, jadi tidak ikut di build mode backend.
 const mock = () => import("@/mocks/authMock");
@@ -37,22 +39,63 @@ export async function signup(input: SignupInput): Promise<LoginResponse> {
 }
 
 /**
- * Tombol Google bisa dipakai? Mode dummy: selalu (disimulasikan, tanpa script
- * Google). Mode backend: belum, sampai `POST /auth/google` ada (API_CONTRACT
- * 19.1) dan script Google Identity Services disetujui untuk dipasang.
+ * Tombol Google bisa dipakai? Mode dummy: selalu (disimulasikan). Mode backend: kalau
+ * VITE_GOOGLE_LOGIN=true, yaitu setelah GOOGLE_CLIENT_ID diisi di backend (API_CONTRACT 20.7).
  */
-export const GOOGLE_LOGIN_READY = USE_MOCK;
+export const GOOGLE_LOGIN_READY = USE_MOCK || import.meta.env.VITE_GOOGLE_LOGIN === "true";
 
-/**
- * Masuk atau daftar dengan Google (API_CONTRACT 19.1): `idToken` dari Google
- * Identity Services diverifikasi server. Akun baru selalu akun publik.
- */
+/** Mode dummy: masuk sebagai akun Google contoh (API_CONTRACT 19.1). */
 export async function googleLogin(idToken: string): Promise<LoginResponse> {
-  const data = USE_MOCK
-    ? await (await mock()).mockGoogleLogin(idToken)
-    : await request<LoginResponse>("/auth/google", { method: "POST", body: { idToken } });
+  if (!USE_MOCK) throw new ApiError(400, "Login Google di mode backend memakai startGoogleRedirect().");
+  const data = await (await mock()).mockGoogleLogin(idToken);
   rememberSession(data);
   return data;
+}
+
+/**
+ * Mode backend: minta alamat halaman masuk Google ke Better Auth, lalu pindah ke sana. Setelah
+ * memilih akun, Google → backend (cookie sesi dibuat) → kembali ke /masuk?google=ok, atau
+ * /masuk?google=gagal&error=... kalau gagal. Lihat takeGoogleReturn().
+ */
+export async function startGoogleRedirect(): Promise<void> {
+  const back = `${window.location.origin}${ROUTES.masuk}`;
+  let url: string | undefined;
+  try {
+    const res = await fetch(`${AUTH_HANDLER_URL}/sign-in/social`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: "google", callbackURL: `${back}?google=ok`, errorCallbackURL: `${back}?google=gagal` }),
+    });
+    url = res.ok ? ((await res.json()) as { url?: string }).url : undefined;
+  } catch {
+    throw new ApiError(0, "Tidak bisa terhubung ke server.");
+  }
+  if (!url) throw new ApiError(500, "Login Google belum bisa dipakai.");
+  window.location.assign(url);
+}
+
+/** Hasil kembali dari Google; dibaca sekali saat aplikasi dibuka (StrictMode memanggil dua kali). */
+let googleReturn: { error: string | null } | undefined;
+
+/**
+ * Dipanggil sekali saat aplikasi dibuka. Berhasil → simpan penanda masuk supaya sesi dari cookie
+ * dicek. Gagal → kode error Better Auth (mis. "account_not_linked"). Parameter dihapus dari alamat.
+ */
+export function takeGoogleReturn(): string | null {
+  if (googleReturn) return googleReturn.error;
+  googleReturn = { error: null };
+  if (USE_MOCK) return null;
+  const params = new URLSearchParams(window.location.search);
+  const result = params.get("google");
+  if (!result) return null;
+  if (result === "ok") setToken(SESSION_MARKER);
+  else googleReturn.error = params.get("error") || "unknown";
+  params.delete("google");
+  params.delete("error");
+  const query = params.toString();
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+  return googleReturn.error;
 }
 
 /**

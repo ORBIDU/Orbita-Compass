@@ -127,11 +127,11 @@ export const registerPublic = async (req: Request, res: Response) => {
         parentConsentAt: parentConsent === true ? now : null,
         termsAcceptedAt: hasConsents ? now : null,
         termsVersion: hasConsents ? '2026-1' : null,
+        // Profil kosong sudah dibuat hook Better Auth (config/auth.ts), jadi cukup diisi.
         profile: {
-          create: {
+          update: {
             schoolName: typeof schoolName === 'string' && schoolName.trim() ? schoolName.trim() : null,
             grade: validGrade,
-            majorTrack: null,
             city: typeof city === 'string' && city.trim() ? city.trim() : null,
           }
         }

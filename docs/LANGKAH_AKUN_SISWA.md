@@ -36,17 +36,19 @@ Cara membuat `BETTER_AUTH_SECRET` (PowerShell):
 
 Hasil: tombol "Lanjut dengan Google" di halaman Masuk dan Daftar berfungsi. Email dari Google pasti asli.
 
+**Kode sudah siap** (21 Des 2026): tinggal mengisi env. Tanpa `GOOGLE_CLIENT_ID`, login Google mati dan tombolnya disembunyikan.
+
 | # | Langkah | Siapa |
 |---|---|---|
 | 1 | Buka [Google Cloud Console](https://console.cloud.google.com/), buat project (mis. "ORBIDU"). Pakai akun Google milik tim, bukan akun pribadi. | Maulana |
 | 2 | Menu **APIs & Services → OAuth consent screen**: pilih *External*, isi nama aplikasi ORBIDU, email kontak tim, logo (opsional). | Maulana |
 | 3 | Di bagian **Test users**, tambahkan email Google teman-teman yang ikut uji coba (maksimal 100). | Maulana |
 | 4 | Menu **Credentials → Create credentials → OAuth client ID**, tipe *Web application*. | Maulana |
-| 5 | Isi **Authorized JavaScript origins**: `https://orbidu.com` dan `http://localhost:5173`. | Maulana |
-| 6 | Isi **Authorized redirect URIs**: `https://orbidu.com/api/auth/callback/google` dan `http://localhost:5000/api/auth/callback/google`. | Maulana |
-| 7 | Simpan **Client ID** dan **Client Secret**. Masukkan ke `.env` backend sebagai `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`. **Jangan** kirim secret lewat chat atau taruh di repo. | Maulana |
-| 8 | Pasang login Google di backend (Better Auth) dan sambungkan tombol di frontend. Akun Google baru otomatis jadi akun siswa publik; email yang sudah terdaftar disambungkan ke akun lama. | Claude |
-| 9 | Uji di laptop, lalu isi env yang sama di server online dan deploy. | Maulana + Naufal |
+| 5 | Isi **Authorized JavaScript origins**: `https://orbidu.com` (dan `https://www.orbidu.com` kalau dipakai), plus `http://localhost:5173` untuk tes. | Maulana |
+| 6 | Isi **Authorized redirect URIs**: `https://orbidu.com/api/auth/callback/google` dan, untuk tes di laptop, `http://localhost:5173/api/auth/callback/google`. Alamatnya selalu `<BETTER_AUTH_URL>/api/auth/callback/google`. | Maulana |
+| 7 | Simpan **Client ID** dan **Client Secret**. Isi di Vercel (Environment Variables) sebagai `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, lalu tambah `VITE_GOOGLE_LOGIN=true` supaya tombolnya tampil. **Jangan** kirim secret lewat chat atau taruh di repo. | Maulana / Naufal |
+| 8 | ✅ Sudah: login Google di Better Auth dan tombol di frontend. Akun Google baru otomatis jadi akun siswa (profil dibuat). Email yang sudah terdaftar dengan password **tidak** disambungkan otomatis (diminta masuk pakai password), supaya orang lain tidak bisa mendaftar duluan memakai email kita. Ini bisa dilonggarkan setelah ada verifikasi email (Tahap 3). | Claude |
+| 9 | Redeploy di Vercel, lalu coba "Lanjut dengan Google" di orbidu.com dengan akun test user. Tes di laptop (opsional): `.env` backend `BETTER_AUTH_URL=http://localhost:5173`, `.env` frontend `VITE_GOOGLE_LOGIN=true`. | Maulana + Naufal |
 | 10 | Sebelum dibuka untuk umum (lebih dari 100 orang): ajukan **verifikasi aplikasi** ke Google. Butuh halaman Kebijakan Privasi dan Syarat & Ketentuan yang sudah final di situs. | Maulana |
 
 ---

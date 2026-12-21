@@ -2,6 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { MeUser } from "@/types/backend";
 import * as authService from "@/services/authService";
 import { ApiError, SESSION_EXPIRED_EVENT, SESSION_EXPIRED_MESSAGE } from "@/services/http";
+import { AUTH_GOOGLE } from "@/content/auth";
+
+/** Pesan untuk kode error Better Auth saat kembali dari Google. */
+function googleErrorMessage(code: string): string {
+  return code === "account_not_linked" ? AUTH_GOOGLE.notLinked : AUTH_GOOGLE.error;
+}
 
 /** loading = sedang memeriksa sesi yang tersimpan saat halaman dibuka. */
 export type AuthStatus = "loading" | "authenticated" | "guest";
@@ -23,9 +29,11 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  // Harus paling atas: kembali dari Google menyimpan penanda masuk sebelum status awal dihitung.
+  const [googleError] = useState(() => authService.takeGoogleReturn());
   const [status, setStatus] = useState<AuthStatus>(() => (authService.hasToken() ? "loading" : "guest"));
   const [user, setUser] = useState<MeUser | null>(null);
-  const [sessionError, setSessionError] = useState<string | null>(null);
+  const [sessionError, setSessionError] = useState<string | null>(() => (googleError ? googleErrorMessage(googleError) : null));
 
   const logout = useCallback(() => {
     authService.logout();

@@ -8,7 +8,7 @@ import PublicLayout from "@/layouts/PublicLayout";
 import PageLoader from "@/components/ui/PageLoader";
 // Tidak lazy: halaman error harus tetap bisa tampil walau file halaman lain gagal dimuat.
 import ErrorPage from "@/app/ErrorPage";
-import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireMember, RequireWali } from "@/routes/guards";
+import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireWali } from "@/routes/guards";
 
 const LandingPage = lazy(() => import("@/app/LandingPage"));
 const UntukSekolahPage = lazy(() => import("@/app/UntukSekolahPage"));
@@ -87,11 +87,10 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      // ── Situs publik, wajib login (SPEK bagian 13, 12B) ─────────────────────
-      // Tamu → /daftar, lalu kembali ke sini. Daftar alamatnya di MEMBER_PATHS
-      // (config/navigation.ts).
+      // ── Eksplor Jurusan & Kampus: terbuka tanpa login ──────────────────────
+      // Dulu wajib login (SPEK bagian 13); dibuka supaya bisa dicek siapa saja.
+      // Kalau tamu masuk dari sini, setelah login kembali ke halaman ini (MEMBER_PATHS).
       {
-        element: <RequireMember />,
         children: [
           {
             // Eksplor Jurusan & Kampus dalam satu halaman (?mode=kampus).

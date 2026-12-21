@@ -166,9 +166,8 @@ export const PUBLIC_PORTAL_PATHS: string[] = [
 export const PUBLIC_PORTAL_PREFIXES: string[] = ["/portal/latihan/", "/portal/tryout/"];
 
 /**
- * Halaman situs publik yang wajib login (SPEK bagian 13, tahap 12B). Tamu
- * diarahkan ke Daftar, lalu kembali ke sini setelah daftar atau masuk.
- * Kampus, Rasionalisasi, Latihan Soal, dan Akunku ditambahkan di sini
- * bersama halamannya (12D–12F). Nama fiturnya ada di content/auth.ts (AUTH_GATE).
+ * Halaman situs publik di luar portal (Eksplor Jurusan & Kampus). Sekarang terbuka
+ * tanpa login; daftar ini dipakai supaya setelah masuk pengguna boleh kembali ke
+ * halaman ini (bukan dipaksa ke portal). Nama fiturnya ada di content/auth.ts (AUTH_GATE).
  */
 export const MEMBER_PATHS: string[] = [ROUTES.eksplor, "/jurusan", "/kampus"];
