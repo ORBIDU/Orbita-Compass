@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { scrapeAndSeedAll146Ptns } from './scrape_all_146_ptn';
+import { upsertDemoSiswa } from './demoSiswa';
 
 const prisma = new PrismaClient();
 
@@ -10,67 +11,14 @@ async function main() {
   // 1. Execute Full Ingestion of ALL 146 Official PTNs (76 Akademik, 44 Vokasi, 26 PTKIN)
   await scrapeAndSeedAll146Ptns();
 
-  // Fetch UI & UGM for demo profiles
-  const ui = await prisma.university.findFirst({ where: { code: '311' } });
+  // Fetch UGM for demo profiles (UI untuk siswa@orbidu.id ada di demoSiswa.ts)
   const ugm = await prisma.university.findFirst({ where: { code: '361' } });
-  const csUI = await prisma.major.findFirst({ where: { name: { contains: 'Komputer' } } });
   const manUGM = await prisma.major.findFirst({ where: { name: { contains: 'Manajemen' } } });
 
   const passwordHash = await bcrypt.hash('password123', 10);
 
   // 2. Seed Demo Accounts
-  const student = await prisma.user.upsert({
-    where: { email: 'siswa@orbidu.id' },
-    update: {},
-    create: {
-      email: 'siswa@orbidu.id',
-      passwordHash,
-      name: 'Ahmad Rizki',
-      role: 'STUDENT',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-      profile: {
-        create: {
-          schoolName: 'SMA Negeri 1 Jakarta',
-          grade: 12,
-          majorTrack: 'IPA',
-          city: 'Jakarta Pusat',
-          targetPtnId: ui?.id,
-          targetMajorId: csUI?.id,
-          assessment: {
-            create: { technology: 88, research: 82, creativity: 75, leadership: 70, communication: 78 }
-          },
-          reflection: {
-            create: {
-              interests: JSON.stringify(['Software Engineering', 'AI & Machine Learning', 'Robotics']),
-              careerGoals: JSON.stringify(['AI Engineer', 'Technology Entrepreneur']),
-              motivation: 'Ingin menciptakan solusi teknologi cerdas untuk pendidikan Indonesia.'
-            }
-          },
-          academicRecords: {
-            create: [
-              { semester: 1, subject: 'Matematika Wajib', score: 88, kkm: 75 },
-              { semester: 1, subject: 'Fisika', score: 85, kkm: 75 },
-              { semester: 1, subject: 'Bahasa Indonesia', score: 90, kkm: 75 },
-              { semester: 2, subject: 'Matematika Wajib', score: 90, kkm: 75 },
-              { semester: 2, subject: 'Fisika', score: 89, kkm: 75 },
-              { semester: 3, subject: 'Matematika Wajib', score: 92, kkm: 75 },
-              { semester: 3, subject: 'Fisika', score: 91, kkm: 75 },
-              { semester: 4, subject: 'Matematika Wajib', score: 94, kkm: 75 },
-              { semester: 4, subject: 'Fisika', score: 93, kkm: 75 },
-              { semester: 5, subject: 'Matematika Wajib', score: 95, kkm: 75 },
-              { semester: 5, subject: 'Fisika', score: 94, kkm: 75 },
-            ]
-          },
-          achievements: {
-            create: [
-              { title: 'Juara 1 Olimpiade Sains Nasional (OSN) Komputer', category: 'Academic', level: 'National', year: 2025 },
-              { title: 'Juara 2 Hackathon Pelajar SMA Se-DKI Jakarta', category: 'Academic', level: 'Province', year: 2025 }
-            ]
-          }
-        }
-      }
-    }
-  });
+  const student = await upsertDemoSiswa(prisma, passwordHash);
 
   const bkTeacher = await prisma.user.upsert({
     where: { email: 'gurubk@orbidu.id' },
