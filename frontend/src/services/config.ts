@@ -13,6 +13,9 @@ export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ||
   "/api/v1";
 
+/** Handler Better Auth di backend (/api/auth), dipakai untuk login Google. */
+export const AUTH_HANDLER_URL: string = API_BASE_URL.replace(/\/v1\/?$/, "/auth");
+
 /**
  * Kunci localStorage penanda sudah masuk. Mode dummy: berisi token tiruan. Mode backend: hanya
  * penanda (SESSION_MARKER); sesi aslinya cookie httpOnly dari Better Auth yang tidak bisa dibaca

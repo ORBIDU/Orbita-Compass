@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { AUTH_GOOGLE } from "@/content/auth";
 import { useAuth } from "@/context/AuthContext";
-import { GOOGLE_LOGIN_READY } from "@/services/authService";
+import { GOOGLE_LOGIN_READY, startGoogleRedirect } from "@/services/authService";
 import AuthAlert from "./AuthAlert";
 
 /** Logo "G" Google (warna resmi), sebagai gambar dekoratif. */
@@ -22,8 +22,8 @@ function GoogleMark() {
  * email" di bawahnya. Setelah berhasil, GuestOnly yang menentukan tujuan
  * (aktivasi akun publik atau Dashboard).
  *
- * Mode dummy: disimulasikan tanpa script Google. Mode backend: belum tampil
- * (GOOGLE_LOGIN_READY). Nanti token didapat dari Google Identity Services.
+ * Mode dummy: disimulasikan tanpa Google. Mode backend (VITE_GOOGLE_LOGIN=true):
+ * pindah ke halaman masuk Google lewat Better Auth, lalu kembali ke /masuk.
  */
 export default function GoogleButton() {
   const { loginWithGoogle } = useAuth();
@@ -39,8 +39,9 @@ export default function GoogleButton() {
     setLoading(true);
     setError(false);
     try {
-      // Mode dummy: token tiruan. Komponen ini tidak dipasang saat berhasil (halaman berpindah).
-      await loginWithGoogle("demo-google-id-token");
+      // Berhasil = halaman berpindah, jadi tombol tetap "Menghubungkan...".
+      if (USE_MOCK) await loginWithGoogle("demo-google-id-token");
+      else await startGoogleRedirect();
     } catch {
       setError(true);
       setLoading(false);

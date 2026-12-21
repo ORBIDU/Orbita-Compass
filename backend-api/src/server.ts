@@ -11,7 +11,8 @@ import bkRoutes from './routes/bkRoutes';
 import actionPlanRoutes from './routes/actionPlanRoutes';
 import feedbackRoutes from './routes/feedbackRoutes';
 import adminRoutes from './routes/adminRoutes';
-import { allowedOrigins } from './config/auth';
+import { toNodeHandler } from 'better-auth/node';
+import { allowedOrigins, auth, GOOGLE_LOGIN_PATHS } from './config/auth';
 
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swaggerConfig';
@@ -23,6 +24,11 @@ const PORT = process.env.PORT || 5000;
 app.set('trust proxy', 1);
 // Sesi memakai cookie, jadi CORS hanya untuk alamat frontend yang dikenal (CORS_ORIGINS).
 app.use(cors({ origin: allowedOrigins, credentials: true }));
+// Login Google lewat handler Better Auth. Harus sebelum express.json (Better Auth membaca body sendiri).
+// Hanya alamat Google yang dibuka; daftar/masuk email tetap lewat /api/v1/auth (validasi dan pesan sendiri).
+const betterAuthHandler = toNodeHandler(auth);
+app.all(GOOGLE_LOGIN_PATHS, (req: Request, res: Response) => betterAuthHandler(req, res));
+
 app.use(express.json({ limit: '10mb' }));
 
 // OpenAPI Swagger UI Documentation Endpoint
