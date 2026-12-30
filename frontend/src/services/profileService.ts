@@ -30,7 +30,9 @@ export async function getProfil(user: MeUser): Promise<ProfilView> {
     avatarUrl: user.avatarUrl ?? null,
     parentConsentAt: user.parentConsentAt ?? undefined,
     savedOnServer: true,
-    canChangePassword: true,
+    canChangePassword: user.hasPassword !== false,
+    googleLinked: user.googleLinked ?? false,
+    hasPassword: user.hasPassword ?? true,
   };
 }
 

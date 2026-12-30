@@ -43,7 +43,7 @@ export const AUTH_GOOGLE = {
   loading: "Menghubungkan...",
   error: "Belum bisa masuk dengan Google. Coba lagi sebentar lagi.",
   /** Email Google ini sudah dipakai akun yang daftar dengan password. */
-  notLinked: "Email ini sudah terdaftar dengan password. Masuk pakai email dan password dulu, ya.",
+  notLinked: "Email ini sudah terdaftar dengan password. Masuk pakai email dan password dulu, lalu tautkan akun Google di halaman Profil.",
   /** Hanya tampil di mode dummy. */
   demoNote: "Simulasi: masuk sebagai akun Google contoh.",
 };

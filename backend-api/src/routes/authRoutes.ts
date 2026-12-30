@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { register, registerPublic, login, logout, getMe, setFirstPassword, saveConsent, changePassword } from '../controllers/authController';
+import { register, registerPublic, login, logout, getMe, setFirstPassword, saveConsent, changePassword, unlinkGoogle } from '../controllers/authController';
 import { authenticateToken, rateLimit, requireRole } from '../middleware/auth';
 
 const router = Router();
@@ -18,5 +18,6 @@ router.get('/me', authenticateToken, getMe);
 router.post('/first-password', authenticateToken, setFirstPassword);
 router.post('/consent', authenticateToken, saveConsent);
 router.put('/password', authenticateToken, changePassword);
+router.delete('/google', authenticateToken, unlinkGoogle);
 
 export default router;

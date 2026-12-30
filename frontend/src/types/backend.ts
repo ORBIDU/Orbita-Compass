@@ -157,8 +157,12 @@ export interface MeUser extends UserBase {
   parentConsentAt?: string | null;
   /** Waktu persetujuan Syarat & Ketentuan dan Kebijakan Privasi; null = belum. */
   termsAcceptedAt?: string | null;
-  /** Jenis akun (API_CONTRACT 19.3). Belum dikirim backend; pakai `isPublicAccount()`. */
+  /** Jenis akun (API_CONTRACT 19.3). Pakai `isPublicAccount()`. */
   accountType?: AccountType;
+  /** true = akun Google sudah tertaut ke akun ini. */
+  googleLinked?: boolean;
+  /** true = akun memiliki login password (bisa ganti password & lepas tautan Google). */
+  hasPassword?: boolean;
 }
 
 // ─── Respons endpoint ────────────────────────────────────────────────────────

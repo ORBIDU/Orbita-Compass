@@ -52,20 +52,30 @@ export async function googleLogin(idToken: string): Promise<LoginResponse> {
   return data;
 }
 
+const PENDING_GOOGLE_CONSENT_KEY = "orbidu_pending_google_consent";
+
 /**
  * Mode backend: minta alamat halaman masuk Google ke Better Auth, lalu pindah ke sana. Setelah
  * memilih akun, Google → backend (cookie sesi dibuat) → kembali ke /masuk?google=ok, atau
  * /masuk?google=gagal&error=... kalau gagal. Lihat takeGoogleReturn().
  */
-export async function startGoogleRedirect(): Promise<void> {
+export async function startGoogleRedirect(options?: { consentAccepted?: boolean }): Promise<void> {
   const back = `${window.location.origin}${ROUTES.masuk}`;
+  const consentParam = options?.consentAccepted ? "&consent=1" : "";
+  if (options?.consentAccepted) {
+    try {
+      sessionStorage.setItem(PENDING_GOOGLE_CONSENT_KEY, "1");
+    } catch {
+      /* abaikan jika sessionStorage diblokir */
+    }
+  }
   let url: string | undefined;
   try {
     const res = await fetch(`${AUTH_HANDLER_URL}/sign-in/social`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider: "google", callbackURL: `${back}?google=ok`, errorCallbackURL: `${back}?google=gagal` }),
+      body: JSON.stringify({ provider: "google", callbackURL: `${back}?google=ok${consentParam}`, errorCallbackURL: `${back}?google=gagal` }),
     });
     url = res.ok ? ((await res.json()) as { url?: string }).url : undefined;
   } catch {
@@ -75,8 +85,35 @@ export async function startGoogleRedirect(): Promise<void> {
   window.location.assign(url);
 }
 
+/**
+ * Mode backend: tautkan akun Google ke akun yang sedang login (halaman Profil)
+ * lewat Better Auth `/api/auth/link-social`. Email Google wajib sama dengan email akun.
+ */
+export async function startGoogleLinkRedirect(): Promise<void> {
+  const back = `${window.location.origin}${ROUTES.profil}`;
+  let url: string | undefined;
+  try {
+    const res = await fetch(`${AUTH_HANDLER_URL}/link-social`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: "google", callbackURL: `${back}?google=terhubung`, errorCallbackURL: `${back}?google=gagal` }),
+    });
+    url = res.ok ? ((await res.json()) as { url?: string }).url : undefined;
+  } catch {
+    throw new ApiError(0, "Tidak bisa terhubung ke server.");
+  }
+  if (!url) throw new ApiError(500, "Tautkan akun Google belum bisa dipakai.");
+  window.location.assign(url);
+}
+
+/** Lepas tautan akun Google dari akun yang sedang login (hanya jika masih punya password). */
+export async function unlinkGoogleAccount(): Promise<void> {
+  await request("/auth/google", { method: "DELETE" });
+}
+
 /** Hasil kembali dari Google; dibaca sekali saat aplikasi dibuka (StrictMode memanggil dua kali). */
-let googleReturn: { error: string | null } | undefined;
+let googleReturn: { error: string | null; consentAccepted: boolean } | undefined;
 
 /**
  * Dipanggil sekali saat aplikasi dibuka. Berhasil → simpan penanda masuk supaya sesi dari cookie
@@ -84,18 +121,42 @@ let googleReturn: { error: string | null } | undefined;
  */
 export function takeGoogleReturn(): string | null {
   if (googleReturn) return googleReturn.error;
-  googleReturn = { error: null };
+  googleReturn = { error: null, consentAccepted: false };
   if (USE_MOCK) return null;
   const params = new URLSearchParams(window.location.search);
   const result = params.get("google");
   if (!result) return null;
-  if (result === "ok") setToken(SESSION_MARKER);
-  else googleReturn.error = params.get("error") || "unknown";
+  if (result === "ok") {
+    setToken(SESSION_MARKER);
+    let storedConsent = false;
+    try {
+      storedConsent = sessionStorage.getItem(PENDING_GOOGLE_CONSENT_KEY) === "1";
+      sessionStorage.removeItem(PENDING_GOOGLE_CONSENT_KEY);
+    } catch {
+      /* abaikan */
+    }
+    googleReturn.consentAccepted = params.get("consent") === "1" || storedConsent;
+  } else {
+    googleReturn.error = params.get("error") || "unknown";
+    try {
+      sessionStorage.removeItem(PENDING_GOOGLE_CONSENT_KEY);
+    } catch {
+      /* abaikan */
+    }
+  }
   params.delete("google");
   params.delete("error");
+  params.delete("consent");
   const query = params.toString();
   window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
   return googleReturn.error;
+}
+
+/** true sekali jika pengguna baru kembali dari Google setelah mencentang persetujuan di /daftar. */
+export function consumeGoogleConsentAccepted(): boolean {
+  if (!googleReturn?.consentAccepted) return false;
+  googleReturn.consentAccepted = false;
+  return true;
 }
 
 /**

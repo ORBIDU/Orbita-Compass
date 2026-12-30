@@ -1,21 +1,32 @@
 import { Link } from "react-router-dom";
-import { KeyRound, Trophy } from "lucide-react";
+import { Check, KeyRound, Trophy } from "lucide-react";
 import { ROUTES } from "@/config/navigation";
 import { AKUN } from "@/content/profil";
 
 interface AccountCardProps {
   email: string;
   canChangePassword: boolean;
+  hasPassword?: boolean;
   onChangePassword: () => void;
+  /** Fitur tautkan akun Google (tampil jika GOOGLE_LOGIN_READY). */
+  google?: {
+    linked: boolean;
+    loading: boolean;
+    canUnlink: boolean;
+    onLink: () => void;
+    onUnlink: () => void;
+  };
   /** Pintasan di bawah kartu; bawaan ke Analisis Potensi (akun sekolah). */
   shortcut?: { to: string; title: string; body: string };
 }
 
-/** Akun ORBIDU: email akun, ganti password, dan pintasan ke Analisis Potensi. */
+/** Akun ORBIDU: email akun, ganti password, tautkan Google, dan pintasan ke Analisis Potensi. */
 export default function AccountCard({
   email,
   canChangePassword,
+  hasPassword = true,
   onChangePassword,
+  google,
   shortcut = { to: ROUTES.analisisPotensi, title: AKUN.shortcutTitle, body: AKUN.shortcutBody },
 }: AccountCardProps) {
   return (
@@ -36,7 +47,7 @@ export default function AccountCard({
           <span className="flex flex-col gap-0.5">
             <span className="text-xs text-prose-dim">{AKUN.password}</span>
             <span aria-hidden="true" className="text-sm font-medium tracking-[2px] text-space-2">
-              ••••••••
+              {hasPassword ? "••••••••" : "—"}
             </span>
           </span>
           <button
@@ -52,8 +63,47 @@ export default function AccountCard({
         </div>
         {!canChangePassword && (
           <p id="pf-pw-note" className="text-xs leading-normal text-prose-dim">
-            {AKUN.changeUnavailable}
+            {hasPassword ? AKUN.changeUnavailable : AKUN.noPasswordNote}
           </p>
+        )}
+        {google && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rim-soft pt-3.5">
+            <span className="flex flex-col gap-0.5">
+              <span className="text-xs text-prose-dim">{AKUN.googleLabel}</span>
+              <span className="flex items-center gap-1.5 text-sm font-medium text-space-2">
+                {google.linked ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-tint-green-bg px-2.5 py-0.5 text-xs font-semibold text-tint-green-fg">
+                    <Check size={13} strokeWidth={2.6} aria-hidden="true" />
+                    {AKUN.googleConnected}
+                  </span>
+                ) : (
+                  <span className="text-xs text-prose-dim">{AKUN.googleNotConnected}</span>
+                )}
+              </span>
+              <span className="text-xs text-prose-dim">{AKUN.googleHint}</span>
+            </span>
+            {google.linked ? (
+              google.canUnlink && (
+                <button
+                  type="button"
+                  onClick={google.onUnlink}
+                  disabled={google.loading}
+                  className="h-10 rounded-[10px] border-[1.5px] border-rim bg-white px-3.5 text-[13px] font-semibold text-prose hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {google.loading ? AKUN.googleUnlinking : AKUN.googleUnlink}
+                </button>
+              )
+            ) : (
+              <button
+                type="button"
+                onClick={google.onLink}
+                disabled={google.loading}
+                className="h-10 rounded-[10px] border-[1.5px] border-rim bg-white px-3.5 text-[13px] font-semibold text-orbit-1 hover:bg-surface-sky disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {google.loading ? AKUN.googleConnecting : AKUN.googleConnect}
+              </button>
+            )}
+          </div>
         )}
       </section>
 

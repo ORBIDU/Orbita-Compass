@@ -1,8 +1,11 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { AUTH_GOOGLE } from "@/content/auth";
+import { ROUTES } from "@/config/navigation";
+import { AKTIVASI, AUTH_GOOGLE } from "@/content/auth";
 import { useAuth } from "@/context/AuthContext";
-import { GOOGLE_LOGIN_READY, startGoogleRedirect } from "@/services/authService";
+import { GOOGLE_LOGIN_READY, saveConsents, startGoogleRedirect } from "@/services/authService";
+import { ConsentCheckbox } from "./ActivationForms";
 import AuthAlert from "./AuthAlert";
 
 /** Logo "G" Google (warna resmi), sebagai gambar dekoratif. */
@@ -19,29 +22,42 @@ function GoogleMark() {
 
 /**
  * Tombol "Lanjut dengan Google" di Masuk dan Daftar, dengan garis "atau pakai
- * email" di bawahnya. Setelah berhasil, GuestOnly yang menentukan tujuan
- * (aktivasi akun publik atau Dashboard).
- *
- * Mode dummy: disimulasikan tanpa Google. Mode backend (VITE_GOOGLE_LOGIN=true):
- * pindah ke halaman masuk Google lewat Better Auth, lalu kembali ke /masuk.
+ * email" di bawahnya. Pada halaman Daftar (`requireConsent`), persetujuan Syarat &
+ * Ketentuan dan Kebijakan Privasi ditampilkan langsung di bawah tombol sehingga
+ * pendaftaran Google selesai dalam 1 langkah.
  */
-export default function GoogleButton() {
-  const { loginWithGoogle } = useAuth();
+export default function GoogleButton({ requireConsent = false }: { requireConsent?: boolean }) {
+  const { loginWithGoogle, refreshUser } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const [termsError, setTermsError] = useState<string | undefined>(undefined);
   const inFlight = useRef(false);
+  const termsRef = useRef<HTMLInputElement>(null);
 
   if (!GOOGLE_LOGIN_READY) return null;
 
   async function handleClick() {
     if (inFlight.current) return;
+    if (requireConsent && !terms) {
+      setTermsError(AKTIVASI.errors.termsEmpty);
+      termsRef.current?.focus();
+      return;
+    }
     inFlight.current = true;
     setLoading(true);
     setError(false);
+    setTermsError(undefined);
     try {
-      // Berhasil = halaman berpindah, jadi tombol tetap "Menghubungkan...".
-      if (USE_MOCK) await loginWithGoogle("demo-google-id-token");
-      else await startGoogleRedirect();
+      if (USE_MOCK) {
+        const me = await loginWithGoogle("demo-google-id-token");
+        if (requireConsent && me.termsAcceptedAt === null) {
+          await saveConsents({ terms: true });
+          await refreshUser();
+        }
+      } else {
+        await startGoogleRedirect({ consentAccepted: requireConsent && terms });
+      }
     } catch {
       setError(true);
       setLoading(false);
@@ -49,6 +65,7 @@ export default function GoogleButton() {
     }
   }
 
+  const C = AKTIVASI.consent;
   return (
     <div className="flex flex-col gap-3.5">
       {error && <AuthAlert>{AUTH_GOOGLE.error}</AuthAlert>}
@@ -62,6 +79,27 @@ export default function GoogleButton() {
         {loading ? <Loader2 size={20} aria-hidden="true" className="animate-spin text-prose" /> : <GoogleMark />}
         {loading ? AUTH_GOOGLE.loading : AUTH_GOOGLE.button}
       </button>
+      {requireConsent && (
+        <ConsentCheckbox
+          inputRef={termsRef}
+          checked={terms}
+          onChange={(v) => {
+            setTerms(v);
+            if (v) setTermsError(undefined);
+          }}
+          error={termsError}
+        >
+          {C.terms.before}
+          <Link to={ROUTES.syaratKetentuan} target="_blank" rel="noopener noreferrer" className="font-semibold text-orbit-1 hover:underline">
+            {C.terms.terms}
+          </Link>
+          {C.terms.between}
+          <Link to={ROUTES.kebijakanPrivasi} target="_blank" rel="noopener noreferrer" className="font-semibold text-orbit-1 hover:underline">
+            {C.terms.privacy}
+          </Link>
+          {C.terms.after}
+        </ConsentCheckbox>
+      )}
       {USE_MOCK && <p className="-mt-2 text-center text-xs text-prose-dim">{AUTH_GOOGLE.demoNote}</p>}
       <div className="flex items-center gap-3 text-xs font-medium text-prose-dim" aria-hidden="true">
         <span className="h-px flex-1 bg-rim-soft" />

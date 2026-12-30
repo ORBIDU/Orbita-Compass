@@ -39,8 +39,8 @@ const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 export const GOOGLE_LOGIN_ENABLED = Boolean(googleClientId && googleClientSecret);
 
-/** Alamat handler Better Auth yang dibuka ke luar: hanya untuk login Google. */
-export const GOOGLE_LOGIN_PATHS = ['/api/auth/sign-in/social', '/api/auth/callback/google', '/api/auth/error'];
+/** Alamat handler Better Auth yang dibuka ke luar: login Google dan tautkan akun Google. */
+export const GOOGLE_LOGIN_PATHS = ['/api/auth/sign-in/social', '/api/auth/link-social', '/api/auth/callback/google', '/api/auth/error'];
 
 type BetterAuthModule = typeof import('better-auth');
 type PrismaAdapterModule = typeof import('better-auth/adapters/prisma');
@@ -97,6 +97,15 @@ async function createAuthContext() {
     socialProviders: GOOGLE_LOGIN_ENABLED
       ? { google: { clientId: googleClientId!, clientSecret: googleClientSecret!, prompt: 'select_account' as const } }
       : {},
+    account: {
+      accountLinking: {
+        // Boleh tautkan Google secara manual dari /portal/profil (/api/auth/link-social),
+        // tapi wajib email sama dan TIDAK auto-link saat login Google (cegah pre-account takeover).
+        enabled: true,
+        allowDifferentEmails: false,
+        disableImplicitLinking: true,
+      },
+    },
     databaseHooks: {
       user: {
         create: {

@@ -81,8 +81,12 @@ export interface ProfilView {
   parentConsentAt: string | null | undefined;
   /** false = nama panggilan/foto disimpan di browser (mode backend). */
   savedOnServer: boolean;
-  /** false = ganti password belum tersedia (mode backend). */
+  /** false = ganti password belum tersedia (atau akun hanya memakai Google). */
   canChangePassword: boolean;
+  /** Status tautan akun Google (dari backend). */
+  googleLinked?: boolean;
+  /** true = akun punya login password sehingga tautan Google aman dilepas. */
+  hasPassword?: boolean;
 }
 
 export const NICKNAME_MAX = 20;

@@ -1,15 +1,18 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Check, Landmark, PenLine } from "lucide-react";
 import Dialog from "@/components/ui/Dialog";
 import { PublicProfileForm } from "@/components/auth/ActivationForms";
 import { ROUTES } from "@/config/navigation";
-import { PASSWORD_DIALOG, PROFIL_HEADER, PROFIL_PUBLIC, SECTIONS } from "@/content/profil";
+import { AKUN, PASSWORD_DIALOG, PROFIL_HEADER, PROFIL_PUBLIC, SECTIONS } from "@/content/profil";
 import { useAuth } from "@/context/AuthContext";
 import { buildPublicSections, buildSections } from "@/lib/profil";
 import { isPublicAccount } from "@/lib/account";
 import { formatDate } from "@/lib/datetime";
 import { formatKelas, toDisplayUser } from "@/lib/user";
 import { useAsync } from "@/lib/useAsync";
+import { GOOGLE_LOGIN_READY, startGoogleLinkRedirect, unlinkGoogleAccount } from "@/services/authService";
+import { ApiError } from "@/services/http";
 import { changePassword, getProfil, savePublicProfile, setAvatar, setNickname } from "@/services/profileService";
 import PageLoader from "@/components/ui/PageLoader";
 import DoodleLatar from "@/components/landing/DoodleLatar";
@@ -29,11 +32,37 @@ import { usePageTitle } from "@/lib/usePageTitle";
 export default function ProfilPage() {
   usePageTitle(PROFIL_HEADER.title);
   const { user, refreshUser } = useAuth();
-  const profil = useAsync(() => (user ? getProfil(user) : Promise.reject(new Error("no user"))), [user?.id, user?.profile?.nickname, user?.avatarUrl, user?.profile?.grade, user?.profile?.schoolName, user?.profile?.city], Boolean(user));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const profil = useAsync(
+    () => (user ? getProfil(user) : Promise.reject(new Error("no user"))),
+    [user?.id, user?.profile?.nickname, user?.avatarUrl, user?.profile?.grade, user?.profile?.schoolName, user?.profile?.city, user?.googleLinked, user?.hasPassword],
+    Boolean(user),
+  );
   const [pwOpen, setPwOpen] = useState(false);
   const [pwSaved, setPwSaved] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [dataSaved, setDataSaved] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleNotice, setGoogleNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    const result = searchParams.get("google");
+    if (!result) return;
+    const code = searchParams.get("error");
+    const next = new URLSearchParams(searchParams);
+    next.delete("google");
+    next.delete("error");
+    setSearchParams(next, { replace: true });
+    if (result === "terhubung") {
+      setGoogleNotice({ tone: "ok", text: AKUN.googleLinkedSuccess });
+      void refreshUser();
+    } else {
+      setGoogleNotice({
+        tone: "error",
+        text: code === "email_does_not_match" || code === "email_doesn't_match" ? AKUN.googleEmailMismatch : AKUN.googleLinkError,
+      });
+    }
+  }, [searchParams, setSearchParams, refreshUser]);
   // Akun publik Siap SNBP: data diisi sendiri saat daftar, tanpa data dari sekolah.
   const publicAccount = isPublicAccount(user);
   const city = user?.profile?.city ?? null;
@@ -107,13 +136,59 @@ export default function ProfilPage() {
               {PASSWORD_DIALOG.success}
             </p>
           )}
+          {googleNotice && (
+            <p
+              role={googleNotice.tone === "error" ? "alert" : "status"}
+              className={
+                googleNotice.tone === "ok"
+                  ? "flex items-center gap-2 rounded-xl bg-tint-green-bg px-4 py-3 text-[13px] font-semibold text-tint-green-fg"
+                  : "rounded-xl bg-alert-bg px-4 py-3 text-[13px] font-semibold text-alert-fg"
+              }
+            >
+              {googleNotice.tone === "ok" && <Check size={16} strokeWidth={2.6} aria-hidden="true" />}
+              {googleNotice.text}
+            </p>
+          )}
           <AccountCard
             email={v.email}
             canChangePassword={v.canChangePassword}
+            hasPassword={v.hasPassword}
             onChangePassword={() => {
               setPwSaved(false);
               setPwOpen(true);
             }}
+            google={
+              !USE_MOCK && GOOGLE_LOGIN_READY
+                ? {
+                    linked: Boolean(v.googleLinked),
+                    loading: googleBusy,
+                    canUnlink: Boolean(v.hasPassword),
+                    onLink: async () => {
+                      setGoogleNotice(null);
+                      setGoogleBusy(true);
+                      try {
+                        await startGoogleLinkRedirect();
+                      } catch (err) {
+                        setGoogleNotice({ tone: "error", text: err instanceof ApiError ? err.message : AKUN.googleLinkError });
+                        setGoogleBusy(false);
+                      }
+                    },
+                    onUnlink: async () => {
+                      setGoogleNotice(null);
+                      setGoogleBusy(true);
+                      try {
+                        await unlinkGoogleAccount();
+                        await refreshUser();
+                        setGoogleNotice({ tone: "ok", text: AKUN.googleUnlinkedSuccess });
+                      } catch (err) {
+                        setGoogleNotice({ tone: "error", text: err instanceof ApiError ? err.message : AKUN.googleLinkError });
+                      } finally {
+                        setGoogleBusy(false);
+                      }
+                    },
+                  }
+                : undefined
+            }
             shortcut={publicAccount ? { to: ROUTES.prestasi, title: PROFIL_PUBLIC.shortcutTitle, body: PROFIL_PUBLIC.shortcutBody } : undefined}
           />
           <p className="text-[13px] leading-relaxed text-prose-dim">{publicAccount ? PROFIL_PUBLIC.footer : SECTIONS.footer}</p>

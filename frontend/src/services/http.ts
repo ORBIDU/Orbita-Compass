@@ -87,6 +87,7 @@ const MESSAGE_ID: Record<string, string> = {
   "Program studi target tidak ditemukan": "Program studi target tidak ditemukan.",
   "Program studi tidak sesuai dengan kampus target": "Program studi tidak sesuai dengan kampus target.",
   "Foto harus berupa gambar PNG/JPEG/WebP atau tautan HTTP(S) yang valid": "Foto harus berupa gambar PNG/JPEG/WebP yang valid.",
+  "Akun Google tidak bisa dilepas karena akun ini belum memiliki password.": "Akun Google tidak bisa dilepas karena akun ini belum memiliki password.",
   "Profile not found": "Profil siswa belum ada.",
   "Student profile not found": "Profil siswa belum ada.",
   // Portal Admin (API_CONTRACT bagian 16)

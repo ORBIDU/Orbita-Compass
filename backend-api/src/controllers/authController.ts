@@ -219,6 +219,7 @@ export const getMe = async (req: AuthRequest, res: Response) => {
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
       include: {
+        accounts: { select: { providerId: true } },
         profile: {
           include: {
             academicRecords: true,
@@ -234,9 +235,11 @@ export const getMe = async (req: AuthRequest, res: Response) => {
 
     if (!user) return res.status(404).json({ error: 'User not found', code: 'NOT_FOUND' });
 
-    const { passwordHash: _hash, emailVerified: _verified, ...safeUser } = user;
+    const { passwordHash, emailVerified: _verified, accounts, ...safeUser } = user;
+    const googleLinked = accounts.some((a) => a.providerId === 'google');
+    const hasPassword = Boolean(passwordHash) || accounts.some((a) => a.providerId === 'credential');
 
-    return res.json({ user: safeUser });
+    return res.json({ user: { ...safeUser, googleLinked, hasPassword } });
   } catch (error) {
     console.error('GetMe error:', error);
     return res.status(500).json({ error: 'Failed to fetch current user' });
@@ -336,5 +339,29 @@ export const changePassword = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     console.error('changePassword error:', error);
     return res.status(500).json({ error: 'Failed to change password' });
+  }
+};
+
+// 7. Unlink Google Account (only allowed if user still has a password login method)
+export const unlinkGoogle = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+
+    const hash = await credentialHash(req.user.id);
+    if (!hash) {
+      return res.status(400).json({
+        error: 'Akun Google tidak bisa dilepas karena akun ini belum memiliki password.',
+        code: 'NO_PASSWORD_METHOD'
+      });
+    }
+
+    await prisma.account.deleteMany({
+      where: { userId: req.user.id, providerId: 'google' }
+    });
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error('unlinkGoogle error:', error);
+    return res.status(500).json({ error: 'Failed to unlink Google account' });
   }
 };

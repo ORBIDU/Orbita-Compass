@@ -57,14 +57,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!authService.hasToken()) return;
     let cancelled = false;
-    authService
-      .getMe()
-      .then((me) => {
+    (async () => {
+      try {
+        let me = await authService.getMe();
+        if (authService.consumeGoogleConsentAccepted() && me.termsAcceptedAt === null) {
+          await authService.saveConsents({ terms: true });
+          me = await authService.getMe();
+        }
         if (cancelled) return;
         setUser(me);
         setStatus("authenticated");
-      })
-      .catch((err: unknown) => {
+      } catch (err: unknown) {
         if (cancelled) return;
         if (err instanceof ApiError && err.isNetworkError) {
           // Server mati sementara: token disimpan supaya refresh berikutnya bisa mencoba lagi.
@@ -73,7 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           logout();
         }
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };

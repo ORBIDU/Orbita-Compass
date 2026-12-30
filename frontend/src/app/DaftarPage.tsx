@@ -33,7 +33,7 @@ export default function DaftarPage() {
 
       {feature && <AuthAlert tone="info">{AUTH_GATE.note(feature)}</AuthAlert>}
 
-      <GoogleButton />
+      <GoogleButton requireConsent />
       <DaftarForm />
 
       <p className="text-center text-sm leading-relaxed text-prose">
