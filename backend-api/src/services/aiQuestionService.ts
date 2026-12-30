@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import axios from 'axios';
 import { prisma } from '../config/prisma';
+import { callGeminiGenerateContent, hasGeminiApiKey } from '../utils/geminiClient';
 
 export interface GenerateQuestionOptions {
   category: string; // 'snbt' | 'skd' | 'tka' | 'utbk'
@@ -148,9 +148,9 @@ export async function generateQuestions(options: GenerateQuestionOptions): Promi
 
   const targetSubtest = bp.subtest;
   const targetTopic = options.topic || `Materi Standar ${targetSubtest}`;
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  const hasKey = hasGeminiApiKey();
 
-  if (apiKey) {
+  if (hasKey) {
     try {
       const generated = await callGeminiGenerate({
         category,
@@ -160,7 +160,6 @@ export async function generateQuestions(options: GenerateQuestionOptions): Promi
         difficulty,
         exemplars: bp.exemplars || [],
         guidelines: bp.generation_guidelines,
-        apiKey
       });
 
       if (generated && generated.length > 0) {
@@ -190,7 +189,7 @@ export async function generateQuestions(options: GenerateQuestionOptions): Promi
     category,
     subtest: targetSubtest,
     totalGenerated: fallbackQuestions.length,
-    source: apiKey ? 'blueprint-synthesis' : 'archive-exemplar',
+    source: hasKey ? 'blueprint-synthesis' : 'archive-exemplar',
     questions: fallbackQuestions
   };
 }
@@ -203,9 +202,8 @@ async function callGeminiGenerate(params: {
   difficulty: string;
   exemplars: any[];
   guidelines: any;
-  apiKey: string;
 }): Promise<GeneratedQuestionItem[]> {
-  const { category, subtest, topic, count, difficulty, exemplars, apiKey } = params;
+  const { category, subtest, topic, count, difficulty, exemplars } = params;
 
   const prompt = `Anda adalah Tim Ahli Pembuat Soal Ujian Nasional Indonesia (BPPP Kemdikbud, Balai Pengelolaan Pengujian Pendidikan untuk SNBT/UTBK, dan BKN untuk SKD Kedinasan).
 Tugas Anda adalah membuat ${count} butir soal pilihan ganda BARU, ASLI, dan BERKUALITAS TINGGI sesuai standar resmi.
@@ -226,9 +224,6 @@ INSTRUKSI PENTING:
 - Hasilkan output dalam format JSON murni.
 - Jangan gunakan markdown code blocks jika schema JSON sudah ditentukan.
 - Setiap soal harus relevan dengan kurikulum dan standar seleksi perguruan tinggi/kedinasan Indonesia.`;
-
-  const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   const requestBody = {
     contents: [{ parts: [{ text: prompt }] }],
@@ -259,10 +254,7 @@ INSTRUKSI PENTING:
     }
   };
 
-  const response = await axios.post(url, requestBody, {
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-    timeout: 25000
-  });
+  const response = await callGeminiGenerateContent(requestBody, { timeoutMs: 25000 });
 
   const contentText = response.data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!contentText) return [];
@@ -292,8 +284,7 @@ export const AI_SOURCE_PREFIX = 'ORBIDU AI';
  * Dipakai saat stok soal yang belum dikerjakan siswa habis (practiceDrawService).
  */
 export async function generateFreshQuestions(category: string, subtest: string, count: number): Promise<string[]> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-  if (!apiKey || count <= 0) return [];
+  if (!hasGeminiApiKey() || count <= 0) return [];
   const blueprints = Object.values(loadBlueprints());
   const sameCat = blueprints.filter((bp: any) => bp.category === category);
   const bp: any =
@@ -310,7 +301,6 @@ export async function generateFreshQuestions(category: string, subtest: string, 
       difficulty: 'medium',
       exemplars: bp?.exemplars || [],
       guidelines: bp?.generation_guidelines,
-      apiKey
     });
   } catch (err: any) {
     console.warn('generateFreshQuestions: Gemini gagal', err?.response?.status || err?.code || 'unknown');

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { callGeminiGenerateContent, hasGeminiApiKey } from './geminiClient';
 
 const AI_ENGINE_URL = process.env.AI_ENGINE_URL || 'http://localhost:8000';
 
@@ -106,10 +107,9 @@ export async function generateGeminiInsights(
   const targetPtn = studentPayload.target_ptn || 'Universitas Indonesia';
   const targetMajor = studentPayload.target_major || 'Teknik Informatika';
   const majorTrack = studentPayload.major_track || 'IPA';
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
   const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
 
-  if (apiKey && apiKey !== 'your_gemini_api_key_here') {
+  if (hasGeminiApiKey()) {
     try {
       const prompt = `Anda adalah Guru BK & Mentor Akademik AI untuk platform ORBIDU Compass.
 Analisis profil siswa berikut:
@@ -133,15 +133,9 @@ Berikan output JSON valid murni tanpa markdown:
   ]
 }`;
 
-      const res = await axios.post(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          contents: [{ parts: [{ text: prompt }] }]
-        },
-        {
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          timeout: 15000
-        }
+      const res = await callGeminiGenerateContent(
+        { contents: [{ parts: [{ text: prompt }] }] },
+        { model, timeoutMs: 15000 }
       );
 
       const rawText = res.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';

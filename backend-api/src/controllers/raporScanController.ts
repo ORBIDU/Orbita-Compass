@@ -1,6 +1,6 @@
 import { Response } from 'express';
-import axios from 'axios';
 import { AuthRequest } from '../middleware/auth';
+import { callGeminiGenerateContent, hasGeminiApiKey, isGeminiKeyError } from '../utils/geminiClient';
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -223,8 +223,7 @@ export const scanRapor = async (req: AuthRequest, res: Response) => {
       return res.status(413).json({ error: 'Ukuran foto maksimal 5 MB.', code: 'IMAGE_TOO_LARGE' });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
-    if (!apiKey || apiKey === 'your_gemini_api_key_here') {
+    if (!hasGeminiApiKey()) {
       return res.status(503).json({
         error: 'Fitur scan foto rapor belum aktif di server.',
         code: 'SCAN_NOT_CONFIGURED',
@@ -239,9 +238,7 @@ export const scanRapor = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-    const response = await axios.post(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    const response = await callGeminiGenerateContent(
       {
         contents: [
           {
@@ -261,10 +258,7 @@ export const scanRapor = async (req: AuthRequest, res: Response) => {
           temperature: 0.1,
         },
       },
-      {
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        timeout: 25000,
-      }
+      { timeoutMs: 25000 }
     );
 
     const rawText = response.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -272,12 +266,7 @@ export const scanRapor = async (req: AuthRequest, res: Response) => {
     return res.status(200).json(result);
   } catch (error: any) {
     const status = error?.response?.status;
-    const upstreamMsg = String(error?.response?.data?.error?.message || '').toLowerCase();
-    const isKeyError =
-      status === 401 ||
-      status === 403 ||
-      upstreamMsg.includes('api key') ||
-      upstreamMsg.includes('api_key');
+    const isKeyError = isGeminiKeyError(error);
 
     console.error('scanRapor error:', isKeyError ? 'INVALID_API_KEY' : status || error?.code || 'unknown');
     if (isKeyError) {
