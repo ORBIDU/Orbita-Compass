@@ -134,11 +134,14 @@ Berikan output JSON valid murni tanpa markdown:
 }`;
 
       const res = await axios.post(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
           contents: [{ parts: [{ text: prompt }] }]
         },
-        { timeout: 15000 }
+        {
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          timeout: 15000
+        }
       );
 
       const rawText = res.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -147,7 +150,7 @@ Berikan output JSON valid murni tanpa markdown:
         return JSON.parse(jsonMatch[0]);
       }
     } catch (err: any) {
-      console.warn('Direct Gemini API call notice:', err.message);
+      console.warn('Direct Gemini API call notice:', err?.response?.status || err?.code || 'unknown');
     }
   }
 

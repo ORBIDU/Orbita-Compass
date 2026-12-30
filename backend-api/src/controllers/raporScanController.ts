@@ -241,7 +241,7 @@ export const scanRapor = async (req: AuthRequest, res: Response) => {
 
     const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
     const response = await axios.post(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         contents: [
           {
@@ -261,7 +261,10 @@ export const scanRapor = async (req: AuthRequest, res: Response) => {
           temperature: 0.1,
         },
       },
-      { timeout: 25000 }
+      {
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        timeout: 25000,
+      }
     );
 
     const rawText = response.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -269,7 +272,20 @@ export const scanRapor = async (req: AuthRequest, res: Response) => {
     return res.status(200).json(result);
   } catch (error: any) {
     const status = error?.response?.status;
-    console.error('scanRapor error:', status || error?.code || 'unknown');
+    const upstreamMsg = String(error?.response?.data?.error?.message || '').toLowerCase();
+    const isKeyError =
+      status === 401 ||
+      status === 403 ||
+      upstreamMsg.includes('api key') ||
+      upstreamMsg.includes('api_key');
+
+    console.error('scanRapor error:', isKeyError ? 'INVALID_API_KEY' : status || error?.code || 'unknown');
+    if (isKeyError) {
+      return res.status(503).json({
+        error: 'Layanan scan foto rapor sedang tidak tersedia. Isi nilai secara manual atau coba lagi nanti.',
+        code: 'SCAN_UNAVAILABLE',
+      });
+    }
     if (status === 429) {
       return res.status(429).json({
         error: 'Layanan pembaca foto sedang sibuk. Coba lagi sebentar lagi.',

@@ -176,8 +176,8 @@ export async function generateQuestions(options: GenerateQuestionOptions): Promi
           questions: generated
         };
       }
-    } catch (err) {
-      console.warn('Gemini API call failed, falling back to blueprint synthesis:', err);
+    } catch (err: any) {
+      console.warn('Gemini API call failed, falling back to blueprint synthesis:', err?.response?.status || err?.code || 'unknown');
     }
   }
 
@@ -228,7 +228,7 @@ INSTRUKSI PENTING:
 - Setiap soal harus relevan dengan kurikulum dan standar seleksi perguruan tinggi/kedinasan Indonesia.`;
 
   const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   const requestBody = {
     contents: [{ parts: [{ text: prompt }] }],
@@ -260,7 +260,7 @@ INSTRUKSI PENTING:
   };
 
   const response = await axios.post(url, requestBody, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
     timeout: 25000
   });
 
@@ -312,8 +312,8 @@ export async function generateFreshQuestions(category: string, subtest: string, 
       guidelines: bp?.generation_guidelines,
       apiKey
     });
-  } catch (err) {
-    console.warn('generateFreshQuestions: Gemini gagal', err);
+  } catch (err: any) {
+    console.warn('generateFreshQuestions: Gemini gagal', err?.response?.status || err?.code || 'unknown');
     return [];
   }
 
