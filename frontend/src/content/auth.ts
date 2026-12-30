@@ -87,9 +87,8 @@ export const AUTH_FORGOT = {
 
 /**
  * Aktivasi akun saat pertama masuk (/aktivasi): ganti password awal dari admin,
- * lalu persetujuan Syarat & Ketentuan. Syarat & Ketentuan dan Kebijakan Privasi belum punya
- * halaman, jadi sementara tampil sebagai teks tebal. Ubah jadi link setelah
- * halamannya dibuat (lihat SPEK_SISWA.md bagian "Sebelum rilis").
+ * lalu persetujuan Syarat & Ketentuan dan Kebijakan Privasi (tautan ke
+ * `/syarat-ketentuan` dan `/kebijakan-privasi`).
  */
 export const AKTIVASI = {
   step: (no: number, total: number) => `Langkah ${no} dari ${total}`,

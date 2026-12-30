@@ -13,6 +13,7 @@ import {
   saveAssessment
 } from '../controllers/profileController';
 import { importExcelRapor, uploadPdfRapor } from '../controllers/raporImportController';
+import { scanRapor } from '../controllers/raporScanController';
 import { authenticateToken, requireRole } from '../middleware/auth';
 
 const router = Router();
@@ -28,6 +29,7 @@ router.delete('/profile/avatar', authenticateToken, deleteAvatar);
 router.get('/rapor', authenticateToken, getRapor);
 router.post('/rapor', authenticateToken, saveRapor);
 router.put('/rapor/semesters/:semester', authenticateToken, saveRaporSemester);
+router.post('/rapor/scan', authenticateToken, scanRapor);
 
 // Bulk & OCR Rapor Import Endpoints (Admin & Teacher Only, Contract 13.2)
 router.post('/rapor/import-excel', authenticateToken, requireRole('ADMIN', 'BK_TEACHER'), importExcelRapor);

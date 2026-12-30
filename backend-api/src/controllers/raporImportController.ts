@@ -101,10 +101,10 @@ export const importExcelRapor = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// 2. Individual PDF / Image Rapor OCR Extraction (disabled until real OCR is wired to prevent overwriting real student data)
+// 2. Individual PDF Rapor Extraction (deprecated — use POST /api/v1/rapor/scan for photo OCR)
 export const uploadPdfRapor = async (req: AuthRequest, res: Response) => {
   return res.status(501).json({
-    error: 'Scan PDF rapor otomatis belum aktif di server. Gunakan impor Excel atau input rapor manual.',
+    error: 'Scan PDF rapor otomatis belum aktif di server. Gunakan fitur scan foto rapor (/api/v1/rapor/scan), impor Excel, atau input manual.',
     code: 'NOT_IMPLEMENTED',
   });
 };
