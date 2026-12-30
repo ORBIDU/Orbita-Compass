@@ -1,4 +1,5 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import crypto from 'crypto';
 import { prisma } from '../config/prisma';
 import { AuthRequest } from '../middleware/auth';
 import bcrypt from 'bcryptjs';
@@ -12,55 +13,75 @@ export const importExcelRapor = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: 'Payload schoolData must be a non-empty array' });
     }
 
-    const defaultPasswordHash = await bcrypt.hash('password123', 10);
     let importedStudentsCount = 0;
     let importedRecordsCount = 0;
+    const createdAccounts: { email: string; initialPassword: string }[] = [];
 
     for (const studentItem of schoolData) {
-      const email = studentItem.email || `${studentItem.nisn || Date.now()}@sekolah.sch.id`;
+      const rawEmail = studentItem.email || `${studentItem.nisn || crypto.randomBytes(4).toString('hex')}@sekolah.sch.id`;
+      const email = String(rawEmail).trim().toLowerCase();
+      const studentName = String(studentItem.studentName || '').trim();
+      if (!email || !studentName) continue;
 
-      // Upsert User Account
-      const user = await prisma.user.upsert({
-        where: { email },
-        update: { name: studentItem.studentName },
-        create: {
-          email,
-          passwordHash: defaultPasswordHash,
-          name: studentItem.studentName,
-          role: 'STUDENT',
-          profile: {
-            create: {
-              schoolName: studentItem.schoolName || 'SMA Negeri 1 Jakarta',
-              grade: studentItem.grade || 12,
-              majorTrack: studentItem.majorTrack || 'IPA',
-              city: studentItem.city || 'Jakarta',
+      const existing = await prisma.user.findUnique({ where: { email }, include: { profile: true } });
+      let user = existing;
+
+      if (!user) {
+        const initialPassword = crypto.randomBytes(6).toString('base64url') + '1A';
+        const passwordHash = await bcrypt.hash(initialPassword, 10);
+        user = await prisma.user.create({
+          data: {
+            email,
+            passwordHash,
+            name: studentName,
+            role: 'STUDENT',
+            accountType: 'SCHOOL',
+            mustChangePassword: true,
+            profile: {
+              create: {
+                schoolName: studentItem.schoolName || null,
+                grade: studentItem.grade ? Number(studentItem.grade) : null,
+                majorTrack: studentItem.majorTrack || null,
+                city: studentItem.city || null,
+              }
             }
-          }
-        },
-        include: { profile: true }
-      });
+          },
+          include: { profile: true }
+        });
+        createdAccounts.push({ email, initialPassword });
+      } else {
+        user = await prisma.user.update({
+          where: { email },
+          data: { name: studentName },
+          include: { profile: true }
+        });
+      }
 
       if (user.profile && Array.isArray(studentItem.records)) {
         importedStudentsCount++;
         for (const rec of studentItem.records) {
+          const semester = Number(rec.semester);
+          const score = Number(rec.score);
+          const kkm = rec.kkm ? Number(rec.kkm) : 75.0;
+          const subject = String(rec.subject || '').trim();
+          if (!Number.isInteger(semester) || semester < 1 || semester > 6 || !subject || !Number.isFinite(score) || score < 0 || score > 100) {
+            continue;
+          }
           await prisma.academicRecord.upsert({
             where: {
               profileId_semester_subject: {
                 profileId: user.profile.id,
-                semester: Number(rec.semester),
-                subject: String(rec.subject),
+                semester,
+                subject,
               }
             },
-            update: {
-              score: Number(rec.score),
-              kkm: rec.kkm ? Number(rec.kkm) : 75.0,
-            },
+            update: { score, kkm },
             create: {
               profileId: user.profile.id,
-              semester: Number(rec.semester),
-              subject: String(rec.subject),
-              score: Number(rec.score),
-              kkm: rec.kkm ? Number(rec.kkm) : 75.0,
+              semester,
+              subject,
+              score,
+              kkm,
             }
           });
           importedRecordsCount++;
@@ -72,6 +93,7 @@ export const importExcelRapor = async (req: AuthRequest, res: Response) => {
       message: 'Bulk e-Rapor Excel import completed successfully',
       importedStudentsCount,
       importedRecordsCount,
+      createdAccounts,
     });
   } catch (error: any) {
     console.error('importExcelRapor error:', error);
@@ -79,58 +101,10 @@ export const importExcelRapor = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// 2. Individual PDF / Image Rapor OCR Extraction (Gemini AI Vision)
+// 2. Individual PDF / Image Rapor OCR Extraction (disabled until real OCR is wired to prevent overwriting real student data)
 export const uploadPdfRapor = async (req: AuthRequest, res: Response) => {
-  try {
-    if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
-
-    const { pdfBase64, semester } = req.body;
-
-    if (!pdfBase64) {
-      return res.status(400).json({ error: 'PDF or image base64 data required' });
-    }
-
-    // Extracted mock OCR structure fallback (simulating Gemini Vision OCR extraction)
-    const extractedRecords = [
-      { semester: semester || 5, subject: 'Matematika Wajib', score: 92, kkm: 75 },
-      { semester: semester || 5, subject: 'Fisika', score: 90, kkm: 75 },
-      { semester: semester || 5, subject: 'Kimia', score: 88, kkm: 75 },
-      { semester: semester || 5, subject: 'Bahasa Indonesia', score: 94, kkm: 75 },
-      { semester: semester || 5, subject: 'Bahasa Inggris', score: 91, kkm: 75 },
-    ];
-
-    const profile = await prisma.studentProfile.findUnique({
-      where: { userId: req.user.id }
-    });
-
-    if (profile) {
-      for (const item of extractedRecords) {
-        await prisma.academicRecord.upsert({
-          where: {
-            profileId_semester_subject: {
-              profileId: profile.id,
-              semester: item.semester,
-              subject: item.subject,
-            }
-          },
-          update: { score: item.score, kkm: item.kkm },
-          create: {
-            profileId: profile.id,
-            semester: item.semester,
-            subject: item.subject,
-            score: item.score,
-            kkm: item.kkm
-          }
-        });
-      }
-    }
-
-    return res.status(200).json({
-      message: 'PDF Rapor scanned & extracted via AI Vision OCR successfully',
-      extractedRecords
-    });
-  } catch (error) {
-    console.error('uploadPdfRapor error:', error);
-    return res.status(500).json({ error: 'Failed to process PDF Rapor upload' });
-  }
+  return res.status(501).json({
+    error: 'Scan PDF rapor otomatis belum aktif di server. Gunakan impor Excel atau input rapor manual.',
+    code: 'NOT_IMPLEMENTED',
+  });
 };

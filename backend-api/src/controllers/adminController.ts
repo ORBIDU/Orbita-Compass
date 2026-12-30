@@ -114,12 +114,14 @@ export const updateUserRole = async (req: AuthRequest, res: Response) => {
 export const createStudent = async (req: AuthRequest, res: Response) => {
   try {
     const { name, email, schoolName, grade, city, initialPassword } = req.body;
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
 
-    if (!email || !name) {
+    if (!normalizedEmail || !trimmedName) {
       return res.status(400).json({ error: 'Email and name are required' });
     }
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (existingUser) {
       return res.status(409).json({ error: 'User with this email already exists' });
     }
@@ -129,10 +131,11 @@ export const createStudent = async (req: AuthRequest, res: Response) => {
 
     const user = await prisma.user.create({
       data: {
-        email,
+        email: normalizedEmail,
         passwordHash,
-        name,
+        name: trimmedName,
         role: 'STUDENT',
+        accountType: 'SCHOOL',
         mustChangePassword: true,
         profile: {
           create: {
@@ -179,13 +182,15 @@ export const createStudentsBulk = async (req: AuthRequest, res: Response) => {
 
     for (let i = 0; i < students.length; i++) {
       const s = students[i];
-      if (!s.email || !s.name) {
+      const normalizedEmail = typeof s?.email === 'string' ? s.email.trim().toLowerCase() : '';
+      const trimmedName = typeof s?.name === 'string' ? s.name.trim() : '';
+      if (!normalizedEmail || !trimmedName) {
         errors.push({ row: i + 1, message: 'Name and email are required' });
         skipped++;
         continue;
       }
 
-      const existing = await prisma.user.findUnique({ where: { email: s.email } });
+      const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
       if (existing) {
         errors.push({ row: i + 1, message: 'Email sudah terdaftar' });
         skipped++;
@@ -197,10 +202,11 @@ export const createStudentsBulk = async (req: AuthRequest, res: Response) => {
 
       await prisma.user.create({
         data: {
-          email: s.email,
+          email: normalizedEmail,
           passwordHash,
-          name: s.name,
+          name: trimmedName,
           role: 'STUDENT',
+          accountType: 'SCHOOL',
           mustChangePassword: true,
           profile: {
             create: {
@@ -212,7 +218,7 @@ export const createStudentsBulk = async (req: AuthRequest, res: Response) => {
         }
       });
 
-      accounts.push({ row: i + 1, email: s.email, initialPassword });
+      accounts.push({ row: i + 1, email: normalizedEmail, initialPassword });
       created++;
     }
 

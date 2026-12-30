@@ -13,6 +13,8 @@ import { GuestOnly, RequireAdmin, RequireAuth, RequireBk, RequireWali } from "@/
 const LandingPage = lazy(() => import("@/app/LandingPage"));
 const UntukSekolahPage = lazy(() => import("@/app/UntukSekolahPage"));
 const TentangKamiPage = lazy(() => import("@/app/TentangKamiPage"));
+const SyaratKetentuanPage = lazy(() => import("@/app/SyaratKetentuanPage"));
+const KebijakanPrivasiPage = lazy(() => import("@/app/KebijakanPrivasiPage"));
 const ProfilPage = lazy(() => import("@/app/ProfilPage"));
 
 const AuthPage = lazy(() => import("@/app/AuthPage"));
@@ -79,6 +81,8 @@ export const router = createBrowserRouter([
               { path: "/sekolah", element: <UntukSekolahPage /> },
               { path: "/untuk-sekolah", element: <Navigate to={ROUTES.untukSekolah} replace /> },
               { path: "/tentang-kami", element: <TentangKamiPage /> },
+              { path: "/syarat-ketentuan", element: <SyaratKetentuanPage /> },
+              { path: "/kebijakan-privasi", element: <KebijakanPrivasiPage /> },
               // FAQ pindah ke bagian bawah beranda.
               { path: "/faq", element: <Navigate to={ROUTES.faq} replace /> },
               // Pengenalan Latihan Soal (12E): terbuka untuk semua, tombolnya ke dashboard atau Daftar.

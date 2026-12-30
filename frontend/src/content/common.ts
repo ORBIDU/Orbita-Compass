@@ -29,6 +29,8 @@ export const PAGE_TITLES = {
   masuk: "Masuk",
   daftar: "Daftar",
   aktivasi: "Aktivasi akun",
+  syaratKetentuan: "Syarat & Ketentuan",
+  kebijakanPrivasi: "Kebijakan Privasi",
   notFound: "Halaman tidak ditemukan",
   error: "Terjadi kesalahan",
   latihan: "Latihan",

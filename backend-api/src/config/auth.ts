@@ -66,7 +66,7 @@ async function createAuthContext() {
     importEsm<BetterAuthNodeModule>(pathToFileURL(nodePath).href),
   ]);
 
-  const baseURL = process.env.BETTER_AUTH_URL || `http://localhost:${process.env.PORT || 5000}`;
+  const baseURL = (process.env.BETTER_AUTH_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, '');
 
   const auth = betterAuth({
     secret,
@@ -82,6 +82,8 @@ async function createAuthContext() {
       fields: { image: 'avatarUrl' },
       additionalFields: {
         role: { type: 'string', input: false, defaultValue: 'STUDENT' },
+        // Pendaftaran lewat Better Auth (daftar mandiri / Google) selalu berjenis PUBLIC.
+        accountType: { type: 'string', input: false, defaultValue: 'PUBLIC' },
       },
     },
     emailAndPassword: {

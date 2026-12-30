@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { prisma } from '../config/prisma';
 import { AuthRequest } from '../middleware/auth';
 import { generateQuestions, getBlueprintTaxonomy } from '../services/aiQuestionService';
-import { drawPracticeQuestions } from '../services/practiceDrawService';
+import { drawPracticeQuestions, soalLayak } from '../services/practiceDrawService';
 
 export const getUniversities = async (req: Request, res: Response) => {
   try {
@@ -174,8 +174,13 @@ export const getPracticeQuestions = async (req: Request, res: Response) => {
       whereCondition.subtest = { contains: subtestStr, mode: 'insensitive' };
     }
 
-    // Diacak supaya soal tidak selalu sama (sebelumnya selalu soal terlama).
-    const ids = (await prisma.questionBank.findMany({ where: whereCondition, select: { id: true } }))
+    // Diacak dan disaring soalLayak() supaya soal PDF rusak tidak ikut keluar.
+    const candidates = await prisma.questionBank.findMany({
+      where: whereCondition,
+      select: { id: true, question: true, optionsJson: true }
+    });
+    const ids = candidates
+      .filter((q) => soalLayak(q.question, q.optionsJson))
       .map((q) => q.id)
       .sort(() => Math.random() - 0.5)
       .slice(0, limitNum);
@@ -183,10 +188,11 @@ export const getPracticeQuestions = async (req: Request, res: Response) => {
 
     // Fallback if specific subtest or category not yet in DB
     if (dbQuestions.length === 0) {
-      dbQuestions = await prisma.questionBank.findMany({
+      const fallback = await prisma.questionBank.findMany({
         where: { category: { in: ['snbt', 'utbk'] } },
-        take: limitNum
+        take: limitNum * 2
       });
+      dbQuestions = fallback.filter((q) => soalLayak(q.question, q.optionsJson)).slice(0, limitNum);
     }
 
     // Questions returned WITHOUT answerIndex and explanation (Contract 1.5)
@@ -234,12 +240,14 @@ export const submitPracticeAnswers = async (req: AuthRequest, res: Response) => 
     const questionIds = Object.keys(answersObj);
 
     let correctCount = 0;
+    let validQuestionCount = 0;
     const reviewItems: any[] = [];
 
     if (questionIds.length > 0) {
       const questions = await prisma.questionBank.findMany({
         where: { id: { in: questionIds } }
       });
+      validQuestionCount = questions.length;
 
       for (const q of questions) {
         const raw = answersObj[q.id];
@@ -260,8 +268,8 @@ export const submitPracticeAnswers = async (req: AuthRequest, res: Response) => 
       }
     }
 
-    const totalQuestions = Math.max(1, questionIds.length);
-    const calculatedScore = Math.min(maxScore, Math.round((correctCount / totalQuestions) * maxScore));
+    const totalQuestions = validQuestionCount;
+    const calculatedScore = totalQuestions > 0 ? Math.min(maxScore, Math.round((correctCount / totalQuestions) * maxScore)) : 0;
 
     const session = await prisma.tryoutSession.create({
       data: {

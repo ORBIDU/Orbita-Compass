@@ -10,6 +10,7 @@ export const analyzeCompass = async (req: AuthRequest, res: Response) => {
     const profile = await prisma.studentProfile.findUnique({
       where: { userId: req.user.id },
       include: {
+        user: { select: { name: true, email: true } },
         academicRecords: true,
         achievements: true,
         reflection: true,
@@ -21,10 +22,20 @@ export const analyzeCompass = async (req: AuthRequest, res: Response) => {
 
     if (!profile) return res.status(404).json({ error: 'Profile not found' });
 
+    const parseJsonArray = (raw: string | null | undefined): string[] => {
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch {
+        return raw.split(',').map((s) => s.trim()).filter(Boolean);
+      }
+    };
+
     // Prepare payload for Python AI Engine
     const payload = {
       student_id: profile.id,
-      name: req.user.email,
+      name: profile.user.name,
       grade: profile.grade,
       major_track: profile.majorTrack,
       target_ptn: profile.targetPtn?.name || 'Universitas Indonesia',
@@ -41,32 +52,38 @@ export const analyzeCompass = async (req: AuthRequest, res: Response) => {
         year: a.year
       })),
       assessment: profile.assessment || {
-        technology: 85,
-        research: 75,
-        creativity: 80,
-        leadership: 70,
-        communication: 75
+        technology: 0,
+        research: 0,
+        creativity: 0,
+        leadership: 0,
+        communication: 0
       },
-      reflection: profile.reflection || {
-        interests: ['Software Engineering', 'AI & Data Science'],
-        careerGoals: ['AI Engineer', 'Tech Entrepreneur'],
-        motivation: 'Ingin membangun platform berdampak untuk pendidikan.'
-      }
+      reflection: profile.reflection
+        ? {
+            interests: parseJsonArray(profile.reflection.interests),
+            careerGoals: parseJsonArray(profile.reflection.careerGoals),
+            motivation: profile.reflection.motivation || ''
+          }
+        : {
+            interests: [],
+            careerGoals: [],
+            motivation: ''
+          }
     };
 
     // Call Python FastAPI AI Engine
     const aiResult = await triggerAiAnalysis(payload);
 
-    // Save/Update Compass Analysis output in PostgreSQL DB
+    // Save/Update Compass Analysis output in PostgreSQL DB (preserve 0 scores via ??)
     const compassAnalysis = await prisma.compassAnalysis.create({
       data: {
         profileId: profile.id,
-        confidenceScore: aiResult.confidence_score || 88.5,
-        interestAlignmentPct: aiResult.interest_alignment_pct || 92.0,
-        competencyAlignmentPct: aiResult.competency_alignment_pct || 85.0,
-        careerAlignmentStatus: aiResult.career_alignment_status || 'ALIGNED',
-        aiSummary: aiResult.ai_summary || 'Siswa menunjukkan potensi sangat kuat di bidang Saintek dan Software Engineering.',
-        topStrengths: JSON.stringify(aiResult.top_strengths || ['Analitis Tinggi', 'Problem Solving', 'Pemrograman']),
+        confidenceScore: aiResult.confidence_score ?? 0,
+        interestAlignmentPct: aiResult.interest_alignment_pct ?? 0,
+        competencyAlignmentPct: aiResult.competency_alignment_pct ?? 0,
+        careerAlignmentStatus: aiResult.career_alignment_status || 'MISALIGNED',
+        aiSummary: aiResult.ai_summary || '',
+        topStrengths: JSON.stringify(aiResult.top_strengths || []),
         recommendedMajors: JSON.stringify(aiResult.recommended_majors || []),
         recommendedUnivs: JSON.stringify(aiResult.recommended_univs || []),
         recommendedCareers: JSON.stringify(aiResult.recommended_careers || []),

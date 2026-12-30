@@ -84,12 +84,14 @@ async function answeredIds(profileId: string): Promise<Set<string>> {
   return ids;
 }
 
-/** Sisa kuota soal AI hari ini (seluruh aplikasi). */
+/** Sisa kuota soal AI hari ini (seluruh aplikasi, reset pukul 00:00 WIB / UTC+7). */
 async function aiQuotaLeft(): Promise<number> {
   const limit = Math.max(0, Number(process.env.AI_DAILY_LIMIT ?? 100) || 0);
   if (limit === 0) return 0;
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
+  const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+  const wibNow = new Date(Date.now() + WIB_OFFSET_MS);
+  const startWibUtcMs = Date.UTC(wibNow.getUTCFullYear(), wibNow.getUTCMonth(), wibNow.getUTCDate()) - WIB_OFFSET_MS;
+  const start = new Date(startWibUtcMs);
   const used = await prisma.questionBank.count({
     where: { source: { startsWith: AI_SOURCE_PREFIX }, createdAt: { gte: start } }
   });

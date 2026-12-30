@@ -182,11 +182,8 @@ export async function generateQuestions(options: GenerateQuestionOptions): Promi
   }
 
   // High-fidelity fallback synthesis from the 1,051 master questions archive
+  // Jangan simpan ulang soal arsip ke QuestionBank agar tidak menduplikasi data.
   const fallbackQuestions = synthesizeFromArchive(category, targetSubtest, targetTopic, count, difficulty);
-
-  if (options.saveToBank && fallbackQuestions.length > 0) {
-    await saveQuestionsToBank(fallbackQuestions);
-  }
 
   return {
     success: true,

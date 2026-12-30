@@ -13,7 +13,7 @@ async function main() {
 
   // Fetch UGM for demo profiles (UI untuk siswa@orbidu.id ada di demoSiswa.ts)
   const ugm = await prisma.university.findFirst({ where: { code: '361' } });
-  const manUGM = await prisma.major.findFirst({ where: { name: { contains: 'Manajemen' } } });
+  const manUGM = await prisma.major.findFirst({ where: { ...(ugm ? { universityId: ugm.id } : {}), name: { contains: 'Manajemen' } } });
 
   const passwordHash = await bcrypt.hash('password123', 10);
 

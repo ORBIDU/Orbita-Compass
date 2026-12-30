@@ -21,6 +21,7 @@ function publicUser(user: UserWithProfile) {
     email: user.email,
     name: user.name,
     role: user.role,
+    accountType: user.accountType,
     avatarUrl: user.avatarUrl,
     mustChangePassword: user.mustChangePassword,
     parentConsentAt: user.parentConsentAt,
@@ -64,6 +65,7 @@ export const register = async (req: AuthRequest, res: Response) => {
         passwordHash,
         name: String(name).trim(),
         role: 'STUDENT',
+        accountType: 'SCHOOL',
         mustChangePassword: true,
         profile: {
           create: {
@@ -123,10 +125,11 @@ export const registerPublic = async (req: Request, res: Response) => {
       where: { id: response.user.id },
       data: {
         role: 'STUDENT',
+        accountType: 'PUBLIC',
         mustChangePassword: false,
         parentConsentAt: parentConsent === true ? now : null,
         termsAcceptedAt: hasConsents ? now : null,
-        termsVersion: hasConsents ? '2026-1' : null,
+        termsVersion: hasConsents ? '2026-10' : null,
         // Profil kosong sudah dibuat hook Better Auth (config/auth.ts), jadi cukup diisi.
         profile: {
           update: {
@@ -160,11 +163,20 @@ export const login = async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const existing = await prisma.user.findUnique({ where: { email: normalizedEmail }, select: { id: true } });
+    const existing = await prisma.user.findUnique({ where: { email: normalizedEmail }, select: { id: true, passwordHash: true } });
     if (!existing) {
       return res.status(401).json({ error: 'Email atau password salah', code: 'INVALID_CREDENTIALS' });
     }
     await syncLegacyPassword(existing.id);
+
+    const credAccount = await prisma.account.findFirst({ where: { userId: existing.id, providerId: 'credential' }, select: { id: true } });
+    if (!credAccount) {
+      const googleAccount = await prisma.account.findFirst({ where: { userId: existing.id, providerId: 'google' }, select: { id: true } });
+      if (googleAccount) {
+        return res.status(401).json({ error: 'Akun ini terdaftar lewat Google. Silakan masuk dengan Google.', code: 'GOOGLE_ACCOUNT_ONLY' });
+      }
+      return res.status(401).json({ error: 'Email atau password salah', code: 'INVALID_CREDENTIALS' });
+    }
 
     const { auth, fromNodeHeaders } = await getAuth();
     const { headers } = await auth.api.signInEmail({

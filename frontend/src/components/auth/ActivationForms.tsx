@@ -1,4 +1,6 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { Link } from "react-router-dom";
+import { ROUTES } from "@/config/navigation";
 import { AKTIVASI } from "@/content/auth";
 import { passwordProblem } from "@/lib/password";
 import { ApiError } from "@/services/http";
@@ -169,9 +171,13 @@ export function ConsentForm({ onSubmit }: { onSubmit: (consent: { terms: boolean
         error={errors.terms}
       >
         {C.terms.before}
-        <strong className="font-semibold">{C.terms.terms}</strong>
+        <Link to={ROUTES.syaratKetentuan} target="_blank" rel="noopener noreferrer" className="font-semibold text-orbit-1 hover:underline">
+          {C.terms.terms}
+        </Link>
         {C.terms.between}
-        <strong className="font-semibold">{C.terms.privacy}</strong>
+        <Link to={ROUTES.kebijakanPrivasi} target="_blank" rel="noopener noreferrer" className="font-semibold text-orbit-1 hover:underline">
+          {C.terms.privacy}
+        </Link>
         {C.terms.after}
       </ConsentCheckbox>
       <SubmitButton loading={submitting} label={C.submit} loadingLabel={C.submitting} />

@@ -1,5 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { ROUTES } from "@/config/navigation";
 import { ApiError } from "@/services/http";
 import { passwordProblem } from "@/lib/password";
 import { AKTIVASI, AUTH_DAFTAR, AUTH_ERRORS, AUTH_FIELDS } from "@/content/auth";
@@ -158,9 +160,13 @@ export default function DaftarForm() {
         error={errors.terms}
       >
         {C.terms.before}
-        <strong className="font-semibold">{C.terms.terms}</strong>
+        <Link to={ROUTES.syaratKetentuan} target="_blank" rel="noopener noreferrer" className="font-semibold text-orbit-1 hover:underline">
+          {C.terms.terms}
+        </Link>
         {C.terms.between}
-        <strong className="font-semibold">{C.terms.privacy}</strong>
+        <Link to={ROUTES.kebijakanPrivasi} target="_blank" rel="noopener noreferrer" className="font-semibold text-orbit-1 hover:underline">
+          {C.terms.privacy}
+        </Link>
         {C.terms.after}
       </ConsentCheckbox>
 

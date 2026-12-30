@@ -7,6 +7,7 @@ import {
   deleteAvatar,
   getRapor,
   saveRapor,
+  saveRaporSemester,
   saveAchievement,
   deleteAchievement,
   saveAssessment
@@ -16,28 +17,27 @@ import { authenticateToken, requireRole } from '../middleware/auth';
 
 const router = Router();
 
-router.use(authenticateToken);
-
-// Profile
-router.get('/profile', getProfile);
-router.put('/profile', updateProfile);
-router.put('/profile/nickname', updateNickname);
-router.post('/profile/avatar', updateAvatar);
-router.delete('/profile/avatar', deleteAvatar);
+// Profile (pasang authenticateToken per-route agar tidak memblokir router lain di /api/v1/*)
+router.get('/profile', authenticateToken, getProfile);
+router.put('/profile', authenticateToken, updateProfile);
+router.put('/profile/nickname', authenticateToken, updateNickname);
+router.post('/profile/avatar', authenticateToken, updateAvatar);
+router.delete('/profile/avatar', authenticateToken, deleteAvatar);
 
 // Rapor
-router.get('/rapor', getRapor);
-router.post('/rapor', saveRapor);
+router.get('/rapor', authenticateToken, getRapor);
+router.post('/rapor', authenticateToken, saveRapor);
+router.put('/rapor/semesters/:semester', authenticateToken, saveRaporSemester);
 
 // Bulk & OCR Rapor Import Endpoints (Admin & Teacher Only, Contract 13.2)
-router.post('/rapor/import-excel', requireRole('ADMIN', 'BK_TEACHER'), importExcelRapor);
-router.post('/rapor/upload-pdf', requireRole('ADMIN', 'BK_TEACHER'), uploadPdfRapor);
+router.post('/rapor/import-excel', authenticateToken, requireRole('ADMIN', 'BK_TEACHER'), importExcelRapor);
+router.post('/rapor/upload-pdf', authenticateToken, requireRole('ADMIN', 'BK_TEACHER'), uploadPdfRapor);
 
 // Achievements CRUD Endpoints
-router.post('/achievements', saveAchievement);
-router.delete('/achievements/:id', deleteAchievement);
+router.post('/achievements', authenticateToken, saveAchievement);
+router.delete('/achievements/:id', authenticateToken, deleteAchievement);
 
 // Assessment CRUD Endpoint
-router.post('/assessment', saveAssessment);
+router.post('/assessment', authenticateToken, saveAssessment);
 
 export default router;

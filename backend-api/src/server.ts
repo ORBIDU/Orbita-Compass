@@ -36,12 +36,20 @@ app.all(GOOGLE_LOGIN_PATHS, async (req: Request, res: Response, next: NextFuncti
 
 app.use(express.json({ limit: '10mb' }));
 
-// OpenAPI Swagger UI Documentation Endpoint
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+// OpenAPI Swagger UI Documentation Endpoint (dinonaktifkan di produksi kecuali ENABLE_SWAGGER=true)
+const enableSwagger = process.env.NODE_ENV !== 'production' || process.env.ENABLE_SWAGGER === 'true';
+if (enableSwagger) {
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+}
 
 // Health check endpoint
 app.get('/health', (req: Request, res: Response) => {
-  res.json({ status: 'ok', service: 'ORBIDU Compass Backend API', docs: 'http://localhost:5000/api-docs', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    service: 'ORBIDU Compass Backend API',
+    ...(enableSwagger ? { docs: '/api-docs' } : {}),
+    timestamp: new Date().toISOString()
+  });
 });
 
 // API Routes (v1)
@@ -75,8 +83,13 @@ app.use((req: Request, res: Response) => {
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   console.error('Unhandled Server Error:', err);
   const statusCode = err.status || err.statusCode || 500;
+  const isProd = process.env.NODE_ENV === 'production';
+  const safeMessage =
+    statusCode >= 500 && isProd
+      ? 'Terjadi kesalahan internal pada server'
+      : err.message || 'Terjadi kesalahan internal pada server';
   res.status(statusCode).json({
-    error: err.message || 'Terjadi kesalahan internal pada server Express API',
+    error: safeMessage,
     timestamp: new Date().toISOString()
   });
 });

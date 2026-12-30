@@ -43,7 +43,7 @@ export const getFeedbacks = async (req: Request, res: Response) => {
 
     return res.json({
       feedbacks,
-      averageRating: Math.round((avgRating._avg.rating || 4.8) * 10) / 10,
+      averageRating: avgRating._avg.rating !== null ? Math.round(avgRating._avg.rating * 10) / 10 : null,
       totalFeedbacks: avgRating._count.rating || 0
     });
   } catch (error) {

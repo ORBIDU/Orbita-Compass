@@ -1,7 +1,12 @@
 import axios from 'axios';
 
 const AI_ENGINE_URL = process.env.AI_ENGINE_URL || 'http://localhost:8000';
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+
+const toFiniteScore = (val: unknown, fallback: number): number => {
+  if (val === undefined || val === null || val === '') return fallback;
+  const num = Number(val);
+  return Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : fallback;
+};
 
 // --------------------------------------------------------------------------
 // 1. MATHEMATICAL SCORING ENGINE (TypeScript Implementation of scoring.py)
@@ -20,7 +25,7 @@ export function calculateScoringMetrics(
   if (academicRecords && academicRecords.length > 0) {
     const scores = academicRecords
       .filter((r) => r && typeof r === 'object')
-      .map((r) => Number(r.score) || 75.0);
+      .map((r) => toFiniteScore(r.score, 0));
     if (scores.length > 0) {
       avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
       const variance = scores.reduce((acc, val) => acc + Math.pow(val - avgScore, 2), 0) / scores.length;
@@ -29,12 +34,12 @@ export function calculateScoringMetrics(
     }
   }
 
-  // Interest Assessment Alignment
-  const techScore = Number(assessment.technology) || 70.0;
-  const researchScore = Number(assessment.research) || 70.0;
-  const creativityScore = Number(assessment.creativity) || 70.0;
-  const leadershipScore = Number(assessment.leadership) || 70.0;
-  const commScore = Number(assessment.communication) || 70.0;
+  // Interest Assessment Alignment (preserve 0 scores)
+  const techScore = toFiniteScore(assessment.technology, 0);
+  const researchScore = toFiniteScore(assessment.research, 0);
+  const creativityScore = toFiniteScore(assessment.creativity, 0);
+  const leadershipScore = toFiniteScore(assessment.leadership, 0);
+  const commScore = toFiniteScore(assessment.communication, 0);
   const avgAssessment = (techScore + researchScore + creativityScore + leadershipScore + commScore) / 5;
 
   let assessmentMatch = avgAssessment;
@@ -101,7 +106,8 @@ export async function generateGeminiInsights(
   const targetPtn = studentPayload.target_ptn || 'Universitas Indonesia';
   const targetMajor = studentPayload.target_major || 'Teknik Informatika';
   const majorTrack = studentPayload.major_track || 'IPA';
-  const apiKey = GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+  const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
 
   if (apiKey && apiKey !== 'your_gemini_api_key_here') {
     try {
@@ -128,7 +134,7 @@ Berikan output JSON valid murni tanpa markdown:
 }`;
 
       const res = await axios.post(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {
           contents: [{ parts: [{ text: prompt }] }]
         },

@@ -14,6 +14,11 @@ enum Role {
   ADMIN
 }
 
+enum AccountType {
+  SCHOOL
+  PUBLIC
+}
+
 enum AlignmentStatus {
   ALIGNED
   PARTIAL
@@ -38,6 +43,7 @@ model User {
   emailVerified      Boolean         @default(false)
   name               String
   role               Role            @default(STUDENT)
+  accountType        AccountType     @default(SCHOOL)
   avatarUrl          String?
   mustChangePassword Boolean         @default(false)
   parentConsentAt    DateTime?

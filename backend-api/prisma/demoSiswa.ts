@@ -6,7 +6,7 @@ export const DEMO_SISWA_EMAIL = 'siswa@orbidu.id';
 /** Buat akun siswa contoh beserta profil lengkapnya kalau belum ada. Akun yang sudah ada tidak diubah. */
 export async function upsertDemoSiswa(prisma: PrismaClient, passwordHash: string) {
   const ui = await prisma.university.findFirst({ where: { code: '311' } });
-  const csUI = await prisma.major.findFirst({ where: { name: { contains: 'Komputer' } } });
+  const csUI = await prisma.major.findFirst({ where: { ...(ui ? { universityId: ui.id } : {}), name: { contains: 'Komputer' } } });
 
   return prisma.user.upsert({
     where: { email: DEMO_SISWA_EMAIL },

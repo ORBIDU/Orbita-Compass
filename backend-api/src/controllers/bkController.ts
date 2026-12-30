@@ -31,14 +31,24 @@ export const createBooking = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: 'Missing required booking fields' });
     }
 
+    const parsedDate = new Date(bookingDate);
+    if (Number.isNaN(parsedDate.getTime())) {
+      return res.status(400).json({ error: 'Format tanggal booking tidak valid' });
+    }
+
+    const teacher = await prisma.user.findUnique({ where: { id: String(teacherId) }, select: { id: true, role: true } });
+    if (!teacher || teacher.role !== 'BK_TEACHER') {
+      return res.status(400).json({ error: 'Guru BK tidak ditemukan' });
+    }
+
     const booking = await prisma.bkBooking.create({
       data: {
         studentId: req.user.id,
-        teacherId,
-        bookingDate: new Date(bookingDate),
-        timeSlot,
-        topic,
-        notes,
+        teacherId: teacher.id,
+        bookingDate: parsedDate,
+        timeSlot: String(timeSlot).trim(),
+        topic: String(topic).trim(),
+        notes: typeof notes === 'string' ? notes.trim() : null,
         status: 'PENDING'
       }
     });
@@ -85,20 +95,38 @@ export const updateBookingStatus = async (req: AuthRequest, res: Response) => {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
 
     const { id } = req.params;
-    const { status, teacherNotes } = req.body; // CONFIRMED, COMPLETED, CANCELLED
+    const { status, teacherNotes } = req.body; // PENDING, CONFIRMED, COMPLETED, CANCELLED
+    const VALID_STATUSES = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'];
+
+    if (status && !VALID_STATUSES.includes(String(status))) {
+      return res.status(400).json({ error: 'Status booking tidak valid' });
+    }
 
     const booking = await prisma.bkBooking.findUnique({ where: { id } });
     if (!booking) return res.status(404).json({ error: 'Booking not found' });
 
-    // Only the teacher, student, or admin can update
-    const isOwner = booking.studentId === req.user.id || booking.teacherId === req.user.id || req.user.role === 'ADMIN';
-    if (!isOwner) {
+    const isStudent = req.user.role === 'STUDENT';
+    const isTeacher = req.user.role === 'BK_TEACHER' && booking.teacherId === req.user.id;
+    const isAdmin = req.user.role === 'ADMIN';
+    const isOwnStudentBooking = isStudent && booking.studentId === req.user.id;
+
+    if (!isAdmin && !isTeacher && !isOwnStudentBooking) {
       return res.status(403).json({ error: 'Kamu tidak berhak mengubah booking ini', code: 'FORBIDDEN' });
+    }
+
+    // Siswa hanya boleh membatalkan booking miliknya dan tidak boleh mengubah catatan guru.
+    if (isOwnStudentBooking) {
+      if (teacherNotes !== undefined) {
+        return res.status(403).json({ error: 'Siswa tidak berhak mengubah catatan guru BK', code: 'FORBIDDEN' });
+      }
+      if (status && status !== 'CANCELLED') {
+        return res.status(403).json({ error: 'Siswa hanya dapat membatalkan jadwal konseling', code: 'FORBIDDEN' });
+      }
     }
 
     const updateData: any = {};
     if (status) updateData.status = status;
-    if (teacherNotes !== undefined) updateData.teacherNotes = teacherNotes;
+    if ((isTeacher || isAdmin) && teacherNotes !== undefined) updateData.teacherNotes = teacherNotes;
 
     const updated = await prisma.bkBooking.update({
       where: { id },

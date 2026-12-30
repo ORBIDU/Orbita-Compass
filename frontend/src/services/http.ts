@@ -76,6 +76,17 @@ const EXPIRED_TOKEN_ERRORS = new Set(["Access token required", "Invalid or expir
 const MESSAGE_ID: Record<string, string> = {
   "Invalid credentials": "Email atau password salah.",
   "Email and password are required": "Email dan password wajib diisi.",
+  "Akun ini terdaftar lewat Google. Silakan masuk dengan Google.": "Akun ini terdaftar lewat Google. Silakan masuk dengan Google.",
+  "Password sekarang salah": "Password sekarang salah.",
+  "Password baru minimal 8 karakter": "Password baru minimal 8 karakter.",
+  "Password baru tidak boleh sama dengan password lama": "Password baru harus berbeda dari password lama.",
+  "Data rapor tidak valid": "Data rapor belum valid. Periksa semester dan rentang nilai (0–100).",
+  "Nilai rapor akun sekolah dikelola oleh pihak sekolah": "Nilai rapor akun sekolah dikelola oleh pihak sekolah.",
+  "Kelas harus 10, 11, atau 12": "Kelas harus 10, 11, atau 12.",
+  "Kampus target tidak ditemukan": "Kampus target tidak ditemukan.",
+  "Program studi target tidak ditemukan": "Program studi target tidak ditemukan.",
+  "Program studi tidak sesuai dengan kampus target": "Program studi tidak sesuai dengan kampus target.",
+  "Foto harus berupa gambar PNG/JPEG/WebP atau tautan HTTP(S) yang valid": "Foto harus berupa gambar PNG/JPEG/WebP yang valid.",
   "Profile not found": "Profil siswa belum ada.",
   "Student profile not found": "Profil siswa belum ada.",
   // Portal Admin (API_CONTRACT bagian 16)

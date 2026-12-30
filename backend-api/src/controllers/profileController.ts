@@ -27,13 +27,36 @@ export const getProfile = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// Update Profile - Student can ONLY update targetPtnId, targetMajorId, and nickname (Contract 13.2)
+// Update Profile - School data is LOCKED for SCHOOL students (Contract 13.2),
+// but PUBLIC self-registered students may fill/update grade, schoolName, and city (Contract 19.4).
 export const updateProfile = async (req: AuthRequest, res: Response) => {
   try {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
 
     const { schoolName, grade, majorTrack, city, targetPtnId, targetMajorId, nickname } = req.body;
     const isStudent = req.user.role === 'STUDENT';
+    const currentUser = isStudent
+      ? await prisma.user.findUnique({ where: { id: req.user.id }, select: { accountType: true } })
+      : null;
+    const canEditSchoolInfo = !isStudent || currentUser?.accountType === 'PUBLIC';
+
+    // Validate target PTN / Major relation when supplied
+    if (targetPtnId) {
+      const ptn = await prisma.university.findUnique({ where: { id: String(targetPtnId) }, select: { id: true } });
+      if (!ptn) return res.status(400).json({ error: 'Kampus target tidak ditemukan' });
+    }
+    if (targetMajorId) {
+      const major = await prisma.major.findUnique({ where: { id: String(targetMajorId) }, select: { id: true, universityId: true } });
+      if (!major) return res.status(400).json({ error: 'Program studi target tidak ditemukan' });
+      if (targetPtnId && major.universityId !== String(targetPtnId)) {
+        return res.status(400).json({ error: 'Program studi tidak sesuai dengan kampus target' });
+      }
+    }
+
+    const parsedGrade = grade !== undefined && grade !== null && grade !== '' ? Number(grade) : null;
+    if (parsedGrade !== null && (!Number.isInteger(parsedGrade) || ![10, 11, 12].includes(parsedGrade))) {
+      return res.status(400).json({ error: 'Kelas harus 10, 11, atau 12' });
+    }
 
     // Prepare update data
     const updateData: any = {};
@@ -41,12 +64,11 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
     if (targetPtnId !== undefined) updateData.targetPtnId = targetPtnId || null;
     if (targetMajorId !== undefined) updateData.targetMajorId = targetMajorId || null;
 
-    // School data is LOCKED for students, only Admin / Teachers can modify (Contract 13.2)
-    if (!isStudent) {
-      if (schoolName !== undefined) updateData.schoolName = schoolName;
-      if (grade !== undefined) updateData.grade = grade ? Number(grade) : null;
-      if (majorTrack !== undefined) updateData.majorTrack = majorTrack;
-      if (city !== undefined) updateData.city = city;
+    if (canEditSchoolInfo) {
+      if (schoolName !== undefined) updateData.schoolName = typeof schoolName === 'string' && schoolName.trim() ? schoolName.trim().slice(0, 120) : null;
+      if (grade !== undefined) updateData.grade = parsedGrade;
+      if (city !== undefined) updateData.city = typeof city === 'string' && city.trim() ? city.trim().slice(0, 80) : null;
+      if (!isStudent && majorTrack !== undefined) updateData.majorTrack = majorTrack;
     }
 
     const profile = await prisma.studentProfile.upsert({
@@ -55,10 +77,10 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
       create: {
         userId: req.user.id,
         nickname: nickname ? String(nickname).trim().slice(0, 20) : null,
-        schoolName: isStudent ? null : schoolName || null,
-        grade: isStudent ? null : grade ? Number(grade) : null,
-        majorTrack: isStudent ? null : majorTrack || null,
-        city: isStudent ? null : city || null,
+        schoolName: canEditSchoolInfo && typeof schoolName === 'string' && schoolName.trim() ? schoolName.trim().slice(0, 120) : null,
+        grade: canEditSchoolInfo ? parsedGrade : null,
+        majorTrack: !isStudent ? majorTrack || null : null,
+        city: canEditSchoolInfo && typeof city === 'string' && city.trim() ? city.trim().slice(0, 80) : null,
         targetPtnId: targetPtnId || null,
         targetMajorId: targetMajorId || null,
       },
@@ -101,6 +123,17 @@ export const updateAvatar = async (req: AuthRequest, res: Response) => {
   try {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
     const { avatarUrl } = req.body;
+
+    if (avatarUrl !== null && avatarUrl !== undefined && avatarUrl !== '') {
+      if (typeof avatarUrl !== 'string') {
+        return res.status(400).json({ error: 'Format foto tidak valid' });
+      }
+      const isSafeDataImage = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(avatarUrl);
+      const isSafeHttpUrl = /^https?:\/\//i.test(avatarUrl);
+      if ((!isSafeDataImage && !isSafeHttpUrl) || avatarUrl.length > 3_000_000) {
+        return res.status(400).json({ error: 'Foto harus berupa gambar PNG/JPEG/WebP atau tautan HTTP(S) yang valid' });
+      }
+    }
 
     const user = await prisma.user.update({
       where: { id: req.user.id },
@@ -153,12 +186,24 @@ export const saveRapor = async (req: AuthRequest, res: Response) => {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
 
     const { records, studentUserId } = req.body;
-    const targetUserId = (req.user.role === 'ADMIN' || req.user.role === 'BK_TEACHER') && studentUserId
-      ? studentUserId
-      : req.user.id;
+    const isStaff = req.user.role === 'ADMIN' || req.user.role === 'BK_TEACHER';
+    const targetUserId = isStaff && studentUserId ? String(studentUserId) : req.user.id;
 
     if (!Array.isArray(records)) {
       return res.status(400).json({ error: 'Records must be an array' });
+    }
+
+    // Validasi tiap baris nilai rapor (semester 1–6, nilai 0–100)
+    const validated: { semester: number; subject: string; score: number; kkm: number }[] = [];
+    for (const item of records) {
+      const semester = Number(item?.semester);
+      const subject = typeof item?.subject === 'string' ? item.subject.trim() : '';
+      const score = Number(item?.score);
+      const kkm = item?.kkm !== undefined && item?.kkm !== null && item?.kkm !== '' ? Number(item.kkm) : 75.0;
+      if (!Number.isInteger(semester) || semester < 1 || semester > 6 || !subject || !Number.isFinite(score) || score < 0 || score > 100 || !Number.isFinite(kkm) || kkm < 0 || kkm > 100) {
+        return res.status(400).json({ error: 'Data rapor tidak valid' });
+      }
+      validated.push({ semester, subject: subject.slice(0, 100), score, kkm });
     }
 
     const profile = await prisma.studentProfile.findUnique({
@@ -167,30 +212,30 @@ export const saveRapor = async (req: AuthRequest, res: Response) => {
 
     if (!profile) return res.status(404).json({ error: 'Profile not found' });
 
-    const upsertPromises = records.map((item: any) =>
-      prisma.academicRecord.upsert({
-        where: {
-          profileId_semester_subject: {
+    await prisma.$transaction(
+      validated.map((item) =>
+        prisma.academicRecord.upsert({
+          where: {
+            profileId_semester_subject: {
+              profileId: profile.id,
+              semester: item.semester,
+              subject: item.subject,
+            }
+          },
+          update: {
+            score: item.score,
+            kkm: item.kkm,
+          },
+          create: {
             profileId: profile.id,
-            semester: Number(item.semester),
-            subject: String(item.subject),
+            semester: item.semester,
+            subject: item.subject,
+            score: item.score,
+            kkm: item.kkm,
           }
-        },
-        update: {
-          score: Number(item.score),
-          kkm: item.kkm !== undefined ? Number(item.kkm) : 75.0,
-        },
-        create: {
-          profileId: profile.id,
-          semester: Number(item.semester),
-          subject: String(item.subject),
-          score: Number(item.score),
-          kkm: item.kkm !== undefined ? Number(item.kkm) : 75.0,
-        }
-      })
+        })
+      )
     );
-
-    await Promise.all(upsertPromises);
 
     const updatedRecords = await prisma.academicRecord.findMany({
       where: { profileId: profile.id },
@@ -201,6 +246,73 @@ export const saveRapor = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     console.error('saveRapor error:', error);
     return res.status(500).json({ error: 'Failed to save academic records' });
+  }
+};
+
+// Replace one semester of academic records for self-registered PUBLIC students (Contract 19.5)
+export const saveRaporSemester = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+
+    const semester = Number(req.params.semester);
+    if (!Number.isInteger(semester) || semester < 1 || semester > 6) {
+      return res.status(400).json({ error: 'Semester harus antara 1 sampai 6' });
+    }
+
+    const isStudent = req.user.role === 'STUDENT';
+    if (isStudent) {
+      const user = await prisma.user.findUnique({ where: { id: req.user.id }, select: { accountType: true } });
+      if (user?.accountType !== 'PUBLIC') {
+        return res.status(403).json({ error: 'Nilai rapor akun sekolah dikelola oleh pihak sekolah', code: 'FORBIDDEN' });
+      }
+    }
+
+    const { subjects } = req.body;
+    if (!Array.isArray(subjects)) {
+      return res.status(400).json({ error: 'Subjects must be an array' });
+    }
+
+    const dedup = new Map<string, number>();
+    for (const row of subjects) {
+      const subject = typeof row?.subject === 'string' ? row.subject.trim().slice(0, 100) : '';
+      const score = Number(row?.score);
+      if (!subject || !Number.isFinite(score) || score < 0 || score > 100) {
+        return res.status(400).json({ error: 'Data rapor tidak valid' });
+      }
+      dedup.set(subject, Math.round(score * 100) / 100);
+    }
+
+    const profile = await prisma.studentProfile.upsert({
+      where: { userId: req.user.id },
+      update: {},
+      create: { userId: req.user.id },
+      select: { id: true }
+    });
+
+    await prisma.$transaction(async (tx) => {
+      await tx.academicRecord.deleteMany({ where: { profileId: profile.id, semester } });
+      if (dedup.size > 0) {
+        await tx.academicRecord.createMany({
+          data: Array.from(dedup.entries()).map(([subject, score]) => ({
+            profileId: profile.id,
+            semester,
+            subject,
+            score,
+            kkm: 75.0
+          }))
+        });
+      }
+    });
+
+    const updated = await prisma.academicRecord.findMany({
+      where: { profileId: profile.id, semester },
+      orderBy: { subject: 'asc' }
+    });
+
+    return res.json({ message: 'Rapor semester updated successfully', semester, academicRecords: updated });
+  } catch (error) {
+    console.error('saveRaporSemester error:', error);
+    return res.status(500).json({ error: 'Failed to save semester academic records' });
   }
 };
 

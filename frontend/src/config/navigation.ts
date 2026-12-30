@@ -26,6 +26,8 @@ export const ROUTES = {
   /** Halaman untuk sekolah, guru BK, dan wali kelas (Kemitraan Sekolah). */
   untukSekolah: "/sekolah",
   tentangKami: "/tentang-kami",
+  syaratKetentuan: "/syarat-ketentuan",
+  kebijakanPrivasi: "/kebijakan-privasi",
   /** FAQ dan Hubungi Kami ada di bagian paling bawah beranda. */
   faq: "/#faq",
   kontak: "/#kontak",
