@@ -6,6 +6,7 @@ export interface GeminiCallOptions {
 }
 
 const PLACEHOLDER_KEYS = new Set(['your_gemini_api_key_here']);
+const DEFAULT_GEMINI_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 const RATE_LIMIT_COOLDOWN_MS = 60_000; // 1 menit
 const INVALID_KEY_COOLDOWN_MS = 10 * 60_000; // 10 menit
 
@@ -40,8 +41,19 @@ export function hasGeminiApiKey(): boolean {
   return getGeminiApiKeys().length > 0;
 }
 
+export function getGeminiModels(override?: string): string[] {
+  const envModels = parseKeyList(process.env.GEMINI_MODELS);
+  const combined = [
+    ...(override ? [override.trim()] : []),
+    ...(process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL.trim()] : []),
+    ...envModels,
+    ...DEFAULT_GEMINI_MODELS,
+  ].filter(Boolean);
+  return Array.from(new Set(combined));
+}
+
 export function getGeminiModel(override?: string): string {
-  return override || process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+  return getGeminiModels(override)[0];
 }
 
 function getOrderedCandidates(keys: string[]): { key: string; index: number }[] {
@@ -89,39 +101,55 @@ export async function callGeminiGenerateContent(body: Record<string, any>, optio
     throw err;
   }
 
-  const model = getGeminiModel(options.model);
+  const models = getGeminiModels(options.model);
   const timeout = options.timeoutMs ?? 20_000;
-  const baseUrl = process.env.GEMINI_API_BASE_URL || 'https://generativelanguage.googleapis.com';
-  const url = `${baseUrl.replace(/\/+$/, '')}/v1beta/models/${model}:generateContent`;
+  const baseUrl = (process.env.GEMINI_API_BASE_URL || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
   const candidates = getOrderedCandidates(keys);
 
   let lastError: any = null;
-  for (let attempt = 0; attempt < candidates.length; attempt++) {
-    const { key, index } = candidates[attempt];
-    try {
-      const response = await axios.post(url, body, {
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        timeout,
-      });
-      keyCooldownUntil.delete(key);
-      return response;
-    } catch (error: any) {
-      lastError = error;
-      const status = error?.response?.status;
-      const code = isGeminiKeyError(error) ? 'INVALID_API_KEY' : status || error?.code || 'unknown';
+  for (let mIdx = 0; mIdx < models.length; mIdx++) {
+    const model = models[mIdx];
+    const url = `${baseUrl}/v1beta/models/${model}:generateContent`;
+    let modelNotFound = false;
 
-      if (isGeminiKeyError(error)) {
-        keyCooldownUntil.set(key, Date.now() + INVALID_KEY_COOLDOWN_MS);
-      } else if (status === 429) {
-        keyCooldownUntil.set(key, Date.now() + RATE_LIMIT_COOLDOWN_MS);
-      }
+    for (let attempt = 0; attempt < candidates.length; attempt++) {
+      const { key, index } = candidates[attempt];
+      try {
+        const response = await axios.post(url, body, {
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          timeout,
+        });
+        keyCooldownUntil.delete(key);
+        return response;
+      } catch (error: any) {
+        lastError = error;
+        const status = error?.response?.status;
+        const code = isGeminiKeyError(error) ? 'INVALID_API_KEY' : status || error?.code || 'unknown';
 
-      if (attempt < candidates.length - 1 && shouldFailover(error)) {
-        console.warn(`Gemini failover: key #${index + 1}/${keys.length} gagal (${code}), mencoba key berikutnya.`);
-        continue;
+        if (status === 404) {
+          modelNotFound = true;
+          if (mIdx < models.length - 1) {
+            console.warn(`Gemini model fallback: '${model}' tidak tersedia (404), mencoba '${models[mIdx + 1]}'.`);
+            break;
+          }
+          throw error;
+        }
+
+        if (isGeminiKeyError(error)) {
+          keyCooldownUntil.set(key, Date.now() + INVALID_KEY_COOLDOWN_MS);
+        } else if (status === 429) {
+          keyCooldownUntil.set(key, Date.now() + RATE_LIMIT_COOLDOWN_MS);
+        }
+
+        if (attempt < candidates.length - 1 && shouldFailover(error)) {
+          console.warn(`Gemini failover: key #${index + 1}/${keys.length} gagal (${code}), mencoba key berikutnya.`);
+          continue;
+        }
+        throw error;
       }
-      throw error;
     }
+
+    if (!modelNotFound) break;
   }
 
   throw lastError;

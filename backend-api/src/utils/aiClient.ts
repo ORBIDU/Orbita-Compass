@@ -107,7 +107,7 @@ export async function generateGeminiInsights(
   const targetPtn = studentPayload.target_ptn || 'Universitas Indonesia';
   const targetMajor = studentPayload.target_major || 'Teknik Informatika';
   const majorTrack = studentPayload.major_track || 'IPA';
-  const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+  const model = process.env.GEMINI_MODEL;
 
   if (hasGeminiApiKey()) {
     try {

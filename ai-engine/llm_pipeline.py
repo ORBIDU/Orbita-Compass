@@ -56,7 +56,7 @@ def generate_llm_insights(
             }}
             """
             response = client.models.generate_content(
-                model='gemini-2.0-flash',
+                model=os.getenv('GEMINI_MODEL', 'gemini-3.6-flash'),
                 contents=prompt,
             )
             raw_text = response.text.strip()
