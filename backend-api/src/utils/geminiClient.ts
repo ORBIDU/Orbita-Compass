@@ -6,7 +6,7 @@ export interface GeminiCallOptions {
 }
 
 const PLACEHOLDER_KEYS = new Set(['your_gemini_api_key_here']);
-const DEFAULT_GEMINI_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+const DEFAULT_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
 const RATE_LIMIT_COOLDOWN_MS = 60_000; // 1 menit
 const INVALID_KEY_COOLDOWN_MS = 10 * 60_000; // 10 menit
 
@@ -103,6 +103,8 @@ export async function callGeminiGenerateContent(body: Record<string, any>, optio
 
   const models = getGeminiModels(options.model);
   const timeout = options.timeoutMs ?? 20_000;
+  const maxTotalMs = Math.max(timeout, 30_000);
+  const deadline = Date.now() + maxTotalMs;
   const baseUrl = (process.env.GEMINI_API_BASE_URL || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
   const candidates = getOrderedCandidates(keys);
 
@@ -113,11 +115,14 @@ export async function callGeminiGenerateContent(body: Record<string, any>, optio
     let modelNotFound = false;
 
     for (let attempt = 0; attempt < candidates.length; attempt++) {
+      const remaining = deadline - Date.now();
+      if (attempt > 0 && remaining < 3_000) break;
+
       const { key, index } = candidates[attempt];
       try {
         const response = await axios.post(url, body, {
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          timeout,
+          timeout: Math.max(3_000, Math.min(timeout, remaining)),
         });
         keyCooldownUntil.delete(key);
         return response;

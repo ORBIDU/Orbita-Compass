@@ -134,8 +134,14 @@ Berikan output JSON valid murni tanpa markdown:
 }`;
 
       const res = await callGeminiGenerateContent(
-        { contents: [{ parts: [{ text: prompt }] }] },
-        { model, timeoutMs: 15000 }
+        {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.3,
+          },
+        },
+        { model, timeoutMs: 25000 }
       );
 
       const rawText = res.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
