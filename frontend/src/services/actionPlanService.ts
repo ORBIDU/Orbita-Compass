@@ -19,35 +19,32 @@ import {
   type Weakness,
 } from "@/data/actionPlanEngine";
 import { aiDelay } from "@/lib/delay";
-import { readLocal, writeLocal } from "@/lib/localStore";
 import { toDateKey } from "@/lib/datetime";
 import { PLAN_CHANGED_EVENT } from "@/lib/persiapan";
 import { getPracticeLog } from "./practiceLog";
 import { getRapor } from "./raporService";
 import { catalogEntry, getCompassRecommendations } from "./jurusanService";
+import { getStudentState, saveStudentState } from "./studentStateService";
 import { getToken } from "./http";
 
 // Mode dummy: dimuat hanya di cabang USE_MOCK, jadi tidak ikut di build mode backend.
 const mock = () => import("@/mocks/actionPlanMock");
 
-// Action Plan: pengaturan rencana + latihan harian yang disusun AI.
-// Endpoint /action-plans di backend berisi tugas manual dan tidak cocok, jadi
-// belum dipakai (API_CONTRACT bagian 11). Sementara:
-// - mode dummy: disimpan di data dummy akun;
-// - mode backend: disimpan di browser (localStorage) per akun.
-// Penyusun latihannya simulasi (mocks/actionPlanEngine.ts) di kedua mode.
+// Action Plan: pengaturan rencana + latihan harian yang disusun di frontend.
+// Mode dummy disimpan di data dummy akun; mode backend disimpan di database
+// (/api/v1/student-state/action_plan) dengan migrasi otomatis dari localStorage lama.
 
-/** Kunci browser untuk mode backend (dipakai juga soalService). */
+/** Kunci browser lama untuk migrasi satu kali ke database. */
 export const planKey = (userId: string) => `orbidu_action_plan_${userId}`;
 
 async function loadState(userId: string): Promise<PlanState | null> {
   if (USE_MOCK) return (await mock()).mockGetPlanState(getToken());
-  return readLocal<PlanState>(planKey(userId));
+  return getStudentState<PlanState>("action_plan", planKey(userId));
 }
 
 async function saveState(userId: string, state: PlanState): Promise<void> {
   if (USE_MOCK) return (await mock()).mockSavePlanState(getToken(), state);
-  writeLocal(planKey(userId), state);
+  await saveStudentState("action_plan", state, planKey(userId));
 }
 
 /** Nilai rapor semester terakhir yang sudah terisi. */

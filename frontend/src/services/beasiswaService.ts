@@ -1,16 +1,15 @@
 import type { Scholarship } from "@/types/beasiswa";
 import { SCHOLARSHIP_SAMPLES } from "@/data/beasiswa";
 import { delay } from "@/lib/delay";
-import { readLocal, writeLocal } from "@/lib/localStore";
+import { getStudentState, saveStudentState } from "./studentStateService";
 import { getToken } from "./http";
 
 // Mode dummy: dimuat hanya di cabang USE_MOCK, jadi tidak ikut di build mode backend.
 const mock = () => import("@/mocks/beasiswaMock");
 
-// Backend belum punya katalog beasiswa maupun beasiswa tersimpan
-// (API_CONTRACT bagian 10). Katalog selalu memakai contoh data (diberi label
-// di halaman). Beasiswa tersimpan: data dummy di mode dummy, browser per akun
-// di mode backend.
+// Katalog beasiswa masih contoh data (diberi label di halaman).
+// Daftar beasiswa tersimpan sudah disimpan di database (/api/v1/student-state/beasiswa_saved)
+// dengan migrasi otomatis dari localStorage lama.
 
 /** true selama katalog beasiswa masih contoh data. */
 export const SCHOLARSHIPS_ARE_SAMPLES = true;
@@ -25,14 +24,15 @@ const savedKey = (userId: string) => `orbidu_beasiswa_saved_${userId}`;
 
 export async function getSavedScholarships(userId: string): Promise<string[]> {
   if (USE_MOCK) return (await (await mock()).mockGetSaved(getToken())).ids;
-  return readLocal<string[]>(savedKey(userId)) ?? [];
+  return (await getStudentState<string[]>("beasiswa_saved", savedKey(userId))) ?? [];
 }
 
 /** Simpan atau batalkan simpan satu beasiswa. Mengembalikan daftar terbaru. */
 export async function setScholarshipSaved(userId: string, id: string, saved: boolean): Promise<string[]> {
   if (USE_MOCK) return (await (await mock()).mockSetSaved(getToken(), id, saved)).ids;
-  const rest = (readLocal<string[]>(savedKey(userId)) ?? []).filter((x) => x !== id);
+  const current = (await getStudentState<string[]>("beasiswa_saved", savedKey(userId))) ?? [];
+  const rest = current.filter((x) => x !== id);
   const next = saved ? [...rest, id] : rest;
-  writeLocal(savedKey(userId), next);
+  await saveStudentState("beasiswa_saved", next, savedKey(userId));
   return next;
 }

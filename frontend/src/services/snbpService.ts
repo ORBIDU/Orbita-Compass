@@ -2,7 +2,7 @@ import type { SnbpCampus, SnbpChoice, SnbpDraft, SnbpInput, SnbpResult } from "@
 import { SNBP_CAMPUS_TYPES } from "@/types/snbp";
 import { rationalizeSnbp } from "@/data/snbpEngine";
 import { aiDelay } from "@/lib/delay";
-import { readLocal, writeLocal } from "@/lib/localStore";
+import { getStudentState, saveStudentState } from "./studentStateService";
 import { getUniversities } from "./ptnService";
 import { getToken, request } from "./http";
 
@@ -16,16 +16,17 @@ const mock = () => import("@/mocks/snbpMock");
 // - rasionalisasi: simulasi (mocks/snbpEngine.ts) di kedua mode;
 // - target prodi: PUT /profile (sudah ada) di mode backend.
 
+// Draft isian SNBP disimpan di database (/api/v1/student-state/snbp_draft) dengan migrasi otomatis.
 const draftKey = (userId: string) => `orbidu_snbp_${userId}`;
 
 export async function getSnbpDraft(userId: string): Promise<SnbpDraft | null> {
   if (USE_MOCK) return (await mock()).mockGetSnbpDraft(getToken());
-  return readLocal<SnbpDraft>(draftKey(userId));
+  return getStudentState<SnbpDraft>("snbp_draft", draftKey(userId));
 }
 
 export async function saveSnbpDraft(userId: string, draft: SnbpDraft): Promise<void> {
   if (USE_MOCK) return (await mock()).mockSaveSnbpDraft(getToken(), draft);
-  writeLocal(draftKey(userId), draft);
+  await saveStudentState("snbp_draft", draft, draftKey(userId));
 }
 
 const MAX_PAGES = 10;

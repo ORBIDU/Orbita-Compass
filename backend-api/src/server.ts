@@ -11,6 +11,7 @@ import bkRoutes from './routes/bkRoutes';
 import actionPlanRoutes from './routes/actionPlanRoutes';
 import feedbackRoutes from './routes/feedbackRoutes';
 import adminRoutes from './routes/adminRoutes';
+import studentStateRoutes from './routes/studentStateRoutes';
 import { allowedOrigins, getAuth, GOOGLE_LOGIN_PATHS } from './config/auth';
 
 import swaggerUi from 'swagger-ui-express';
@@ -61,6 +62,7 @@ app.use('/api/v1/bk', bkRoutes);
 app.use('/api/v1/action-plans', actionPlanRoutes);
 app.use('/api/v1/feedback', feedbackRoutes);
 app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/student-state', studentStateRoutes);
 
 // Serve Frontend Static Files (for All-in-One Space / Production Deployment)
 const frontendDist = process.env.FRONTEND_DIST || path.join(__dirname, '../../frontend/dist');

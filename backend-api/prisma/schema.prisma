@@ -59,6 +59,7 @@ model User {
   feedbacks        SystemFeedback[]
   sessions         Session[]
   accounts         Account[]
+  studentStates    StudentState[]
 }
 
 // ─── Better Auth (docs/RENCANA_BETTER_AUTH.md) ───────────────────────────────
@@ -296,4 +297,17 @@ model SystemFeedback {
   comment   String?
   category  String   @default("General") // ActionPlan, Compass, Counseling, General
   createdAt DateTime @default(now())
+}
+
+// 15. Generic per-user synced student state (replaces browser localStorage)
+model StudentState {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  data      Json
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, key])
+  @@index([userId])
 }

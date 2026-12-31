@@ -2,7 +2,7 @@ import asesmenJson from "@/data/asesmen.json";
 import type { MeUser } from "@/types/backend";
 import type { AsesmenAnswers, AsesmenDoc, AsesmenDraft, AssessmentSummary } from "@/types/analisis";
 import { scoreAnswers } from "@/lib/asesmen";
-import { readLocal, writeLocal } from "@/lib/localStore";
+import { getStudentState, saveStudentState } from "./studentStateService";
 import { getToken, request } from "./http";
 
 // Mode dummy: dimuat hanya di cabang USE_MOCK, jadi tidak ikut di build mode backend.
@@ -11,8 +11,7 @@ const mock = () => import("@/mocks/analisisMock");
 /** Soal Gambaran Minat Bakat. Masih PLACEHOLDER sampai soal final dari Bu Putri masuk. */
 export const ASESMEN = asesmenJson as AsesmenDoc;
 
-// Backend belum menyimpan draft jawaban dan jawaban lengkap (API_CONTRACT 3.3),
-// jadi di mode backend keduanya disimpan di browser per akun.
+// Draft dan jawaban lengkap disimpan di database (/api/v1/student-state/assessment_*).
 
 const draftKey = (userId: string) => `orbidu_asesmen_draft_${userId}`;
 const answersKey = (userId: string) => `orbidu_asesmen_answers_${userId}`;
@@ -20,14 +19,14 @@ const answersKey = (userId: string) => `orbidu_asesmen_answers_${userId}`;
 /** Jawaban yang belum dikirim. null = belum pernah mengisi. */
 export async function getDraft(userId: string): Promise<AsesmenDraft | null> {
   if (USE_MOCK) return (await mock()).mockGetDraft(getToken());
-  return readLocal<AsesmenDraft>(draftKey(userId));
+  return getStudentState<AsesmenDraft>("assessment_draft", draftKey(userId));
 }
 
 /** Simpan otomatis jawaban (dipanggil setiap jawaban berubah). */
 export async function saveDraft(userId: string, answers: AsesmenAnswers, sectionIndex: number): Promise<AsesmenDraft> {
   if (USE_MOCK) return (await mock()).mockSaveDraft(getToken(), answers, sectionIndex);
   const draft: AsesmenDraft = { answers, sectionIndex, savedAt: new Date().toISOString() };
-  writeLocal(draftKey(userId), draft);
+  await saveStudentState("assessment_draft", draft, draftKey(userId));
   return draft;
 }
 
@@ -42,8 +41,10 @@ export async function submitAssessment(userId: string, answers: AsesmenAnswers):
     return;
   }
   await request("/assessment", { method: "POST", body: scores });
-  writeLocal(answersKey(userId), answers);
-  writeLocal(draftKey(userId), null);
+  await Promise.all([
+    saveStudentState("assessment_answers", answers, answersKey(userId)),
+    saveStudentState("assessment_draft", null, draftKey(userId)),
+  ]);
 }
 
 /**
@@ -61,7 +62,7 @@ export async function getAssessmentSummary(user: MeUser): Promise<AssessmentSumm
   return {
     completedAt: assessment.updatedAt,
     grade: user.profile.grade,
-    answers: readLocal<AsesmenAnswers>(answersKey(user.id)),
+    answers: await getStudentState<AsesmenAnswers>("assessment_answers", answersKey(user.id)),
     previous: [],
   };
 }

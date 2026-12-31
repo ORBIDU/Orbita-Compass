@@ -96,7 +96,7 @@ export const analyzeCompass = async (req: AuthRequest, res: Response) => {
     });
   } catch (error: any) {
     console.error('analyzeCompass error:', error);
-    return res.status(500).json({ error: error.message || 'Failed to complete Compass AI analysis' });
+    return res.status(500).json({ error: 'Failed to complete Compass AI analysis' });
   }
 };
 

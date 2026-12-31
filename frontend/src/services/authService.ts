@@ -180,9 +180,8 @@ export async function saveConsents(consent: { terms: boolean }): Promise<void> {
 /** Data user yang sedang login, beserta profil lengkapnya. */
 export async function getMe(): Promise<MeUser> {
   const data = USE_MOCK ? await (await mock()).mockMe(getToken()) : await request<MeResponse>("/auth/me");
-  // Backend ikut mengirim passwordHash; dibuang di sini agar tidak pernah tersimpan di state.
+  // Buang field sensitif jika kebetulan dikirim oleh sumber data lama.
   const { passwordHash: _passwordHash, ...user } = data.user as MeUser & { passwordHash?: string };
-  // Mode backend: nama panggilan dan foto masih disimpan di browser (API_CONTRACT 13.3).
   return withLocalProfil(user);
 }
 

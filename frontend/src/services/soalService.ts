@@ -3,9 +3,9 @@ import type { CheckedAnswer, PracticeResultView, PracticeSessionView, TryoutRepo
 import * as server from "@/data/practiceServer";
 import type { PracticeSession, PracticeStore, QuestionKey, QuestionSource, TryoutAttempt } from "@/data/practiceServer";
 import type { PlanState } from "@/data/actionPlanEngine";
-import { readLocal, writeLocal } from "@/lib/localStore";
 import { getActionPlan, getPlanSettings, planKey } from "./actionPlanService";
 import { logKey } from "./practiceLog";
+import { getStudentState, saveStudentState } from "./studentStateService";
 import { getToken, request } from "./http";
 import { LATIHAN_DARI_SERVER } from "./config";
 
@@ -15,19 +15,19 @@ import { LATIHAN_DARI_SERVER } from "./config";
 // - mode backend: disimpan di browser per akun, sampai endpoint tersedia.
 // Halaman hanya menerima soal tanpa kunci (PublicQuestion).
 
-function localStore(userId: string): PracticeStore {
+function remoteStore(userId: string): PracticeStore {
   const sessionsKey = `orbidu_sessions_${userId}`;
   const attemptsKey = `orbidu_attempts_${userId}`;
   return {
     now: () => new Date(),
-    loadPlan: async () => readLocal<PlanState>(planKey(userId)),
-    savePlan: async (s) => writeLocal(planKey(userId), s),
-    loadLog: async () => readLocal<PracticeLog>(logKey(userId)) ?? { free: [], tryouts: [] },
-    saveLog: async (l) => writeLocal(logKey(userId), l),
-    loadSessions: async () => readLocal<Record<string, PracticeSession>>(sessionsKey) ?? {},
-    saveSessions: async (s) => writeLocal(sessionsKey, s),
-    loadAttempts: async () => readLocal<Record<string, TryoutAttempt>>(attemptsKey) ?? {},
-    saveAttempts: async (a) => writeLocal(attemptsKey, a),
+    loadPlan: () => getStudentState<PlanState>("action_plan", planKey(userId)),
+    savePlan: (s) => saveStudentState("action_plan", s, planKey(userId)),
+    loadLog: async () => (await getStudentState<PracticeLog>("practice_log", logKey(userId))) ?? { free: [], tryouts: [] },
+    saveLog: (l) => saveStudentState("practice_log", l, logKey(userId)),
+    loadSessions: async () => (await getStudentState<Record<string, PracticeSession>>("practice_sessions", sessionsKey)) ?? {},
+    saveSessions: (s) => saveStudentState("practice_sessions", s, sessionsKey),
+    loadAttempts: async () => (await getStudentState<Record<string, TryoutAttempt>>("tryout_attempts", attemptsKey)) ?? {},
+    saveAttempts: (a) => saveStudentState("tryout_attempts", a, attemptsKey),
     // Status siswa di backend diturunkan dari data backend (studentService).
     markActive: async () => undefined,
     ...(LATIHAN_DARI_SERVER ? { questions: serverQuestions } : {}),
@@ -67,7 +67,7 @@ const mock = () => import("@/mocks/practiceMock");
 
 async function store(userId: string): Promise<PracticeStore> {
   if (USE_MOCK) return (await mock()).mockPracticeStore(getToken());
-  return localStore(userId);
+  return remoteStore(userId);
 }
 
 /** Buka latihan (Action Plan atau sesi latihan bebas yang sudah ada). */

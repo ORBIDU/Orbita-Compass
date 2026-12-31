@@ -52,6 +52,7 @@ export const getAdminUsers = async (req: AuthRequest, res: Response) => {
         name: true,
         email: true,
         role: true,
+        accountType: true,
         avatarUrl: true,
         mustChangePassword: true,
         parentConsentAt: true,
@@ -89,6 +90,9 @@ export const updateUserRole = async (req: AuthRequest, res: Response) => {
     if (!['STUDENT', 'BK_TEACHER', 'ADMIN'].includes(role)) {
       return res.status(400).json({ error: 'Invalid role' });
     }
+    if (req.user && req.user.id === id && role !== req.user.role) {
+      return res.status(400).json({ error: 'Kamu tidak dapat mengubah peran akunmu sendiri' });
+    }
 
     const updatedUser = await prisma.user.update({
       where: { id },
@@ -98,6 +102,7 @@ export const updateUserRole = async (req: AuthRequest, res: Response) => {
         name: true,
         email: true,
         role: true,
+        accountType: true,
         avatarUrl: true,
         createdAt: true,
         updatedAt: true

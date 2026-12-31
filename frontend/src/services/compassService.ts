@@ -1,6 +1,6 @@
 import type { CompassAnalysis, CompassAnalyzeResponse, CompassResultResponse } from "@/types/backend";
 import type { CompassTarget } from "@/types/compass";
-import { readLocal, writeLocal } from "@/lib/localStore";
+import { getStudentState, saveStudentState } from "./studentStateService";
 import { getToken, request } from "./http";
 import { getProfile } from "./studentService";
 
@@ -25,22 +25,21 @@ export async function analyzeCompass(): Promise<CompassAnalysis> {
 
 // ─── Target jurusan ──────────────────────────────────────────────────────────
 // Target di Compass adalah JURUSAN katalog (mis. Sistem Informasi), berbeda
-// dari target prodi di kampus tertentu untuk Siap SNBP (`targetMajorId`
-// backend). Backend belum punya tempat untuk target jurusan (API_CONTRACT
-// 9.1), jadi di mode backend disimpan di browser per akun.
+// dari target prodi di kampus tertentu untuk Siap SNBP (`targetMajorId`).
+// Mode backend disimpan di database (/api/v1/student-state/compass_target).
 
 const targetKey = (userId: string) => `orbidu_compass_target_${userId}`;
 
 export async function getTarget(userId: string): Promise<CompassTarget | null> {
   if (USE_MOCK) return (await (await mock()).mockGetTarget(getToken())).target;
-  return readLocal<CompassTarget>(targetKey(userId));
+  return getStudentState<CompassTarget>("compass_target", targetKey(userId));
 }
 
 /** null = hapus target. */
 export async function setTarget(userId: string, target: { slug: string | null; name: string } | null): Promise<CompassTarget | null> {
   if (USE_MOCK) return (await (await mock()).mockSetTarget(getToken(), target)).target;
   const next: CompassTarget | null = target ? { ...target, setAt: new Date().toISOString() } : null;
-  writeLocal(targetKey(userId), next);
+  await saveStudentState("compass_target", next, targetKey(userId));
   return next;
 }
 

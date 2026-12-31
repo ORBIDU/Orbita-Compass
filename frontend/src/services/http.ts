@@ -88,6 +88,8 @@ const MESSAGE_ID: Record<string, string> = {
   "Program studi tidak sesuai dengan kampus target": "Program studi tidak sesuai dengan kampus target.",
   "Foto harus berupa gambar PNG/JPEG/WebP atau tautan HTTP(S) yang valid": "Foto harus berupa gambar PNG/JPEG/WebP yang valid.",
   "Akun Google tidak bisa dilepas karena akun ini belum memiliki password.": "Akun Google tidak bisa dilepas karena akun ini belum memiliki password.",
+  "Too many attempts": "Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.",
+  "Kamu tidak dapat mengubah peran akunmu sendiri": "Kamu tidak dapat mengubah peran akunmu sendiri.",
   "Profile not found": "Profil siswa belum ada.",
   "Student profile not found": "Profil siswa belum ada.",
   // Portal Admin (API_CONTRACT bagian 16)
@@ -103,9 +105,26 @@ function fallbackMessage(status: number): string {
   if (status === 401) return SESSION_EXPIRED_MESSAGE;
   if (status === 403) return "Kamu tidak punya akses ke bagian ini.";
   if (status === 404) return "Data yang dicari tidak ditemukan.";
+  if (status === 413) return "Ukuran data terlalu besar.";
+  if (status === 429) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
   if (status >= 500) return "Server sedang bermasalah. Coba lagi sebentar lagi.";
   return "Terjadi kesalahan. Coba lagi.";
 }
+
+const SCAN_ERROR_CODES = new Set([
+  "INVALID_SEMESTER",
+  "INVALID_MIME_TYPE",
+  "INVALID_IMAGE",
+  "IMAGE_TOO_LARGE",
+  "SCAN_NOT_CONFIGURED",
+  "SCAN_UNAVAILABLE",
+  "UNREADABLE_IMAGE",
+  "UPSTREAM_RATE_LIMITED",
+  "RATE_LIMITED",
+  "INVALID_STATE_KEY",
+  "INVALID_STATE_DATA",
+  "STATE_TOO_LARGE",
+]);
 
 // ─── Request ─────────────────────────────────────────────────────────────────
 
@@ -171,7 +190,9 @@ async function send<T>(endpoint: string, { method = "GET", body }: RequestOption
   }
 
   if (!response.ok) {
-    const raw = (data as { error?: string } | null)?.error ?? "";
+    const errBody = data as { error?: string; code?: string } | null;
+    const raw = errBody?.error ?? "";
+    const code = errBody?.code ?? "";
     // Sesi berakhir hanya kalau tadi sudah masuk (login dengan password
     // salah juga 401, tetapi belum ada penanda masuk).
     if (token && (response.status === 401 || EXPIRED_TOKEN_ERRORS.has(raw))) {
@@ -179,7 +200,8 @@ async function send<T>(endpoint: string, { method = "GET", body }: RequestOption
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
       throw new ApiError(401, SESSION_EXPIRED_MESSAGE);
     }
-    throw new ApiError(response.status, MESSAGE_ID[raw] ?? fallbackMessage(response.status));
+    const safePassThrough = raw && SCAN_ERROR_CODES.has(code) ? raw : null;
+    throw new ApiError(response.status, MESSAGE_ID[raw] ?? safePassThrough ?? fallbackMessage(response.status));
   }
 
   return data as T;
